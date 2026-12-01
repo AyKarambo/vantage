@@ -99,10 +99,10 @@
   },
   "devDependencies": {
     "@modelcontextprotocol/sdk": "^1.32.2",
-    "@overwolf/ow-electron": "^42.11.15",
+    "@overwolf/ow-electron": "^44.10.1",
     "@overwolf/ow-electron-builder": "26.18.2",
     "@overwolf/ow-electron-packages-types": "^1.1.15",
-    "@types/node": "^22.20.7",
+    "@types/node": "^24.19.4",
     "app-builder-lib": "~26.18.0",
     "esbuild": "^0.28.2",
     "typescript": "^6.0.3",
@@ -112,6 +112,6 @@
   "allowScripts": {
     "electron-winstaller@5.4.0": true,
     "esbuild@0.28.2": true,
-    "@overwolf/ow-electron@42.11.15": true
+    "@overwolf/ow-electron@44.10.1": true
   }
 }

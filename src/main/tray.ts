@@ -147,7 +147,7 @@ export class TrayController {
       { type: 'separator' },
       {
         label: this.state.tokenSet ? 'Notion token: set ✓' : 'Set Notion token (from clipboard)…',
-        click: () => this.importTokenFromClipboard(),
+        click: () => void this.importTokenFromClipboard(),
       },
       { label: 'Open Gametracker in Notion', click: () => this.handlers.onOpenGametracker() },
       { type: 'separator' },
@@ -166,8 +166,8 @@ export class TrayController {
     this.tray.setContextMenu(menu);
   }
 
-  private importTokenFromClipboard(): void {
-    const text = clipboard.readText().trim();
+  private async importTokenFromClipboard(): Promise<void> {
+    const text = (await clipboard.readText()).trim();
     const looksValid = /^(secret_|ntn_)/.test(text) && text.length > 20;
     if (!looksValid) {
       dialog.showMessageBoxSync({

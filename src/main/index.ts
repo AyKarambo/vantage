@@ -285,6 +285,8 @@ function main(): void {
   async function pickDataFolder(): Promise<string | undefined> {
     const res = await dialog.showOpenDialog({
       title: 'Choose the Vantage data folder',
+      // Electron 43+ otherwise opens in Downloads; start where the data lives now.
+      defaultPath: dataDir,
       properties: ['openDirectory', 'createDirectory'],
     });
     if (res.canceled || !res.filePaths.length) return undefined;
