@@ -41,7 +41,7 @@ import { roleStatus } from '../roleStatus';
 import { sidebarChip } from '../sidebarChip';
 import {
   overviewIcon, liveIcon, reviewIcon, matchesIcon, playersIcon, focusIcon, targetsIcon, mentalIcon,
-  readinessIcon, heroesIcon, mapsIcon, trendsIcon, notionSyncIcon, logsIcon, settingsIcon, aboutIcon, faqIcon,
+  readinessIcon, heroesIcon, mapsIcon, trendsIcon, logsIcon, settingsIcon, aboutIcon, faqIcon,
 } from '../components/icons';
 import { overview } from '../views/overview';
 import { live, liveClockText } from '../views/live';
@@ -189,7 +189,6 @@ const NAV: Array<{ group: string; items: NavItem[] }> = [
     // a whole group header without hiding anything.
     group: 'App',
     items: [
-      { id: 'notion', label: 'Notion sync', icon: notionSyncIcon },
       { id: 'logs', label: 'Logs', icon: logsIcon },
       { id: 'settings', label: 'Settings', icon: settingsIcon },
       { id: 'about', label: 'About', icon: aboutIcon },

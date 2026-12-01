@@ -1,11 +1,11 @@
 /**
  * First-time user experience — a short guided tour. Runs once on first launch
  * (gated by a localStorage flag) and is re-openable from Help in the status
- * bar or the FAQ screen. Four steps (F5, down from seven): welcome + the
+ * bar or the FAQ screen. Three steps (F5, down from seven): welcome + the
  * account-safety note, "Your workspace" (which also folds in the demo-data
  * choice on a genuine first run — asked once, in place, rather than a
  * separate blocking prompt immediately followed by this tour restating the
- * same choice), the log/review loop, and Notion + support. Built on
+ * same choice), and the log/review loop + support. Built on
  * `openModal` (shared focus trap / Tab order); Escape and ✕ both just skip
  * the tour, same as before — a demo choice left unmade this way reads as
  * `'off'` functionally (`effectiveDemo`, `src/core/demoPreference.ts`) and is
@@ -25,9 +25,9 @@ const FALLBACK_SUPPORT_EMAIL = 'timo.seikel@gmail.com';
  * One line per screen, grouped the way the sidebar is (K6). Hand-kept in step
  * with `shell.ts`'s `NAV` rather than generated from it: the tour needs a
  * blurb per screen that `NavItem` itself doesn't carry, and NAV's `App` group
- * (Notion sync, Logs, Settings, About, FAQ) isn't "your workspace" — Notion
- * gets its own step below, the rest are about the app rather than your
- * stats, and none of the four belong crowded into one already-dense step.
+ * (Logs, Settings, About, FAQ) isn't "your workspace" — those are about the
+ * app rather than your stats, and don't belong crowded into one already-dense
+ * step.
  */
 const WORKSPACE: Array<{ group: string; items: Array<[string, string]> }> = [
   {
@@ -64,7 +64,7 @@ const WORKSPACE: Array<{ group: string; items: Array<[string, string]> }> = [
   },
 ];
 
-const STEP_TITLES = ['Welcome to Vantage', 'Your workspace', 'Log a match in seconds', 'Sync to Notion (optional)'];
+const STEP_TITLES = ['Welcome to Vantage', 'Your workspace', 'Log a match in seconds'];
 const STEP_COUNT = STEP_TITLES.length;
 
 /** True when the tour hasn’t been completed yet. */
@@ -165,18 +165,11 @@ export function openOnboarding(offerDemoChoice = false): void {
         workspaceGrid(),
       );
     }
-    if (n === 2) {
-      return h('div', { class: 'stack', style: { gap: '12px' } },
-        h('div', { style: { fontSize: '13.5px', lineHeight: '1.55', color: 'var(--text-2)' } },
-          'Press Ctrl L anytime to log a match — result, map, role, hero and how it felt (Ctrl K finds it too). ' +
-          'Add the human read afterward on Review — how the game actually went — and the tilt / comms flags ' +
-          'you add there feed straight into the Mental view.'),
-      );
-    }
     return h('div', { class: 'stack', style: { gap: '12px' } },
       h('div', { style: { fontSize: '13.5px', lineHeight: '1.55', color: 'var(--text-2)' } },
-        'On the Notion sync screen, connect a Notion database to export your tracked games with one click. ' +
-        'It’s deduped by match, so re-syncing never double-writes.'),
+        'Press Ctrl L anytime to log a match — result, map, role, hero and how it felt (Ctrl K finds it too). ' +
+        'Add the human read afterward on Review — how the game actually went — and the tilt / comms flags ' +
+        'you add there feed straight into the Mental view.'),
       h('div', { class: 'hint', style: { lineHeight: '1.5' } },
         `Questions or feedback? Reach support at ${supportEmail}. You can replay this tour anytime from Help ` +
         'in the status bar.'),

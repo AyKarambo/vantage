@@ -681,7 +681,6 @@ function main(): void {
     },
     onReloadConfig: () => {
       config = loadConfig();
-      notion.rebuild();
       tray.notify('Config reloaded', 'Accounts and map aliases were re-read.');
     },
     onOpenGametracker: () => {
@@ -856,7 +855,9 @@ function main(): void {
     autoLaunch: config.runAtLogin,
     tokenSet: Boolean(getNotionToken()),
   });
-  notion.rebuild();
+  // Notion export is hidden from the UI (no screen, no tray item), so don't
+  // connect at startup either — no calls to Notion, no error toasts. The
+  // runtime stays wired; calling notion.rebuild() here brings it back.
 
   // Readiness launch nudge (opt-in, off by default): one tray toast when the
   // player is grinding into the hole. A post-hoc read of stored history only —

@@ -146,12 +146,6 @@ export class TrayController {
       ...(sessionLabel ? [{ label: sessionLabel, enabled: false }] : []),
       { type: 'separator' },
       {
-        label: this.state.tokenSet ? 'Notion token: set ✓' : 'Set Notion token (from clipboard)…',
-        click: () => void this.importTokenFromClipboard(),
-      },
-      { label: 'Open Gametracker in Notion', click: () => this.handlers.onOpenGametracker() },
-      { type: 'separator' },
-      {
         label: 'Run at login',
         type: 'checkbox',
         checked: this.state.autoLaunch,

@@ -125,8 +125,7 @@ function promiseCard(): HTMLElement {
         'Live match data comes only from Overwolf’s Game Events Provider (GEP), a sanctioned game-data ' +
         'API. Vantage never reads game memory, never injects, and never exposes hidden information.'),
       promiseItem('🔒', 'Local-first',
-        'Your match history, targets, and mental notes stay on this device. The only outbound path is ' +
-        'Notion export — your own token, your explicit action.'),
+        'Your match history, targets, and mental notes stay on this device and are never uploaded.'),
     ),
   );
 }

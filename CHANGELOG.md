@@ -53,6 +53,9 @@ Releases before 0.32.0 predate this file. Their notes are auto-generated per PR 
 
 ### Changed
 
+- **Notion sync is hidden.** The Notion screen, its tray items and the onboarding step are gone, and
+  Vantage no longer connects to Notion at startup. Your data stays in the data folder; for an off-machine
+  copy, point it at OneDrive or Dropbox (Settings → Data storage) or use **Export backup**.
 - **Log match works from the keyboard.** `W`/`L`/`D` picks the result and jumps to the map; type a few
   letters and `Tab` takes the top map and moves on. Role, heroes, flags and grades are one Tab stop each,
   with the arrow keys inside, and `Enter` in the hero search picks the top hero. A whole match can be

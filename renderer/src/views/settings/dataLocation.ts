@@ -86,7 +86,7 @@ export function dataLocationCard(): HTMLElement {
   return card({
     title: 'Data storage',
     info: 'Where all your match history and targets are stored — they move together. Point this at a cloud-synced '
-      + 'folder (OneDrive, Dropbox) for off-machine backup. Notion export stays a separate, portable backup.',
+      + 'folder (OneDrive, Dropbox) for off-machine backup.',
   }, body);
 }
 
