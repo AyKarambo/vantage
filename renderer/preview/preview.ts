@@ -496,11 +496,14 @@ function buildLiveMatch(tick: number): LiveMatchPayload {
       mitigation: i % 4 === 0 ? 2000 + tick * 80 : 0,
     })),
   ];
-  const third = (n: number): number => Math.floor(n / 3);
+  // A new round every 10 ticks, each an even share of the counters — enough
+  // for the round picker to grow and visibly change the board.
+  const roundCount = 1 + Math.floor(tick / 10);
+  const share = (n: number): number => Math.floor(n / roundCount);
   const roundRows = roster.map((r) => ({
     ...r,
-    eliminations: third(r.eliminations), deaths: third(r.deaths), assists: third(r.assists),
-    damage: third(r.damage), healing: third(r.healing), mitigation: third(r.mitigation),
+    eliminations: share(r.eliminations), deaths: share(r.deaths), assists: share(r.assists),
+    damage: share(r.damage), healing: share(r.healing), mitigation: share(r.mitigation),
   }));
   // Summed the way the real monitor sums the live roster.
   const side = (t: number, rows = roster): { damage: number; healing: number; deaths: number } => rows
@@ -520,13 +523,11 @@ function buildLiveMatch(tick: number): LiveMatchPayload {
       : { phase: 'round', bankedMs: 0, runningSince: liveStartedAt + 5_000 },
     map: 'Ilios',
     totals: { yours: side(0), theirs: side(1), known: true, deathsKnown: true },
-    // Stands in for "round 2": a third of each counter, so the per-round
-    // switch visibly changes the board.
-    round: {
-      number: 2,
+    rounds: Array.from({ length: roundCount }, (_, i) => ({
+      number: i + 1,
       roster: orderScoreboard(roundRows),
       totals: { yours: side(0, roundRows), theirs: side(1, roundRows), known: true, deathsKnown: true },
-    },
+    })),
     gameType: 'competitive',
     roster: orderScoreboard(roster),
     // Withheld at the source when the setting is off, as the real monitor does.
@@ -574,7 +575,7 @@ const previewLive = {
     clearInterval(liveTimer);
     liveTimer = undefined;
     liveMatch.emit({
-      live: false, endedAt: Date.now(), roster: [],
+      live: false, endedAt: Date.now(), roster: [], rounds: [],
       totals: {
         yours: { damage: 0, healing: 0, deaths: 0 }, theirs: { damage: 0, healing: 0, deaths: 0 },
         known: false, deathsKnown: false,

@@ -16,6 +16,7 @@ import { resolveMapId } from '../resolvers/mapId';
 import { mapMode as staticMapMode } from '../maps';
 import { overlapMinutes, playWindowsOf, windowMinutes, type MapModeResolver } from '../playedTime';
 import { noteDoors, type ClockRound } from '../roundClock';
+import { roundRosters, type SlotRoster } from '../roundRosters';
 
 export interface MatchAggregatorOptions {
   /**
@@ -157,6 +158,7 @@ export class MatchAggregator {
         this.current.record.joinedLate = true;
       }
       this.current.rounds.push({ startedAt: now, waitsForDoors: true });
+      (this.current.roundStarts ??= []).push(Object.fromEntries(this.current.rosterAll));
       return null;
     }
     if (isRoundEndMessage(msg)) {
@@ -501,11 +503,10 @@ export class MatchAggregator {
     }
 
     if (this.current.rosterAll.size) {
-      rec.roster = [...this.current.rosterAll.entries()]
-        .sort(([a], [b]) => slotOf(a) - slotOf(b))
-        .map(([, player]) =>
-          player.isLocal || isLocal(player.battleTag, rec.battleTag) ? { ...player, isLocal: true } : player,
-        );
+      const final = Object.fromEntries(this.current.rosterAll);
+      rec.roster = rosterList(final, rec.battleTag);
+      const starts = this.current.roundStarts ?? [];
+      if (starts.length > 1) rec.roundRosters = roundRosters(starts, final).map((r) => rosterList(r, rec.battleTag));
     }
 
     if (this.gepVersion) (rec.gepExtras ??= {}).gepVersion = this.gepVersion;
@@ -625,6 +626,11 @@ interface MutableMatch {
   >;
   /** Latest roster snapshot per `roster_N` key — the whole reported scoreboard. */
   rosterAll: Map<string, RosterPlayer>;
+  /**
+   * `rosterAll` as it stood at each `round_start` — the per-round scoreboards
+   * subtract these. Optional: a checkpoint from an older build has none.
+   */
+  roundStarts?: SlotRoster[];
   matchElims?: number;
   matchDeaths?: number;
   matchAssists?: number;
@@ -691,6 +697,13 @@ function isUnknownToken(value: string): boolean {
 }
 
 /** Numeric slot of a `roster_N` key, for stable scoreboard ordering. */
+/** A slot-keyed roster as the stored list: slot order, the local player flagged. */
+function rosterList(roster: SlotRoster, localTag: string | undefined): RosterPlayer[] {
+  return Object.entries(roster)
+    .sort(([a], [b]) => slotOf(a) - slotOf(b))
+    .map(([, player]) => (player.isLocal || isLocal(player.battleTag, localTag) ? { ...player, isLocal: true } : player));
+}
+
 function slotOf(key: string): number {
   const n = Number(key.slice(key.lastIndexOf('_') + 1));
   return Number.isFinite(n) ? n : Number.MAX_SAFE_INTEGER;

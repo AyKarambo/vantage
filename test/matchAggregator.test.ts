@@ -265,6 +265,38 @@ describe('MatchAggregator round timing (played time)', () => {
     at(300, info('match_info', 'pseudo_match_id', id));
   }
 
+  it('stores each round’s own scoreboard when the match had more than one round', () => {
+    const { at } = clocked();
+    start(at, 'Ilios', 'rr-1');
+    const me = (p: Record<string, unknown>) => info('roster', 'roster_0', { name: 'P#1', is_local: true, hero: 'Tracer', ...p });
+    at(10_000, me({ kills: 0, damage: 0 }));
+    at(20_000, round('round_start'));
+    at(30_000, me({ kills: 4, damage: 2000 }));
+    at(40_000, round('round_end'));
+    at(41_000, round('round_start'));
+    at(50_000, me({ kills: 7, damage: 2600 }));
+    at(51_000, info('roster', 'roster_6', { name: 'Them#6', team: 1, kills: 3 }));
+    at(60_000, round('round_end'));
+    const rec = at(70_000, event('match_end'))!;
+
+    expect(rec.roster?.[0]).toMatchObject({ kills: 7, damage: 2600 });
+    expect(rec.roundRosters?.map((r) => r.map((p) => [p.battleTag, p.kills, p.damage]))).toEqual([
+      [['P#1', 4, 2000]],
+      // A player first seen in round 2 counts from zero there.
+      [['P#1', 3, 600], ['Them#6', 3, undefined]],
+    ]);
+    expect(rec.roundRosters?.[1][0].isLocal).toBe(true);
+  });
+
+  it('stores no per-round scoreboards for a single round (it would repeat the match)', () => {
+    const { at } = clocked();
+    start(at, 'Ilios', 'rr-2');
+    at(10_000, info('roster', 'roster_0', { name: 'P#1', hero: 'Tracer', kills: 1 }));
+    at(20_000, round('round_start'));
+    at(30_000, round('round_end'));
+    expect(at(40_000, event('match_end'))!.roundRosters).toBeUndefined();
+  });
+
   it('measures playedMinutes from round_start/round_end, excluding the pre-round hero select and the post-match tail', () => {
     // Real capture shape: match_start → round_start ~28 s (hero select);
     // round_end → next round_start ~1 s; outcome 3 ms before the final

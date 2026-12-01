@@ -309,6 +309,8 @@ export interface MatchDetail {
   measuredGrades?: Record<string, { grade: TargetGrade; value: number } | 'no-stat'>;
   /** Grouped by `team` in the renderer; absent → local-row-only fallback. */
   scoreboard?: ScoreboardEntry[];
+  /** Each round's own scoreboard, in round order. Absent on matches recorded before per-round capture, or with a single round. */
+  roundScoreboards?: ScoreboardEntry[][];
   /**
    * Competitive progress. 'calculated' = forward-replayed from the user's rank
    * anchor + logged SR deltas for a match at/after the anchor; 'reconstructed' =
