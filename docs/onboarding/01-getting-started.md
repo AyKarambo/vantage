@@ -70,24 +70,23 @@ for local development: it loads the gaming packages (GEP, Overlay, Recorder) aga
 unsigned, unpackaged build, as long as the process can authenticate with an Overwolf
 Developer Console identity. Dev Mode went GA on 2026-07-16, and since 2026-08-06 the
 gaming packages only load on the new runtime — so this repo's devDependencies are pinned
-to `@overwolf/ow-electron@42.11.4`, `@overwolf/ow-electron-builder@26.9.3` and
-`@overwolf/ow-electron-packages-types@1.1.12`. Older betas no longer work; keep these
+to `@overwolf/ow-electron@42.11.15`, `@overwolf/ow-electron-builder@26.18.2` and
+`@overwolf/ow-electron-packages-types@1.1.15`. Older betas no longer work; keep these
 three in step when you bump them.
 
-`package.json` also carries two `overrides` so that `npm audit` stays clean. They force
-patched versions of `builder-util-runtime` (`^9.7.0`: cross-origin redirects leaked
-credentials) and the upstream `app-builder-lib` (`~26.15.7`: an AppImage search-path issue)
-into `@overwolf/ow-electron-builder`'s tree, which pins the vulnerable versions exactly and
-has no release with the fixes yet. Both are dev-tooling only — neither ships in the app.
-
-`app-builder-lib` is also a direct devDependency, and that one is load-bearing: the
+`app-builder-lib` is a direct devDependency, and that one is load-bearing: the
 `ow-electron-builder` CLI `require`s the *unscoped* `app-builder-lib` without declaring it, so
-it only resolves when the package sits at the top of `node_modules`. The override alone nests
-it, and a clean `npm ci` then fails `npm run release` with
-`Cannot find module 'app-builder-lib/out/electron/electronVersion'`. Drop each override once a
-`@overwolf/ow-electron-builder` release depends on a fixed version itself (`npm audit` stays
-clean without it), keep the devDependency until the CLI declares it, and run a real
-`npm run release` from a fresh `npm ci` after changing any of them.
+it only resolves when the package sits at the top of `node_modules`; otherwise a clean
+`npm ci` fails `npm run release` with
+`Cannot find module 'app-builder-lib/out/electron/electronVersion'`. Keep its range in step
+with the `app-builder-lib` that `@overwolf/ow-electron-builder`'s `dmg-builder` pulls in, keep
+the devDependency until the CLI declares it, and run a real `npm run release` from a fresh
+`npm ci` after changing it. (Builder 26.18.2 ships the patched `builder-util-runtime` and
+`app-builder-lib` itself, so the earlier audit `overrides` are gone.)
+
+`npm audit` still reports a moderate `minimatch` ReDoS chain inside the builder tooling. Its
+only suggested fix is a downgrade to builder 24, so it is accepted: build-time only, and the
+glob patterns are our own.
 
 One-time setup:
 
