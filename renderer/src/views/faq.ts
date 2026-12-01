@@ -144,7 +144,7 @@ function faqTopics(email: string): FaqTopic[] {
       entries: [
         {
           q: 'What is free and what is Vantage Pro?',
-          a: 'Tracking, manual logging, import, Notion export and every stats screen (Overview, Matches, Maps, ' +
+          a: 'Tracking, manual logging, import, backup export and every stats screen (Overview, Matches, Maps, ' +
             'Heroes, Players, Trends, Focus) are free, for good. Readiness, Targets, the Mental analytics and the ' +
             'MCP server are Vantage Pro. Mood check-ins and “How it felt” keep being recorded on the free tier, so ' +
             'Pro starts with your whole history. Every Pro screen has a “View with demo data” preview.',
@@ -165,19 +165,6 @@ function faqTopics(email: string): FaqTopic[] {
             'outbox.json, and config.local.json. Nothing is uploaded anywhere. Deleting that folder, or ' +
             'uninstalling Vantage, removes the data.',
           link: { label: 'See the exact folder in Settings →', go: (ctx) => ctx.navigate('settings', { section: 'dataStorage' }) },
-        },
-      ],
-    },
-    {
-      topic: 'Notion export',
-      entries: [
-        {
-          q: 'How do I set up Notion sync?',
-          a: 'It’s entirely optional and opt-in. Create an internal integration at notion.so/my-integrations, ' +
-            'share your Overwatch page with it, then paste the token on the Notion sync screen — Vantage can ' +
-            'create the right databases for you or use ones you already have. The token is stored encrypted at ' +
-            'rest, exports go to a database you own, and you can disconnect any time by clearing the token.',
-          link: { label: 'Open Notion sync →', go: (ctx) => ctx.navigate('notion') },
         },
       ],
     },
@@ -259,7 +246,7 @@ export function faq(ctx: ViewContext): HTMLElement {
 
   const head = viewHead(
     'FAQ',
-    'Quick answers on live tracking, your data, Notion, and getting help — nothing here calls out to the network.',
+    'Quick answers on live tracking, your data, and getting help — nothing here calls out to the network.',
     [searchInput, button('Replay the intro tour', { variant: 'soft', onClick: () => openOnboarding() })],
   );
 

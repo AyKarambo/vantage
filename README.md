@@ -4,7 +4,9 @@ A standalone **Overwatch stats coach**. Vantage turns your match history into a
 dashboard of priority maps, exact hero stats, mental tracking and flexible
 improvement targets — and tells you **where the points are hiding**. Built on
 **ow-electron** (Overwolf's Electron); a frameless desktop app (1300×840) that runs
-from a single Windows tray icon. Notion is one optional export, not the core.
+from a single Windows tray icon. Notion export is currently hidden from the UI (see
+[Optional: Notion sync](#optional-notion-sync)); back up by pointing the data folder at a
+cloud-synced folder or with **Settings → Data → Export backup**.
 
 The visual design follows the **Vantage — Aurora** direction: a near-black canvas,
 an aurora-purple accent, Geist / Geist Mono type, and a data model that separates
@@ -929,6 +931,11 @@ itself. The thing that actually puts you in the loop is your client's own approv
 don't disable those prompts for this server.
 
 ### Optional: Notion sync
+
+> **Hidden for now.** The Notion screen, its tray items and the startup connection are
+> switched off in the UI; the code below is unchanged. To bring it back, restore the
+> `notion` entry in `NAV` (`renderer/src/app/shell.ts`), the tray items
+> (`src/main/tray.ts`) and the startup `notion.rebuild()` (`src/main/index.ts`).
 
 The **Notion sync** screen connects a Notion database and pushes your tracked games to
 it. Create an internal integration at <https://www.notion.so/my-integrations>, add it to
