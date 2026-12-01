@@ -28,7 +28,7 @@ jobs:
         with:
           # 24 = current active LTS: the history store runs on node:sqlite, a builtin
           # Node 20 lacks, so `npm test` needs it too (the packaged app gets it from
-          # ow-electron 39's bundled Node 22.22; source is type-pinned via @types/node@22).
+          # ow-electron 44's bundled Node 24.22; source is type-pinned via @types/node@24).
           node-version: 24
           cache: npm
 
