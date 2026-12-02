@@ -4,7 +4,7 @@ import * as os from 'os';
 import * as path from 'path';
 import {
   loadConfig, saveLocalConfig, saveLocalUiConfig, saveLocalAccounts, getNotionToken, userConfigPath,
-  setDevKey as saveDevKey, hasDevKey, type AppConfig,
+  type AppConfig,
 } from './config';
 import { NotionRuntime } from './notionRuntime';
 import { OutboxStore } from '../store/outbox';
@@ -612,12 +612,6 @@ function main(): void {
         ? path.join(process.resourcesPath, 'mcp', 'stdio.js')
         : path.join(app.getAppPath(), 'dist', 'mcp', 'stdio.js'),
     }),
-    // Store the Overwolf dev key where the launcher reads it (~/.ow-cli/dev-key),
-    // never in app config. Takes effect next launch (Dev Mode auth is start-time).
-    setDevKey: (key: string) => {
-      saveDevKey(key);
-      return { hasKey: hasDevKey() };
-    },
     openExternal: (url) => shell.openExternal(url),
     saveTextFile,
     // Apply a staged GEP package fix by restarting the app — Overwolf installs

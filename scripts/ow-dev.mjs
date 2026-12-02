@@ -10,16 +10,21 @@
 //
 // A DEV key and an API key are NOT interchangeable: a dev key sent as OW_CLI_API_KEY
 // is rejected 401 ("invalid verification"). This launcher keeps them separate and
-// prefers the dev key, so `npm start` / `npm run dev` "just work" — without secrets
-// in git.
+// prefers the API key (dev keys are deprecated), so `npm start` / `npm run dev`
+// "just work" — without secrets in git.
 //
-// Credential sources, in priority order:
-//   1. env OW_DEV_KEY                          (dev key, Bearer)
-//   2. env OW_CLI_EMAIL + OW_CLI_API_KEY       (API key, Key)
-//   3. a dev key on disk — a `devKey=` line in ~/.ow-cli/credentials (or ~/.ow/…),
-//      or a standalone token file ~/.ow-cli/dev-key (or ~/.ow/dev-key)  → OW_DEV_KEY
-//   4. an API key on disk — email+apiKey in the [default] (or $OW_PROFILE) profile
-//      of the credentials file                → OW_CLI_EMAIL + OW_CLI_API_KEY
+// Credential sources, in priority order (scripts/lib/owCredentials.mjs):
+//   1. env OW_CLI_EMAIL + OW_CLI_API_KEY       (API key, Key)
+//   2. an API key on disk — email+apiKey in the [default] (or $OW_PROFILE) profile
+//      of the credentials file (what `ow config` writes)
+//   3. env OW_DEV_KEY                          (dev key, Bearer)
+//   4. a dev key on disk — a `devKey=` line in ~/.ow-cli/credentials (or ~/.ow/…),
+//      or a standalone token file ~/.ow-cli/dev-key (or ~/.ow/dev-key)
+//
+// The API key (Developer Console › Profile › API Keys) is Overwolf's supported
+// Dev Mode credential. Dev keys are deprecated: an existing one keeps working
+// until it expires but can't be renewed, so it is only a fallback — a stale
+// dev key must never shadow a valid API key.
 //
 // `--force` forces `enabled=true` for this launch regardless of the Settings
 // toggle (ui.devMode) — credentials still resolve through the same chain above.
@@ -95,8 +100,8 @@ function main() {
       console.log(`[ow-dev] Dev Mode credentials from ${source}`);
     } else {
       console.warn('[ow-dev] No Dev Mode credentials found.');
-      console.warn('[ow-dev]   Dev key:  set OW_DEV_KEY, or put the token in ~/.ow-cli/dev-key');
-      console.warn('[ow-dev]   API key:  run `npx -y -p @overwolf/ow-cli ow config`, or set OW_CLI_EMAIL + OW_CLI_API_KEY');
+      console.warn('[ow-dev]   Create an API key in the Overwolf Developer Console (Profile › API Keys), then');
+      console.warn('[ow-dev]   run `npx -y -p @overwolf/ow-cli ow config`, or set OW_CLI_EMAIL + OW_CLI_API_KEY.');
       console.warn('[ow-dev]   Without one, ow-electron skips the gaming packages and GEP will not attach.');
     }
   }
