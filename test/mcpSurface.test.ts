@@ -69,7 +69,7 @@ const FORBIDDEN = [
   'listNotionPages', 'selectNotionDatabase', 'createNotionDatabase', 'importNotion',
   'deleteImportedMatches', 'cleanupNotionDuplicates',
   // Secrets + settings
-  'setDevKey', 'getAppSettings', 'setAppSettings', 'getLogEntries', 'getLogLevel', 'setLogLevel',
+  'getAppSettings', 'setAppSettings', 'getLogEntries', 'getLogLevel', 'setLogLevel',
   'exportLogBundle', 'logRendererError',
   // Data location / file import
   'getDataLocation', 'chooseDataFolder', 'setDataFolder', 'chooseFirstRunDataFolder',
@@ -157,7 +157,7 @@ describe('the op contract is a clean partition', () => {
   });
 
   it('rejects anything not in the contract', () => {
-    for (const op of ['exportNotion', 'setNotionToken', 'setDevKey', 'setDataFolder', '__proto__', '']) {
+    for (const op of ['exportNotion', 'setNotionToken', 'setDataFolder', '__proto__', '']) {
       expect(isMcpOp(op)).toBe(false);
     }
   });

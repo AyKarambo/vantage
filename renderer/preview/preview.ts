@@ -371,7 +371,6 @@ const provider = createDataProvider({
       return appUiSettings();
     },
   },
-  setDevKey: (key) => ({ hasKey: key.trim().length > 0 }),
   appInfo: () => ({
     version: 'preview', supportEmail: 'timo.seikel@gmail.com',
     electron: 'preview', chromium: 'preview', node: 'preview', v8: 'preview',

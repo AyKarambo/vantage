@@ -102,7 +102,6 @@ export function providerHarness(opts: { games?: GameRecord[]; config?: Partial<A
     gepStatus: () => ({ state: 'no-game', sensor: 'gep', attachedAt: null, lastEventAt: null, eventsThisSession: 0, matchInProgress: false }),
     devModeAuthStatus: () => ({ attempted: false, outcome: 'pending' }),
     appSettings: { get: () => ({ ...world.config.ui, runAtLogin: world.config.runAtLogin }), apply: () => deps.appSettings.get() },
-    setDevKey: () => ({ hasKey: false }),
     appInfo: () => ({
       version: 'test', supportEmail: '', electron: '', chromium: '', node: '', v8: '', platform: 'test', osRelease: '',
       packaged: false, devMode: false, devModeAttempted: false, gepPackageVersion: '', mcpBridgePath: '',

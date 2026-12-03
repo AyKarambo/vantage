@@ -134,7 +134,7 @@ describe('the assembled MCP bridge', () => {
   it('keeps out-of-scope operations unreachable', async () => {
     const { server, path } = setup();
     await server.setEnabled(true);
-    for (const op of ['exportNotion', 'setNotionToken', 'setDevKey', 'setDataFolder', 'deleteDetectedAccount']) {
+    for (const op of ['exportNotion', 'setNotionToken', 'setDataFolder', 'deleteDetectedAccount']) {
       const res = await request(path, { id: 6, op, args: {} });
       expect(res).toMatchObject({ ok: false, error: { code: 'invalid-input' } });
     }

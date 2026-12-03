@@ -104,20 +104,21 @@ One-time setup:
    0.1.x actually writes `~/.ow-cli/credentials` — the launcher below checks both, so either
    is fine. Prefer not to run it at all? Skip to the env-var route below.)
 
-**Have a *dev key* instead of an API key?** Temporary/approved developers without Console
-API-key access get a **dev key** from Overwolf. It authenticates differently (Bearer, via
-`OW_DEV_KEY`) and is **not** an API key — typing it into `ow config`'s API-key prompt makes
-ow-electron send it as `OW_CLI_API_KEY` and Overwolf rejects it (401 `invalid verification`).
-Instead, set `OW_DEV_KEY=<token>`, or drop the token (by itself) into `~/.ow-cli/dev-key`.
-The launcher prefers a dev key when one is present.
+**Dev keys are deprecated.** Overwolf no longer issues or renews dev keys ([Dev Mode
+guide](https://dev.overwolf.com/ow-electron/guides/dev-tools/dev-mode/#use-your-console-credentials));
+an existing one works until it expires. Use the Console API key above. The launcher still
+accepts a dev key (`OW_DEV_KEY`, or the token alone in `~/.ow-cli/dev-key`) as a **fallback
+only** — whenever an API key is configured, the API key wins, so a stale dev-key file can't
+shadow it. A dev key is **not** an API key: typing it into `ow config`'s API-key prompt makes
+Overwolf reject it (401 `invalid verification`).
 
 **How the credentials reach the app.** ow-electron's Dev Mode authenticates using *only* the
-environment variables `OW_CLI_EMAIL` + `OW_CLI_API_KEY` (or a bearer `OW_DEV_KEY`) — it does
+environment variables `OW_CLI_EMAIL` + `OW_CLI_API_KEY` (or a deprecated bearer `OW_DEV_KEY`) — it does
 **not** read the `~/.ow-cli/credentials` file that `ow config` writes. `npm start` / `npm run dev`
 launch through [`scripts/ow-dev.mjs`](../../scripts/ow-dev.mjs), which loads that file and
 exports those env vars into the ow-electron process for you, so `ow config` alone is enough.
-Prefer to manage it yourself? Set `OW_CLI_EMAIL` + `OW_CLI_API_KEY` (or `OW_DEV_KEY`) in your
-shell and they take precedence. Run `npm run dev:check` to confirm credentials resolve before
+Prefer to manage it yourself? Set `OW_CLI_EMAIL` + `OW_CLI_API_KEY` in your shell and they
+take precedence. Run `npm run dev:check` to confirm credentials resolve before
 launching. (If you only ran `ow config` and GEP still won't attach, that env-vs-file gap was
 almost certainly the cause.)
 
@@ -145,10 +146,10 @@ If the badge stays hidden or shows failed, ow-electron's own package-manager log
 `[SECURITY] Dev credentials rejected (401)` → `closing package manager: 'invalid
 verification'` means the credentials *reached* Overwolf and were **rejected** — the local
 `ow config` / env-var wiring is fine, the credentials themselves aren't accepted. Common causes:
-1. **A dev key sent as an API key** (this repo's original bug). A dev key must go out as
-   `OW_DEV_KEY` (Bearer); if it's sitting in the `apiKey` slot of `~/.ow-cli/credentials` it's
-   sent as `OW_CLI_API_KEY` (Key) and rejected. Move it to `~/.ow-cli/dev-key` (or set
-   `OW_DEV_KEY`). `npm run dev:check` should then report `(dev key, bearer)`.
+1. **A dev key where the API key belongs, or an expired dev key.** Dev keys are deprecated and
+   can't be renewed. Create an API key in the Console (Profile → API Keys), run `ow config`, and
+   check that `npm run dev:check` reports `(api key: …)`. A dev key typed into the `apiKey`
+   slot of `~/.ow-cli/credentials` is sent as `OW_CLI_API_KEY` and rejected.
 2. **Stale/incorrect API key** — regenerate it (Console → Profile → API Keys → "Revoke and
    get new API key") and re-run `ow config`; regenerating a key invalidates the previous one,
    so an old value left in `~/.ow-cli/credentials` will 401.

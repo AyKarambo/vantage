@@ -3,14 +3,18 @@
 // precedence logic only: no process.env mutation, no spawning ow-electron, no
 // Vantage config reads (that stays in ow-dev.mjs's devModeEnabled()).
 //
-// Credential sources, in priority order (unchanged from ow-dev.mjs's original
-// inline implementation — see that file's header comment for the full story):
-//   1. env OW_DEV_KEY                          (dev key, Bearer)
-//   2. env OW_CLI_EMAIL + OW_CLI_API_KEY       (API key, Key)
-//   3. a dev key on disk — a `devKey=` line in ~/.ow-cli/credentials (or ~/.ow/…),
+// Credential sources, in priority order:
+//   1. env OW_CLI_EMAIL + OW_CLI_API_KEY       (API key, Key)
+//   2. an API key on disk — email+apiKey in the [default] (or $OW_PROFILE) profile
+//      of the credentials file (what `ow config` writes)
+//   3. env OW_DEV_KEY                          (dev key, Bearer)
+//   4. a dev key on disk — a `devKey=` line in ~/.ow-cli/credentials (or ~/.ow/…),
 //      or a standalone token file ~/.ow-cli/dev-key (or ~/.ow/dev-key)
-//   4. an API key on disk — email+apiKey in the [default] (or $OW_PROFILE) profile
-//      of the credentials file
+//
+// The API key (Developer Console › Profile › API Keys) is Overwolf's supported
+// Dev Mode credential. Dev keys are deprecated: an existing one keeps working
+// until it expires but can't be renewed, so it is only a fallback — a stale
+// dev key must never shadow a valid API key.
 import { readFileSync, existsSync } from 'node:fs';
 import { homedir } from 'node:os';
 import path from 'node:path';
@@ -109,9 +113,6 @@ export function resolveOwCredentials(opts = {}) {
   const credentialFiles = opts.credentialFiles || CREDENTIAL_FILES;
   const devKeyFiles = opts.devKeyFiles || DEV_KEY_FILES;
 
-  if (env.OW_DEV_KEY) {
-    return { devKey: env.OW_DEV_KEY, source: 'env: OW_DEV_KEY (dev key, bearer)' };
-  }
   if (env.OW_CLI_EMAIL && env.OW_CLI_API_KEY) {
     return {
       email: env.OW_CLI_EMAIL,
@@ -120,14 +121,19 @@ export function resolveOwCredentials(opts = {}) {
     };
   }
 
-  const dev = devKeyFromFile(profile, credentialFiles, devKeyFiles);
-  if (dev) {
-    return { devKey: dev.token, source: `file: ${dev.file} (dev key, bearer)` };
-  }
-
   const api = apiKeyFromFile(profile, credentialFiles);
   if (api) {
     return { email: api.email, apiKey: api.apiKey, source: `file: ${api.file} [${profile}] (api key: ${api.email})` };
+  }
+
+  // Deprecated dev keys — only when no API key is configured anywhere.
+  if (env.OW_DEV_KEY) {
+    return { devKey: env.OW_DEV_KEY, source: 'env: OW_DEV_KEY (dev key, bearer — deprecated)' };
+  }
+
+  const dev = devKeyFromFile(profile, credentialFiles, devKeyFiles);
+  if (dev) {
+    return { devKey: dev.token, source: `file: ${dev.file} (dev key, bearer — deprecated)` };
   }
 
   return null;

@@ -102,17 +102,28 @@ describe('apiKeyFromFile', () => {
 });
 
 describe('resolveOwCredentials', () => {
-  it('env OW_DEV_KEY wins over everything, including files on disk', () => {
+  it('an API key on disk wins over a (deprecated) dev key, even one set in the env', () => {
     const credFile = writeCredentials('[default]\nemail=a@b.com\napiKey=file-key\ndevKey=file-dev-key\n');
     const result = resolveOwCredentials({
       env: { OW_DEV_KEY: 'env-dev-key' },
       credentialFiles: [credFile],
       devKeyFiles: [],
     });
-    expect(result).toEqual({ devKey: 'env-dev-key', source: 'env: OW_DEV_KEY (dev key, bearer)' });
+    expect(result).toEqual({ email: 'a@b.com', apiKey: 'file-key', source: `file: ${credFile} [default] (api key: a@b.com)` });
   });
 
-  it('env email+apiKey wins over file contents when no OW_DEV_KEY is set', () => {
+  it('a leftover dev-key file never shadows a valid API key', () => {
+    const credFile = writeCredentials('[default]\nemail=a@b.com\napiKey=file-key\n');
+    const keyFile = writeDevKeyFile('stale-dev-key');
+    expect(resolveOwCredentials({ env: {}, credentialFiles: [credFile], devKeyFiles: [keyFile] })?.apiKey).toBe('file-key');
+  });
+
+  it('falls back to env OW_DEV_KEY when no API key is configured', () => {
+    const result = resolveOwCredentials({ env: { OW_DEV_KEY: 'env-dev-key' }, credentialFiles: [], devKeyFiles: [] });
+    expect(result).toEqual({ devKey: 'env-dev-key', source: 'env: OW_DEV_KEY (dev key, bearer — deprecated)' });
+  });
+
+  it('env email+apiKey wins over file contents', () => {
     const credFile = writeCredentials('[default]\ndevKey=file-dev-key\n');
     const result = resolveOwCredentials({
       env: { OW_CLI_EMAIL: 'env@b.com', OW_CLI_API_KEY: 'env-key' },
@@ -126,12 +137,12 @@ describe('resolveOwCredentials', () => {
     });
   });
 
-  it('resolves a dev key from a credentials file when no env is set', () => {
+  it('falls back to a dev key from a credentials file when no API key exists', () => {
     const credFile = writeCredentials('[default]\ndevKey=file-dev-key\n');
     const result = resolveOwCredentials({ env: {}, credentialFiles: [credFile], devKeyFiles: [] });
     expect(result).toEqual({
       devKey: 'file-dev-key',
-      source: `file: ${credFile} [default] devKey (dev key, bearer)`,
+      source: `file: ${credFile} [default] devKey (dev key, bearer — deprecated)`,
     });
   });
 

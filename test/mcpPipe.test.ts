@@ -126,7 +126,7 @@ describe('request handling', () => {
     const { server, path } = makeServer();
     await server.setEnabled(true);
     // The allowlist is the surface boundary — this is how out-of-scope
-    // operations (exportNotion, setNotionToken, setDevKey…) stay unreachable.
+    // operations (exportNotion, setNotionToken, setDataFolder…) stay unreachable.
     const [res] = await roundTrip(path, [encodeLine({ id: 5, op: 'setNotionToken', args: { token: 'x' } })]);
     expect(res).toMatchObject({ id: 5, ok: false, error: { code: 'invalid-input' } });
   });

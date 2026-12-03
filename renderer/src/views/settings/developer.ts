@@ -1,6 +1,5 @@
 /**
- * Settings › App behavior › Developer — Dev Mode, the Overwolf dev key and the
- * Vantage Pro tier switch. Only ever rendered behind `__DEV_TOOLS__`, which the
+ * Settings › App behavior › Developer — Dev Mode and the Vantage Pro tier switch. Only ever rendered behind `__DEV_TOOLS__`, which the
  * release bundle compiles to `false`, so this module never ships; main refuses
  * the same calls in a packaged build as well.
  */
@@ -22,29 +21,8 @@ const OPTIONS: Array<{ value: TierChoice; label: string }> = [
   { value: 'lapsed', label: 'Lapsed' },
 ];
 
-// Module scope so an App behavior repaint (any toggle) neither flashes "Loading…"
-// nor drops what the player is typing: the key input is created once and re-inserted.
+// Module scope so an App behavior repaint (any toggle) doesn't flash "Loading…".
 let tierState: DevToolsState | null = null;
-let devKeyInput: HTMLInputElement | null = null;
-
-function devKeyField(): HTMLElement {
-  const hint = h('div', { class: 'hint', style: { marginTop: '6px' } },
-    'Stored at ~/.ow-cli/dev-key (never in the app or git). Restart Vantage to apply.');
-  if (!devKeyInput) {
-    const input = h('input', { class: 'vt-input', type: 'password', placeholder: 'Paste your Overwolf dev key' }) as HTMLInputElement;
-    // Saves on `change` (blur/Enter), never through the paint cycle, so typing is never cut off.
-    input.addEventListener('change', () => {
-      void bridge.setDevKey(input.value).then((r) => {
-        input.value = '';
-        hint.textContent = r.hasKey
-          ? 'Dev key saved at ~/.ow-cli/dev-key. Restart Vantage to apply.'
-          : 'Dev key cleared. Restart Vantage to apply.';
-      });
-    });
-    devKeyInput = input;
-  }
-  return h('div', null, devKeyInput, hint);
-}
 
 function tierSwitch(ctx: ViewContext): HTMLElement {
   const body = h('div', { class: 'stack', style: { gap: '10px' } });
@@ -86,10 +64,10 @@ export function developerSection(ctx: ViewContext, s: AppUiSettings, apply: (pat
       label: 'Dev Mode',
       on: s.devMode,
       onChange: () => apply({ devMode: !s.devMode }),
-      info: 'When on, the launcher loads real Overwatch (GEP) data using your dev key.',
+      info: 'When on, the launcher loads real Overwatch (GEP) data using your Overwolf API key '
+        + '(Developer Console › Profile › API Keys, saved once with `ow config`).',
       hint: 'Applies on the next launch.',
     }),
-    devKeyField(),
     tierSwitch(ctx),
   );
 }
