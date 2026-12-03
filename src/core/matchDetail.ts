@@ -122,6 +122,7 @@ export function matchDetail(
     review: game.review,
     measuredGrades: activeMeasured.length ? measuredGradesForMatch(game, activeMeasured, margin) : undefined,
     scoreboard: scoreboardOf(game),
+    ...(game.roundRosters ? { roundScoreboards: game.roundRosters.map((r) => orderScoreboard(r.map((p) => rosterEntry(p, game)))) } : {}),
     competitive: competitiveOf(game, competitiveContext, all, anchors, resetBefore, suppressed),
     playerHistory: playerHistory(all, game),
   };

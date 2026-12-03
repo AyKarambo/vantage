@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import {
   FRESH_MATCH_START_MS, INITIAL_LIVE_MATCH, LIVE_FEED_CAP, clockElapsedMs, isMatchStart, liveClock, reduceLiveMatch, liveMatchDetached,
-  liveRoster, liveRoundRoster, liveOpponentNames, liveTrueDamage, liveTeamKills, liveTeamTotals, localTeam,
+  liveRoster, liveRoundRosters, liveOpponentNames, liveTrueDamage, liveTeamKills, liveTeamTotals, localTeam,
   type LiveMatchState,
 } from '../src/core/liveMatch';
 import { DOORS_FALLBACK_MS } from '../src/core/roundClock';
@@ -756,7 +756,7 @@ describe('liveClock — the match clock runs only inside rounds, like the game�
   });
 });
 
-describe('liveRoundRoster — the board counted from the current round only', () => {
+describe('liveRoundRosters — every round counted on its own', () => {
   const roundStart = event('round_start', null);
   const roundEnd = event('round_end', null);
   const me = (p: Record<string, unknown>): GepMessage =>
@@ -764,7 +764,7 @@ describe('liveRoundRoster — the board counted from the current round only', ()
 
   it('has no per-round view before a round_start (nothing to count from)', () => {
     const s = reduceLiveMatch(live(0), me({ kills: 3 }), 1);
-    expect(liveRoundRoster(s)).toBeUndefined();
+    expect(liveRoundRosters(s)).toEqual([]);
   });
 
   it('subtracts where each counter stood when the round started', () => {
@@ -773,7 +773,7 @@ describe('liveRoundRoster — the board counted from the current round only', ()
     s = reduceLiveMatch(s, roundEnd, 30);
     s = reduceLiveMatch(s, roundStart, 40);
     s = reduceLiveMatch(s, me({ kills: 6, deaths: 3, damage: 3500, healing: 7000 }), 50);
-    const [row] = liveRoundRoster(s)!;
+    const [row] = liveRoundRosters(s).at(-1)!.roster;
     expect(row).toMatchObject({ kills: 2, deaths: 1, assists: 0, damage: 500, healing: 1000, mitigation: 0, isLocal: true });
     // The whole-match view is untouched.
     expect(liveRoster(s)[0]).toMatchObject({ kills: 6, deaths: 3, damage: 3500 });
@@ -786,19 +786,41 @@ describe('liveRoundRoster — the board counted from the current round only', ()
     s = reduceLiveMatch(s, roundStart, 40);
     s = reduceLiveMatch(s, me({ kills: 4 }), 50);
     s = reduceLiveMatch(s, roundEnd, 60);
-    expect(liveRoundRoster(s)![0].kills).toBe(3);
+    expect(liveRoundRosters(s).at(-1)!.roster[0].kills).toBe(3);
   });
 
   it('takes a counter that went DOWN (a backfill in the slot) as-is, never negative', () => {
     let s = reduceLiveMatch(live(0), me({ kills: 8 }), 5);
     s = reduceLiveMatch(s, roundStart, 10);
     s = reduceLiveMatch(s, me({ battle_tag: 'Backfill#2', kills: 1 }), 20);
-    expect(liveRoundRoster(s)![0].kills).toBe(1);
+    expect(liveRoundRosters(s).at(-1)!.roster[0].kills).toBe(1);
+  });
+
+  it('keeps every earlier round, numbered, each counted from its own start', () => {
+    let s = reduceLiveMatch(live(0), roundStart, 10);
+    s = reduceLiveMatch(s, me({ kills: 2, damage: 1000 }), 20);
+    s = reduceLiveMatch(s, roundEnd, 30);
+    s = reduceLiveMatch(s, roundStart, 40);
+    s = reduceLiveMatch(s, me({ kills: 5, damage: 1800 }), 50);
+    s = reduceLiveMatch(s, roundEnd, 60);
+    s = reduceLiveMatch(s, roundStart, 70);
+    s = reduceLiveMatch(s, me({ kills: 6, damage: 2000 }), 80);
+    expect(liveRoundRosters(s).map((r) => [r.number, r.roster[0].kills, r.roster[0].damage])).toEqual([
+      [1, 2, 1000], [2, 3, 800], [3, 1, 200],
+    ]);
+  });
+
+  it('numbers rounds by the match, not by what it saw, when joined mid-match', () => {
+    // A join: the implicit round it opened ends, then a real round starts.
+    let s = reduceLiveMatch(INITIAL_LIVE_MATCH, info('game_info', 'game_state', 'match_in_progress'), 0);
+    s = reduceLiveMatch(s, roundEnd, 10);
+    s = reduceLiveMatch(s, roundStart, 20);
+    expect(liveRoundRosters(s).map((r) => r.number)).toEqual([2]);
   });
 
   it('counts a player who joined mid-round from zero', () => {
     let s = reduceLiveMatch(live(0), roundStart, 10);
     s = reduceLiveMatch(s, roster(5, { battle_tag: 'New#5', team: 1, kills: 2 }), 20);
-    expect(liveRoundRoster(s)![0].kills).toBe(2);
+    expect(liveRoundRosters(s).at(-1)!.roster[0].kills).toBe(2);
   });
 });

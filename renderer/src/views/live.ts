@@ -38,6 +38,9 @@ import { checkInPrompt } from '../components/checkInPrompt';
 import { viewHead, type ViewContext } from './view';
 import { gradableTargets } from '../proData';
 
+/** The scoreboard's board: whole match, the round being played, or an earlier round by number. */
+type RoundPick = 'match' | 'current' | number;
+
 export function live(ctx: ViewContext): HTMLElement {
   const host = h('div', { class: 'view' });
 
@@ -95,25 +98,33 @@ export function live(ctx: ViewContext): HTMLElement {
   // live payload for one flag. Optimistic-true until the real value loads —
   // the tally/feed cards themselves already degrade honestly from `p.totals`.
   let killFeedEnabled = true;
-  // Same cache for "this round vs whole match" — both views ride every push,
-  // so flipping it repaints at once without waiting for the next tick.
-  let roundStats = false;
-  void bridge.getAppSettings().then((s) => { killFeedEnabled = s.liveKillFeed; roundStats = s.liveRoundStats; paint(); });
+  // Which board the scoreboard shows: the whole match, the current round
+  // (follows each new round — what the `liveRoundStats` setting opens on), or
+  // one earlier round the player picked. Every round rides every push, so a
+  // switch repaints at once without waiting for the next tick.
+  let roundPick: RoundPick = 'match';
+  void bridge.getAppSettings().then((s) => {
+    killFeedEnabled = s.liveKillFeed;
+    roundPick = s.liveRoundStats ? 'current' : 'match';
+    paint();
+  });
   const setKillFeed = (enabled: boolean): void => {
     killFeedEnabled = enabled;
     void bridge.setAppSettings({ liveKillFeed: enabled });
     paint();
   };
-  const setRoundStats = (enabled: boolean): void => {
-    roundStats = enabled;
-    void bridge.setAppSettings({ liveRoundStats: enabled });
+  const pickRound = (pick: RoundPick): void => {
+    // Only "whole match" vs "current round" is a default worth keeping; an
+    // earlier round is a one-off look.
+    if (typeof pick === 'string') void bridge.setAppSettings({ liveRoundStats: pick === 'current' });
+    roundPick = pick;
     paint();
   };
 
   function paint(): void {
     if (pressed) { pendingPaint = true; return; }
     const payload = getLiveMatch();
-    render(host, ...sections(payload, records, recordsLoading, killFeedEnabled, setKillFeed, roundStats, setRoundStats, ctx));
+    render(host, ...sections(payload, records, recordsLoading, killFeedEnabled, setKillFeed, roundPick, pickRound, ctx));
   }
 
   const unsubscribe = subscribeLiveMatch((payload) => {
@@ -152,8 +163,8 @@ function sections(
   recordsLoading: boolean,
   killFeedEnabled: boolean,
   setKillFeed: (enabled: boolean) => void,
-  roundStats: boolean,
-  setRoundStats: (enabled: boolean) => void,
+  roundPick: RoundPick,
+  pickRound: (pick: RoundPick) => void,
   ctx: ViewContext,
 ): Node[] {
   if (!p?.live) {
@@ -171,9 +182,13 @@ function sections(
       ...preQueueCards(ctx),
     ];
   }
-  // The scoreboard and team totals follow the round/match switch; the
-  // briefing and known-players cards only need who is playing, so keep `p`.
-  const shown = roundStats && p.round ? { ...p, roster: p.round.roster, totals: p.round.totals } : p;
+  // The scoreboard and team totals follow the round picker; the briefing and
+  // known-players cards only need who is playing, so keep `p`.
+  const current = p.rounds[p.rounds.length - 1];
+  const round = roundPick === 'current' ? current : roundPick === 'match' ? undefined
+    // A picked round from an earlier match isn't on this board: show the current one.
+    : (p.rounds.find((r) => r.number === roundPick) ?? current);
+  const shown = round ? { ...p, roster: round.roster, totals: round.totals } : p;
   return [
     viewHead('Live', liveSubtitle(p)),
     getGepStatus()?.state === 'stale' ? staleCard(ctx) : null,
@@ -181,15 +196,18 @@ function sections(
     tallyCard(shown, killFeedEnabled, setKillFeed),
     card({ variant: 'raised' },
       h('div', { style: { display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '8px' } },
-        h('div', { class: 'review-section-label' },
-          roundStats && p.round ? `Scoreboard · round ${p.round.number}` : 'Scoreboard'),
+        h('div', { class: 'review-section-label' }, round ? `Scoreboard · round ${round.number}` : 'Scoreboard'),
         segmented({
-          options: [{ value: 'match', label: 'Whole match' }, { value: 'round', label: 'This round' }],
-          value: roundStats ? 'round' : 'match',
-          onChange: (v) => setRoundStats(v === 'round'),
+          // The last round is "current": picking it follows the next round too.
+          options: [
+            { value: 'match', label: 'Whole match' },
+            ...p.rounds.map((r) => ({ value: r === current ? 'current' : String(r.number), label: String(r.number) })),
+          ],
+          value: !round ? 'match' : round === current ? 'current' : String(round.number),
+          onChange: (v) => pickRound(v === 'match' || v === 'current' ? v : Number(v)),
         }),
       ),
-      roundStats && !p.round
+      roundPick !== 'match' && !current
         ? h('div', { class: 'hint', style: { marginBottom: '8px' } },
             'Per-round numbers start with the next round — showing the whole match until then.')
         : null,

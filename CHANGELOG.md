@@ -38,9 +38,11 @@ Releases before 0.32.0 predate this file. Their notes are auto-generated per PR 
   brings every game back with its win/loss. The optional Performance field is now a Loss → Draw → Win meter
   (the 0–100 sits in its tooltip).
 
-- **Live stats per round.** The Live scoreboard and team totals can now reset at every round change, so
-  you see each round on its own. Switch between **Whole match** and **This round** right on the Scoreboard
-  card, or set the default in **Settings → App behavior → Live stats per round** (off by default).
+- **Live stats per round.** The Live scoreboard and team totals can now show each round on its own. The
+  Scoreboard card has **Whole match** plus one button per round (**1**, **2**, **3** …), and a new one appears
+  with every round. The newest round follows the game into the next one; **Settings → App behavior → Live
+  stats per round** opens Live on it (off by default). Matches recorded from now on keep their rounds, so the
+  same picker sits on the scoreboard in the match details.
 
 - **Cheater compensation.** When Overwatch bans a cheater from one of your matches and gives back the rank
   you lost, add it in **Settings → Accounts → Manage ranks… → Cheater refund** (or **Add cheater

@@ -320,15 +320,28 @@ function mentalFlags(d: MatchDetail): HTMLElement | null {
 // --- scoreboard (roster tier → full board; per-hero tier → your rows only) ---
 
 function scoreboardSection(d: MatchDetail, ctx: ViewContext): HTMLElement | null {
-  if (!d.scoreboard?.length) return null;
-  const localOnly = d.scoreboard.every((e) => e.isLocal);
+  const whole = d.scoreboard;
+  if (!whole?.length) return null;
+  const localOnly = whole.every((e) => e.isLocal);
+  const rounds = d.roundScoreboards ?? [];
+  const board = (rows: typeof whole): HTMLElement =>
+    scoreboard(rows, (name) => ctx.navigate('playerHistory', { playerName: name }), { totals: true });
+  const host = h('div', null, board(whole));
   return card(
     {
       title: 'Scoreboard',
       sub: localOnly ? 'only your own line was recorded for this match' : 'as reported by the game feed',
       class: 'card--flush detail-scoreboard',
+      // Whole match or one round on its own — the game's TAB numbers only ever show the total.
+      actions: rounds.length
+        ? segmented({
+            options: [{ value: 'match', label: 'Whole match' }, ...rounds.map((_, i) => ({ value: String(i), label: String(i + 1) }))],
+            value: 'match',
+            onChange: (v) => render(host, board(v === 'match' ? whole : rounds[Number(v)])),
+          })
+        : undefined,
     },
-    scoreboard(d.scoreboard, (name) => ctx.navigate('playerHistory', { playerName: name }), { totals: true }),
+    host,
   );
 }
 

@@ -36,6 +36,14 @@ export interface LiveKillEntry {
   deployable?: { hero: string; label: string };
 }
 
+/** One round's own board — see {@link LiveMatchPayload.rounds}. */
+export interface LiveRoundStats {
+  /** The round's number in the match (1-based). */
+  number: number;
+  roster: ScoreboardEntry[];
+  totals: LiveTotals;
+}
+
 /** Per-side sums off the roster — see {@link LiveMatchPayload.totals}. */
 export interface LiveTotals {
   yours: { damage: number; healing: number; deaths: number };
@@ -92,14 +100,14 @@ export interface LiveMatchPayload {
    */
   totals: LiveTotals;
   /**
-   * The same scoreboard and totals counted from the start of the CURRENT round
-   * only (Overwatch's TAB numbers run for the whole match). Between rounds it
-   * still holds the round that just ended. Absent until a round start has been
-   * seen — a match joined mid-round can't say what happened earlier in it.
-   * Always sent; the renderer picks it or the whole-match numbers from the
-   * `liveRoundStats` setting.
+   * The same scoreboard and totals for each round on its own, in order
+   * (Overwatch's TAB numbers run for the whole match). The last is the current
+   * round — between rounds still the one that just ended. Empty until a round
+   * start has been seen — a match joined mid-round can't say what happened
+   * earlier in it. Always sent; the renderer offers whole match or any round,
+   * and the `liveRoundStats` setting picks whether it opens on the current one.
    */
-  round?: { number: number; roster: ScoreboardEntry[]; totals: LiveTotals };
+  rounds: LiveRoundStats[];
   /** Recent kill-feed entries, newest first. Empty when the user turned it off. */
   feed: LiveKillEntry[];
   /**

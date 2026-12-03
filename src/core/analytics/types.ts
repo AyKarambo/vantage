@@ -171,6 +171,12 @@ export interface GameRecord {
   /** Latest roster snapshot per slot — whatever teams GEP reported (may be
    *  local team only). Absent on older records and manual logs. */
   roster?: RosterPlayer[];
+  /**
+   * Each round's own scoreboard, in round order (TAB numbers minus where they
+   * stood at the round's start). Only on captures that saw two or more round
+   * starts — with one round it would just repeat `roster`.
+   */
+  roundRosters?: RosterPlayer[][];
   /** Manual self-report captured in the Log Match card, if the player added one. */
   mental?: MatchMental;
   /** The saved Review-screen read (target grades + feel flags), if graded. */

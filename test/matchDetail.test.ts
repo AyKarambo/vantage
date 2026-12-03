@@ -237,6 +237,22 @@ describe('matchDetail degradation contract', () => {
     expect(d.scoreboard!.map((e) => e.team)).toEqual([0, 0, 0, 0, 0, 1]);
   });
 
+  it('maps each stored round roster to its own ordered scoreboard', () => {
+    const game = minimal({
+      matchId: 'rounds-1',
+      roundRosters: [
+        [{ battleTag: 'Enemy#9', team: 1, kills: 2 }, { battleTag: 'Karambo#21234', isLocal: true, team: 0, kills: 5 }],
+        [{ battleTag: 'Enemy#9', team: 1, kills: 1 }, { battleTag: 'Karambo#21234', isLocal: true, team: 0, kills: 3 }],
+      ],
+    });
+    const d = matchDetail([game], 'rounds-1')!;
+    expect(d.roundScoreboards?.map((r) => r.map((e) => [e.name, e.eliminations]))).toEqual([
+      [['Karambo#21234', 5], ['Enemy#9', 2]],
+      [['Karambo#21234', 3], ['Enemy#9', 1]],
+    ]);
+    expect(matchDetail([minimal({ matchId: 'm' })], 'm')!.roundScoreboards).toBeUndefined();
+  });
+
   it('merges duplicate same-hero perHero segments at read time (panel + local scoreboard)', () => {
     const dup = minimal({
       matchId: 'dup-1', durationMinutes: 10, playedMinutes: 10, heroes: ['Tracer', 'Genji'],

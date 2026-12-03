@@ -51,6 +51,7 @@ export function matchToGame(
     perHero,
     finalScore: record.finalScore,
     roster: record.roster,
+    ...(record.roundRosters ? { roundRosters: record.roundRosters } : {}),
     // Party size the player queued with, when GEP reported one (H9). Absent on
     // older captures and manual logs — read as "unknown", never assumed solo.
     ...(record.groupSize != null ? { groupSize: record.groupSize } : {}),

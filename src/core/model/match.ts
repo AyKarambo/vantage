@@ -118,6 +118,12 @@ export interface MatchRecord {
   perHero?: HeroStat[];
   /** Latest roster snapshot per slot — whatever teams the feed reported. */
   roster?: RosterPlayer[];
+  /**
+   * Each round's own scoreboard, in round order (TAB numbers minus where they
+   * stood at the round's start). Only on captures that saw two or more round
+   * starts — with one round it would just repeat {@link roster}.
+   */
+  roundRosters?: RosterPlayer[][];
   groupSize?: number;
   finalScore?: string;
   startedAt?: number;
