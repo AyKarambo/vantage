@@ -95,11 +95,11 @@
     }
   },
   "dependencies": {
-    "@notionhq/client": "^5.32.0"
+    "@notionhq/client": "^5.34.0"
   },
   "devDependencies": {
     "@modelcontextprotocol/sdk": "^1.32.2",
-    "@overwolf/ow-electron": "^44.10.1",
+    "@overwolf/ow-electron": "^44.11.3",
     "@overwolf/ow-electron-builder": "26.18.2",
     "@overwolf/ow-electron-packages-types": "^1.1.15",
     "@types/node": "^24.19.4",
@@ -112,6 +112,9 @@
   "allowScripts": {
     "electron-winstaller@5.4.0": true,
     "esbuild@0.28.2": true,
-    "@overwolf/ow-electron@44.10.1": true
+    "@overwolf/ow-electron@44.11.3": true
+  },
+  "overrides": {
+    "tar": "^8.1.4"
   }
 }

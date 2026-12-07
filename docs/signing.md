@@ -23,7 +23,7 @@ Two independent reasons:
    (Local dev has a Dev Mode carve-out; the requirement is for *distributed* builds.)
 
    **All three packages are pinned at or above the mandated GA versions** (currently
-   `@overwolf/ow-electron@44.10.1`, `@overwolf/ow-electron-builder@26.18.2`,
+   `@overwolf/ow-electron@44.11.3`, `@overwolf/ow-electron-builder@26.18.2`,
    `@overwolf/ow-electron-packages-types@1.1.15`; the GA floor was `@overwolf/ow-electron@39.8.12`,
    first reached 2026-08-03). Overwolf shipped Dev Mode + App Signing to GA on **2026-07-16** and
    ended the grace period on **2026-08-06**: past that date the gaming packages stop
