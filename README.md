@@ -1198,7 +1198,7 @@ store approval:
   (`ow config`, one-time) and GEP attaches live during `npm start`/`npm run dev`, exactly
   as it would for an approved app. See
   [docs/onboarding/01-getting-started.md](docs/onboarding/01-getting-started.md) for setup.
-  Requires the `@overwolf/ow-electron@44.10.1` / `@overwolf/ow-electron-builder@26.18.2`
+  Requires the `@overwolf/ow-electron@44.11.3` / `@overwolf/ow-electron-builder@26.18.2`
   versions this repo is pinned to (any GA release satisfies this — Dev Mode reached stable
   on 2026-07-16 and the older betas stopped loading the gaming packages on 2026-08-06).
   Alternatively, use `npm run start:dev`

@@ -70,7 +70,7 @@ for local development: it loads the gaming packages (GEP, Overlay, Recorder) aga
 unsigned, unpackaged build, as long as the process can authenticate with an Overwolf
 Developer Console identity. Dev Mode went GA on 2026-07-16, and since 2026-08-06 the
 gaming packages only load on the new runtime — so this repo's devDependencies are pinned
-to `@overwolf/ow-electron@44.10.1`, `@overwolf/ow-electron-builder@26.18.2` and
+to `@overwolf/ow-electron@44.11.3`, `@overwolf/ow-electron-builder@26.18.2` and
 `@overwolf/ow-electron-packages-types@1.1.15`. Older betas no longer work; keep these
 three in step when you bump them.
 
@@ -82,9 +82,14 @@ it only resolves when the package sits at the top of `node_modules`; otherwise a
 with the `app-builder-lib` that `@overwolf/ow-electron-builder`'s `dmg-builder` pulls in, keep
 the devDependency until the CLI declares it, and run a real `npm run release` from a fresh
 `npm ci` after changing it. (Builder 26.18.2 ships the patched `builder-util-runtime` and
-`app-builder-lib` itself, so the earlier audit `overrides` are gone.)
+`app-builder-lib` itself, so the earlier overrides for those two are gone.)
 
-`npm audit` still reports a moderate `minimatch` ReDoS chain inside the builder tooling. Its
+The one audit `override` left is `tar` → `^8.1.4`: the builder (`app-builder-lib`,
+`node-gyp`) still asks for `tar@^7`, and every 7.x carries the high-severity node-tar
+advisories. Both only call `tar.create` / `tar.extract`, which tar 8 keeps; drop the override
+once the builder depends on tar 8 itself.
+
+`npm audit` still reports a moderate `minimatch` / `glob` chain inside the builder tooling. Its
 only suggested fix is a downgrade to builder 24, so it is accepted: build-time only, and the
 glob patterns are our own.
 
