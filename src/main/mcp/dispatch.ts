@@ -146,6 +146,7 @@ export function createDispatcher(provider: DataProvider): Dispatcher {
       assertMatch(matchId);
       if (i.result !== undefined) reqResult(i, 'result');
       if (i.role !== undefined) reqRole(i, 'role');
+      if (i.account !== undefined) reqString(i, 'account');
       provider.editMatch(i as unknown as MatchEditInput);
       return null;
     },

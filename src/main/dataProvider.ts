@@ -344,10 +344,10 @@ export function createDataProvider(deps: DataProviderDeps): DataProvider {
       const patch = matchEditPatch(game, input, Date.now());
       deps.history.editManual(input.matchId, patch);
       // The editor can add a ±% to a match that had none, change it, or clear
-      // it — and can move the match's role/timestamp, which changes which track
-      // and which neighbour the snapshot comes from. Re-syncing here covers all
-      // of those; it is a no-op when a snapshot already stands.
-      if (patch.srDelta !== undefined || input.role !== undefined || patch.timestamp !== undefined) syncRankAtStart(deps, input.matchId);
+      // it — and can move the match's account/role/timestamp, which changes which
+      // track and which neighbour the snapshot comes from. Re-syncing here covers
+      // all of those; it is a no-op when a snapshot already stands.
+      if (patch.srDelta !== undefined || patch.account !== undefined || input.role !== undefined || patch.timestamp !== undefined) syncRankAtStart(deps, input.matchId);
       return { saved: true };
     },
     deleteMatch: (matchId) => {
