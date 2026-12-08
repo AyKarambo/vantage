@@ -108,6 +108,13 @@ describe('season overrides', () => {
     expect(ov.seasons['S:2025-01-01']).toBeUndefined();
   });
 
+  it('moves a season to a launch time on the same day, without leaving the midnight start behind', () => {
+    const { label } = defaults.seasons[0];
+    const launch = Date.parse('2025-01-01T19:00:00Z');
+    const merged = mergeMasterData(defaults, upsertSeasonOverride(emptyOverrides(), defaults, { start: launch, label }));
+    expect(merged.seasons.map((s) => s.start)).toEqual([launch]);
+  });
+
   it('keeps the override when only isReset differs from the default', () => {
     const { start, label } = defaults.seasons[0];
     const ov = upsertSeasonOverride(emptyOverrides(), defaults, { start, label, isReset: true });

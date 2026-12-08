@@ -20,10 +20,14 @@
 export const SEASON_CADENCE_MS = 63 * 86_400_000;
 
 /**
- * Known Overwatch competitive season start dates (UTC midnight), ascending. Grounded
- * against Blizzard's published schedule as of 2026-12; the last entry is the
- * current season. Append new seasons here as they are announced — anything past
- * the last entry is extrapolated by {@link SEASON_CADENCE_MS}.
+ * Known Overwatch competitive season starts, ascending. Grounded against
+ * Blizzard's published schedule as of 2026-12; the last entry is the current
+ * season. Append new seasons here as they are announced, WITH their launch time
+ * in UTC (`'YYYY-MM-DDTHH:mm:00Z'`) — seasons go live in the evening in Europe,
+ * so a bare date (UTC midnight) files a whole launch day of games under the new
+ * season. Older entries are bare dates on purpose: placement runs and declined
+ * offers are stored against those exact instants. Anything past the last entry
+ * is extrapolated by {@link SEASON_CADENCE_MS}, keeping its time of day.
  *
  * Note: in 2026 Blizzard restructured competitive into annual "story-arc" seasons
  * that restart their numbering; these boundaries are continuous regardless of the
@@ -44,7 +48,7 @@ export const SEASON_STARTS: readonly number[] = [
   '2026-06-16', // 2026 arc S3 Into the Tiger's Den
   '2026-08-11', // 2026 arc S4 Heroes of Busan
   '2026-10-06', // 2026 arc S5
-  '2026-12-08', // 2026 arc S6 Chasing Shadows
+  '2026-12-08T19:00:00Z', // 2026 arc S6 Chasing Shadows — live 11:00 PST / 20:00 CET
 ].map((d) => Date.parse(d));
 
 /**

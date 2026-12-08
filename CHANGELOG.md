@@ -49,8 +49,10 @@ Releases before 0.32.0 predate this file. Their notes are auto-generated per PR 
   compensation…** in Ctrl K). Type the %, press Enter: your rank moves like it would after a match, but it never
   counts as a game. Recent refunds are listed there so you can remove a typo, and the Trends rank chart marks them.
 
-- **Season 6: Chasing Shadows.** The new season starts on 8 December, and the Season filter has it. Hudson
-  (Damage) is in the hero lists.
+- **Season 6: Chasing Shadows.** The new season starts on 8 December at 20:00 (CET), and the Season filter
+  has it — games played earlier that day still count for Season 5. Hudson (Damage) is in the hero lists.
+- **Season starts have a time.** **Settings → Master Data → Seasons** now takes a date and a time (your local
+  time), so a season you add or correct starts exactly when it goes live.
 - **6v6 Role Queue is its own track.** Matches in the 6v6 Role Queue mini-season get their own rank,
   placements and readiness (**6v6 RQ** in the role switcher), so they don't mix with 5v5 Role Queue or Open
   Queue. When the game doesn't say which queue a match was, Review asks: pick 5v5 RQ, 6v6 RQ or Open Queue,

@@ -210,3 +210,17 @@ describe('migrateLegacySeasonDays', () => {
     expect(seasonWindowById(migrated.season, now)).toEqual(currentSeasonWindow(now));
   });
 });
+
+describe('season start times', () => {
+  const s6 = Date.parse('2026-12-08T19:00:00Z'); // 20:00 CET
+
+  it('keeps launch-day games before the launch time in the season before', () => {
+    expect(seasonStart(Date.parse('2026-12-08T18:59:00Z'))).toBe(Date.parse('2026-10-06'));
+    expect(seasonStart(Date.parse('2026-12-08T19:00:00Z'))).toBe(s6);
+    expect(currentSeasonWindow(Date.parse('2026-12-08T12:00:00Z')).end).toBe(s6);
+  });
+
+  it('extrapolates the next season at the same time of day', () => {
+    expect(seasonStart(s6 + SEASON_CADENCE_MS + 60_000)).toBe(s6 + SEASON_CADENCE_MS);
+  });
+});
