@@ -1,18 +1,65 @@
 import type { Role } from '../model';
 
 /**
- * Resolve the Notion `Role` from the GEP queue type and the local player's hero role.
+ * The competitive queue a match was played in: 5v5 Role Queue, 6v6 Role Queue
+ * (the Season 6 mini-season, played alongside the other two) or 6v6 Open Queue.
+ */
+export type Queue = 'role5' | 'role6' | 'open';
+
+/** What decides the queue beyond GEP's own `game_queue_type`. */
+export interface QueueHints {
+  /** The lobby was 6v6 (see `isSixVSix`) — tells 6v6 Role Queue from 5v5. */
+  sixVSix?: boolean;
+  /** The queue the player chose for the rest of this session (see `queueSession`). */
+  session?: Queue;
+}
+
+/**
+ * Resolve the queue. GEP's explicit queue type wins where it is unambiguous:
+ * `OPEN_QUEUE` is always Open Queue, and `ROLE_QUEUE` is a role queue whose
+ * 5v5 / 6v6 format the session choice settles, else the lobby size. With no
+ * queue type at all the session choice decides, else the lobby size guesses
+ * (6v6 without a queue type was Open Queue before Season 6; 5v5 is Role Queue).
+ */
+export function resolveQueue(queueType: string | undefined, hints: QueueHints = {}): Queue {
+  const q = normalize(queueType);
+  if (OPEN_QUEUE.has(q)) return 'open';
+  if (ROLE_QUEUE.has(q)) {
+    if (hints.session === 'role5' || hints.session === 'role6') return hints.session;
+    return hints.sixVSix ? 'role6' : 'role5';
+  }
+  if (hints.session) return hints.session;
+  return hints.sixVSix ? 'open' : 'role5';
+}
+
+/** The queue a recorded match's track belongs to — the inverse of {@link resolveRole}'s queue step. */
+export function queueOfRole(role: Role): Queue {
+  return role === 'openQ' ? 'open' : role === 'roleQ6' ? 'role6' : 'role5';
+}
+
+/** Whether GEP reported a queue type Vantage recognizes (otherwise the queue is a guess). */
+export function hasQueueType(queueType: string | undefined): boolean {
+  const q = normalize(queueType);
+  return OPEN_QUEUE.has(q) || ROLE_QUEUE.has(q);
+}
+
+/**
+ * Resolve the Notion `Role` (the track a match counts toward) from the GEP
+ * queue type and the local player's hero role.
  *
- * - Open-queue matches map to `openQ` regardless of hero (the DB tracks open queue
- *   as its own "role").
+ * - Open Queue maps to `openQ` and 6v6 Role Queue to `roleQ6`, regardless of
+ *   hero — each is tracked as its own "role", apart from the 5v5 tracks.
  * - Otherwise the hero role maps to `tank` / `damage` / `support`. GEP has used a
  *   few spellings over time (`offense`/`dps` for damage), so we normalize them.
  */
 export function resolveRole(
   queueType: string | undefined,
   heroRole: string | undefined,
+  hints: QueueHints = {},
 ): Role | undefined {
-  if (isOpenQueue(queueType)) return 'openQ';
+  const queue = resolveQueue(queueType, hints);
+  if (queue === 'open') return 'openQ';
+  if (queue === 'role6') return 'roleQ6';
 
   switch (normalize(heroRole)) {
     case 'tank':
@@ -30,10 +77,8 @@ export function resolveRole(
   }
 }
 
-function isOpenQueue(queueType: string | undefined): boolean {
-  const q = normalize(queueType);
-  return q === 'open' || q === 'openqueue' || q === 'open_queue';
-}
+const OPEN_QUEUE: ReadonlySet<string> = new Set(['open', 'openqueue', 'open_queue']);
+const ROLE_QUEUE: ReadonlySet<string> = new Set(['role', 'rolequeue', 'role_queue']);
 
 function normalize(value: string | undefined): string {
   return (value ?? '').trim().toLowerCase().replace(/\s+/g, '');

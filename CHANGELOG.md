@@ -49,6 +49,14 @@ Releases before 0.32.0 predate this file. Their notes are auto-generated per PR 
   compensation…** in Ctrl K). Type the %, press Enter: your rank moves like it would after a match, but it never
   counts as a game. Recent refunds are listed there so you can remove a typo, and the Trends rank chart marks them.
 
+- **Season 6: Chasing Shadows.** The new season starts on 8 December, and the Season filter has it. Hudson
+  (Damage) is in the hero lists.
+- **6v6 Role Queue is its own track.** Matches in the 6v6 Role Queue mini-season get their own rank,
+  placements and readiness (**6v6 RQ** in the role switcher), so they don't mix with 5v5 Role Queue or Open
+  Queue. When the game doesn't say which queue a match was, Review asks: pick 5v5 RQ, 6v6 RQ or Open Queue,
+  and **Keep this choice for this sitting** applies it to the next matches too, until you take a long break.
+  A wrong queue can be fixed in **Edit match** under Role.
+
 - **Solo vs grouped is back on Trends, with who you queued with.** Once you have grouped games, a card compares
   Solo, Duo and Trio+ and lists your winrate with each teammate you recorded in "Queued with". Rows with few
   games stay dimmed until there are enough to read.
@@ -68,6 +76,9 @@ Releases before 0.32.0 predate this file. Their notes are auto-generated per PR 
 
 ### Fixed
 
+- **No more "Not a real match?" for the Practice Range.** Practice Range, tutorial, vs. AI, Hero Mastery,
+  deathmatch and arcade games no longer land in Review asking for a result. Live still shows them while you
+  play.
 - **Match length matches the game's history list.** The duration is the summed round time with each
   round's setup included, exactly what Overwatch shows under History → Replays. Per-10 stats still divide
   by the played time, with every round's setup (about 40 s, 47 s on Escort/Hybrid) taken out.

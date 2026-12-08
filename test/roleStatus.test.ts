@@ -63,7 +63,7 @@ describe('tier codes', () => {
 
 describe('accountRoleSummary', () => {
   it('walks ROLE_ORDER (Open Queue last) and skips roles the account does not track', () => {
-    expect(ROLE_ORDER).toEqual(['tank', 'damage', 'support', 'openQ']);
+    expect(ROLE_ORDER).toEqual(['tank', 'damage', 'support', 'openQ', 'roleQ6']);
     const chips = accountRoleSummary('Main', [rank({ role: 'openQ' }), rank({ role: 'tank', tier: 'Silver', division: 1 })], []);
     expect(chips.map((c) => c.role)).toEqual(['tank', 'openQ']);
     expect(chips[0]).toEqual({ role: 'tank', text: 'Tank · S1 · 40%', tone: 'rank' });

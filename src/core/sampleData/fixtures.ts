@@ -1,4 +1,4 @@
-import type { Role } from '../model';
+import type { HeroRole, Role } from '../model';
 import { MAP_MODES } from '../maps';
 
 /**
@@ -14,9 +14,10 @@ export const MAPS = MAP_MODES;
  * Hero pool per role, used to pick plausible per-match heroes. Deliberately a
  * frozen subset (not derived from core/heroes ALL_HEROES): the pick order
  * feeds the seeded generator, so reordering would silently change the whole
- * demo dataset.
+ * demo dataset. The demo never generates the 6v6 Role Queue mini-season, so
+ * that queue has no pool.
  */
-export const HEROES: Record<Role, string[]> = {
+export const HEROES: Record<Exclude<Role, 'roleQ6'>, string[]> = {
   tank: ['Reinhardt', 'Orisa', 'Sigma', 'Winston', 'Zarya', 'D.Va', 'Junker Queen', 'Ramattra', 'Mauga', 'Hazard'],
   damage: ['Tracer', 'Genji', 'Cassidy', 'Soldier: 76', 'Ashe', 'Sojourn', 'Sombra', 'Mei', 'Reaper', 'Echo'],
   support: ['Ana', 'Baptiste', 'Illari', 'Juno', 'Kiriko', 'Lúcio', 'Mercy', 'Moira', 'Zenyatta'],
@@ -26,10 +27,10 @@ export const HEROES: Record<Role, string[]> = {
 /** Demo account names cycled through generated games. */
 export const ACCOUNTS = ['Main', 'Smurf', 'Alt', 'Climb'];
 /** Role-queue roles cycled through generated games. */
-export const ROLES: Role[] = ['tank', 'damage', 'support'];
+export const ROLES: HeroRole[] = ['tank', 'damage', 'support'];
 
 /** Role-queue team composition used for sample rosters. */
-export const ROSTER_ROLES: Role[] = ['tank', 'damage', 'damage', 'support', 'support'];
+export const ROSTER_ROLES: HeroRole[] = ['tank', 'damage', 'damage', 'support', 'support'];
 
 /**
  * A small recurring pool of other players so the Player History index has

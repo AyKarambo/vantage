@@ -44,13 +44,13 @@ function iconKey(role: Role | undefined): IconKey {
 }
 
 /**
- * Build a role icon. `role` undefined or `openQ` renders the neutral unknown mark
+ * Build a role icon. `role` undefined or a whole queue (`openQ`, `roleQ6`) renders the neutral unknown mark
  * (we never imply a specific role we don't know). `title` overrides the a11y label.
  */
 export function roleIcon(role: Role | undefined, opts: { size?: number; title?: string } = {}): SVGSVGElement {
   const key = iconKey(role);
   const size = opts.size ?? 16;
-  const label = opts.title ?? (role && role !== 'openQ' ? roleLabel(role) : role === 'openQ' ? 'Open queue' : 'Role not reported');
+  const label = opts.title ?? (!role ? 'Role not reported' : role === 'openQ' ? 'Open queue' : role === 'roleQ6' ? '6v6 Role Queue' : roleLabel(role));
 
   const svg = document.createElementNS(NS, 'svg');
   svg.setAttribute('viewBox', '0 0 24 24');

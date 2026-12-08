@@ -28,7 +28,9 @@ import { mostPlayedHeroes as rankHeroesByPlays } from '../core/analytics';
 import { suggestMeasuredThreshold } from '../core/targets';
 import { pendingReviewMatches, eligibleForNoRead } from '../core/dashboardData';
 import { mergeAccountList, UNKNOWN_ACCOUNT } from '../core/accountsManage';
-import { resolveRole } from '../core/resolvers/role';
+import { hasQueueType, type Queue } from '../core/resolvers/role';
+import { roleOfCapture } from '../core/gameRecord';
+import { activeQueueSession, normalizeQueueSession } from '../core/queueSession';
 import { resolveAccount } from '../core/resolvers/account';
 import { resolveMapId } from '../core/resolvers/mapId';
 import { resolveResult } from '../core/resolvers/result';
@@ -114,11 +116,11 @@ export interface DataProviderDeps {
    */
   importFile: { pick(): Promise<unknown | undefined> };
   /** Persist changed settings sections (break reminder, staleness, …, master-data check) into the user's local config file. */
-  persistConfig(patch: Partial<Pick<AppConfig, SettingsSection | 'masterData'>>): void;
+  persistConfig(patch: Partial<Pick<AppConfig, SettingsSection | 'masterData' | 'queueSession'>>): void;
   /** Match-pipeline entry for manually logged games (same dedupe + reminder path as live ones). */
   recordGame(g: GameRecord): boolean;
   /** Match-pipeline entry to complete a held pending match (takes it out of the pending store into history). */
-  resolvePending(matchId: string, result: Result): boolean;
+  resolvePending(matchId: string, result: Result, queue?: Queue): boolean;
   /** Match-pipeline entry to dismiss a held pending match (removes it from the pending store; never logged). */
   dismissPending(matchId: string): boolean;
   /** Surface a user-facing notification (the tray balloon in production). */
@@ -196,6 +198,16 @@ export function createDataProvider(deps: DataProviderDeps): DataProvider {
   // walk a different history than the dashboard itself does.
   const allGames = (): GameRecord[] =>
     deps.history.count() ? deps.history.all() : demoPref() === 'on' ? deps.sampleGames() : [];
+  /** The queue remembered for this session, while it lasts — the same read the match pipeline makes. */
+  const queueSession = (): Queue | undefined => {
+    const config = deps.getConfig();
+    if (!config.queueSession) return undefined;
+    return activeQueueSession(config.queueSession, {
+      gapMinutes: normalizeSessionSettings(config.sessionSettings).gapMinutes,
+      now: Date.now(),
+      matchTimes: deps.history.all().map((g) => g.timestamp),
+    });
+  };
   const effectiveMasterData = (): MasterData => mergeMasterData(DEFAULT_MASTER_DATA, deps.masterDataStore.all());
   // The manageable account list: configured accounts unioned with the accounts
   // only detected in history (Unknown bucket + unlabelled raw BattleTags),
@@ -875,10 +887,19 @@ export function createDataProvider(deps: DataProviderDeps): DataProvider {
     },
     pendingMatches: () => {
       const accounts = deps.getConfig().accounts;
-      return deps.history.allPending().map((rec) => toPendingMatch(rec, accounts));
+      const session = queueSession();
+      return deps.history.allPending().map((rec) => toPendingMatch(rec, accounts, session));
     },
-    resolvePendingMatch: (matchId, result) => {
-      deps.resolvePending(matchId, result);
+    resolvePendingMatch: (matchId, result, queue) => {
+      deps.resolvePending(matchId, result, queue);
+    },
+    queueSession,
+    setQueueSession: (queue) => {
+      // `since` is stamped here so the session it belongs to starts now; anything
+      // invalid from untyped IPC (or null) forgets the remembered queue.
+      const value = normalizeQueueSession({ queue, since: Date.now() });
+      deps.getConfig().queueSession = value;
+      deps.persistConfig({ queueSession: value });
     },
     dismissPendingMatch: (matchId) => {
       deps.dismissPending(matchId);
@@ -1007,15 +1028,16 @@ function seedImportedAccounts(deps: DataProviderDeps, games: GameRecord[]): numb
  * identical to an auto-tracked one. Never produces a GameRecord: a pending match
  * stays out of history/analytics until the user sets its result.
  */
-function toPendingMatch(rec: MatchRecord, accounts: Record<string, string>): PendingMatch {
+function toPendingMatch(rec: MatchRecord, accounts: Record<string, string>, session: Queue | undefined): PendingMatch {
   return {
     matchId: rec.matchId,
     map: resolveMapId(rec.mapName) ?? 'Unknown',
     heroes: rec.heroes,
-    role: resolveRole(rec.queueType, rec.heroRole) ?? 'openQ',
+    role: roleOfCapture(rec, session),
     account: resolveAccount(rec.battleTag, accounts) ?? rec.battleTag ?? 'Unknown',
     timestamp: rec.endedAt ?? 0,
     rosterCount: rec.roster?.length ?? 0,
+    queueKnown: hasQueueType(rec.queueType),
     // A held match can still carry a GEP-reported outcome (it was held for an
     // unknown game_type, not necessarily a missing result) — surface it so
     // Review can hint it and make confirming it one click.
@@ -1031,7 +1053,7 @@ function toPendingMatch(rec: MatchRecord, accounts: Record<string, string>): Pen
  */
 function mostPlayedHeroesByAccount(deps: DataProviderDeps): Record<string, Partial<Record<Role, string[]>>> {
   const games = deps.history.all();
-  const roles: Role[] = ['tank', 'damage', 'support', 'openQ'];
+  const roles: Role[] = ['tank', 'damage', 'support', 'openQ', 'roleQ6'];
   const out: Record<string, Partial<Record<Role, string[]>>> = {};
   for (const account of new Set(games.map((g) => g.account))) {
     const perRole: Partial<Record<Role, string[]>> = {};

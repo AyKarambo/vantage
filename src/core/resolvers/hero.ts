@@ -97,7 +97,7 @@ export function resolveHero(name: string | undefined | null, id: string | number
  * The discriminator is structural rather than a hard-coded list of deployables
  * that would go stale on every hero release: a deployable is named
  * `<known hero> <thing>`, so it starts with a hero's key and is strictly longer.
- * There are no prefix collisions between hero names (checked across all 53), so
+ * There are no prefix collisions between hero names (checked across all 55), so
  * this can't misread one hero as another's deployable.
  *
  * A name that matches no hero at all returns `undefined` — deliberately treated

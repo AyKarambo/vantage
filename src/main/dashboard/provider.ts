@@ -2,6 +2,7 @@ import type { GameRecord } from '../../core/analytics';
 import type { AuthoredTarget } from '../../core/targets';
 import type { SessionCheckIn } from '../../core/checkIn';
 import type { SessionModeState } from '../../core/practice/sessionMode';
+import type { Queue } from '../../core/resolvers/role';
 import type { DemoContext } from '../../core/demoPreference';
 import type { ProAccess } from '../../core/entitlement';
 import type { RankAnchorMap } from '../../core/rank';
@@ -47,6 +48,8 @@ export interface DataProvider extends ProviderContract {
   getCheckIns(): SessionCheckIn[];
   /** Played competitive matches held without a GEP outcome, awaiting a manual result (the "Needs result" section). */
   pendingMatches(): PendingMatch[];
+  /** The queue remembered for the current session, while that session lasts. */
+  queueSession?(): Queue | undefined;
   /** The effective master data (defaults ⊕ overrides) — feeds the dashboard read + the editor. */
   effectiveMasterData(): MasterData;
   /** The persisted Stats / Training switch (issue #342) — main-internal; the dashboard read derives the effective mode. Absent → Stats. */

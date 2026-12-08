@@ -4,9 +4,9 @@
  * heroes GEP reports that aren't listed here still flow through everywhere
  * (the list assists input, it never gates it).
  */
-import type { Role } from './model';
+import type { HeroRole } from './model';
 
-export const HEROES_BY_ROLE: Record<Exclude<Role, 'openQ'>, readonly string[]> = {
+export const HEROES_BY_ROLE: Record<HeroRole, readonly string[]> = {
   tank: [
     'D.Mon', 'D.Va', 'Domina', 'Doomfist', 'Hazard', 'Junker Queen', 'Mauga', 'Orisa',
     'Ramattra', 'Reinhardt', 'Roadhog', 'Sigma', 'Winston', 'Wrecking Ball',
@@ -14,7 +14,7 @@ export const HEROES_BY_ROLE: Record<Exclude<Role, 'openQ'>, readonly string[]> =
   ],
   damage: [
     'Anran', 'Ashe', 'Bastion', 'Cassidy', 'Echo', 'Emre', 'Freja', 'Genji',
-    'Hanzo', 'Junkrat', 'Mei', 'Pharah', 'Reaper', 'Shion', 'Sierra', 'Sojourn',
+    'Hanzo', 'Hudson', 'Junkrat', 'Mei', 'Pharah', 'Reaper', 'Shion', 'Sierra', 'Sojourn',
     'Soldier: 76', 'Sombra', 'Symmetra', 'Torbjörn', 'Tracer', 'Vendetta',
     'Venture', 'Widowmaker',
   ],
@@ -47,8 +47,8 @@ export function heroMatchKey(name: string): string {
   return out;
 }
 
-const ROLE_BY_HERO: ReadonlyMap<string, Exclude<Role, 'openQ'>> = new Map(
-  (Object.entries(HEROES_BY_ROLE) as [Exclude<Role, 'openQ'>, readonly string[]][])
+const ROLE_BY_HERO: ReadonlyMap<string, HeroRole> = new Map(
+  (Object.entries(HEROES_BY_ROLE) as [HeroRole, readonly string[]][])
     .flatMap(([role, heroes]) => heroes.map((hero) => [heroMatchKey(hero), role] as const)),
 );
 
@@ -58,7 +58,7 @@ const ROLE_BY_HERO: ReadonlyMap<string, Exclude<Role, 'openQ'>> = new Map(
  * callers show the neutral role. Used to derive a scoreboard row's role when GEP
  * omitted `heroRole`.
  */
-export function roleOfHero(hero: string | undefined): Exclude<Role, 'openQ'> | undefined {
+export function roleOfHero(hero: string | undefined): HeroRole | undefined {
   if (!hero) return undefined;
   return ROLE_BY_HERO.get(heroMatchKey(hero));
 }

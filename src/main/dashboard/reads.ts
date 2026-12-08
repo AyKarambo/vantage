@@ -154,7 +154,8 @@ export function dashboardRead(
     // reads — sourced from the SEPARATE pending store, never from history.
     provider.pendingMatches(),
   );
-  return gateDashboard(full, empty ?? full, access);
+  // Not coaching, so never gated: Review shows (and can forget) the remembered queue.
+  return { ...gateDashboard(full, empty ?? full, access), queueSession: provider.queueSession?.() };
 }
 
 /** The manual-layer inputs every dashboard composition shares. */

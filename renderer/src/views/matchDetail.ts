@@ -45,10 +45,13 @@ import { PALETTE, wrHsl } from '../theme';
 import { openHeroDrawer } from './heroes';
 import { backControl, type ViewContext } from './view';
 import { gradableTargets } from '../proData';
+import { queueOfRole } from '../../../src/core/resolvers/role';
+import { queueStickiness } from '../components/queueChoice';
 
 const ROLE_OPTS: Array<{ value: Role; label: string }> = [
   { value: 'tank', label: 'Tank' }, { value: 'damage', label: 'Damage' },
   { value: 'support', label: 'Support' }, { value: 'openQ', label: 'Open Q' },
+  { value: 'roleQ6', label: '6v6 RQ' },
 ];
 /**
  * The editor's map pool: every known map, plus the match's `current` map even
@@ -901,18 +904,23 @@ function buildMatchEditor(
     paintTimeBadge();
 
     // Canonical field order shared with the log card: Result, Map, Role, Played, Heroes.
+    // Moving the match to another queue (5v5 RQ / 6v6 RQ / Open Queue) offers to
+    // keep that queue for the rest of the session, so a misread isn't fixed per match.
+    const rememberQueue = queueStickiness('game');
+    rememberQueue.el.hidden = true;
     // Every match is editable now — an auto-tracked result the feed got wrong can
     // be hand-corrected (the record keeps its ⚡ auto provenance + gains an
     // "edited" marker); nothing about the match is locked.
     const factsBlock = h('div', { class: 'stack', style: { gap: '12px' } },
       field('Result', resultRow),
       mapField,
-      field('Role', segmented({
+      field('Role', h('div', { class: 'stack', style: { gap: '6px' } }, segmented({
         // Role filters the hero grid and keys the Set-current rank seed —
         // repaint the heroes, and re-seed + repaint the picker if it's active.
         options: ROLE_OPTS, value: state.role, fill: true,
         onChange: (v) => {
           state.role = v;
+          rememberQueue.el.hidden = queueOfRole(v) === queueOfRole(d.role);
           paintEditorHeroes();
           if (isComp) {
             if (srMode === 'set-current') seedAnchor();
@@ -920,7 +928,7 @@ function buildMatchEditor(
             paintSr();
           }
         },
-      })),
+      }), rememberQueue.el)),
       playedField,
       lengthField,
       field(optionalLabel('Heroes', '— tap all you played'), heroEditHost),
@@ -1020,6 +1028,7 @@ function buildMatchEditor(
       // rank instead, sent separately below (mirrors log-match's persist()).
       const run = isComp ? openRun(d.account, state.role) : undefined;
       const mode = isComp ? srEntryMode(run, d.matchId) : 'full';
+      if (!rememberQueue.el.hidden && rememberQueue.sitting()) void bridge.setQueueSession(queueOfRole(state.role));
       const edited = bridge.editMatch({
         matchId: d.matchId,
         result: state.result, role: state.role, map: state.map, heroes: [...heroes],

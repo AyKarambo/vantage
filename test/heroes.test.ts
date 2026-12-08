@@ -29,6 +29,7 @@ describe('roleOfHero', () => {
     expect(roleOfHero('Tracer')).toBe('damage');
     expect(roleOfHero('Ana')).toBe('support');
     expect(roleOfHero('DOCTRINE')).toBe('support');
+    expect(roleOfHero('HUDSON')).toBe('damage');
   });
 
   it('survives GEP casing, accents and punctuation', () => {

@@ -11,6 +11,7 @@
 
 // Core vocabulary re-exported so the renderer never imports core directly
 export type { Role, Result, HeroStat } from '../../core/model';
+export type { Queue } from '../../core/resolvers/role';
 export type {
   WinLoss, Group, FocusItem, FocusDimension, FocusTrend, FocusProgress, FocusEntry,
   HeroSummary, MatchMental, CommsTone, MatchReview, TargetGrade, Streak, StreakStats,

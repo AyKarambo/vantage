@@ -4,6 +4,7 @@
  * renderer bundle can all share it.
  */
 import type { Role, Result, MatchParty } from '../../core/model';
+import type { Queue } from '../../core/resolvers/role';
 import type { RankPosition } from '../../core/rank/types';
 import type { RankSeriesPoint } from '../../core/rank/series';
 import type { RankAdjustmentMark } from '../../core/rank/adjustments';
@@ -30,7 +31,7 @@ import type { PlayerListRow } from './players';
 /** The filters every view is scoped by, chosen in the app shell. */
 export interface DashboardFilters {
   account?: string; // 'all' or account name
-  role?: string; // 'all' | tank | damage | support | openQ
+  role?: string; // 'all' | tank | damage | support | openQ | roleQ6
   /** N-day window | all time | a specific season (addressed by its stable id). */
   days?: number | 'all' | { season: string };
 }
@@ -161,6 +162,8 @@ export interface PendingMatch {
   timestamp: number;
   /** How many roster players the capture carried — a "we did record this game" signal. */
   rosterCount: number;
+  /** Whether GEP reported the queue; when not, `role` is Vantage's guess and Review asks for the queue. */
+  queueKnown: boolean;
   /**
    * The win/loss/draw GEP actually reported for this match, when it had one — a
    * held match can still carry a result (it's held because the game_type was
@@ -422,6 +425,8 @@ export interface DashboardData {
    * resolved. Always unfiltered; empty when none are pending.
    */
   pendingMatches: PendingMatch[];
+  /** The queue remembered for the current session (see `setQueueSession`); absent when none is in effect. */
+  queueSession?: Queue;
   /**
    * The effective editable master data (heroes/maps/seasons) — bundled defaults
    * ⊕ the user's overrides. Rides on the dashboard payload so renderer views

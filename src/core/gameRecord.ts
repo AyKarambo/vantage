@@ -1,10 +1,30 @@
-import type { MatchRecord } from './model';
+import type { MatchRecord, Role } from './model';
 import type { GameRecord } from './analytics';
 import { resolveAccount } from './resolvers/account';
 import { UNKNOWN_ACCOUNT } from './accountsManage';
-import { resolveRole } from './resolvers/role';
+import { resolveRole, type Queue } from './resolvers/role';
 import { resolveResult } from './resolvers/result';
 import { resolveMapId } from './resolvers/mapId';
+
+/**
+ * GEP `game_mode` ids seen on 6v6 Open Queue captures (5v5 reports the classic
+ * per-mode ids, e.g. 21 Escort or 109 Flashpoint).
+ */
+const SIX_V_SIX_GAME_MODES: ReadonlySet<string> = new Set(['292', '293', '294', '295', '296', '297']);
+
+/**
+ * Whether the capture was a 6v6 lobby. The roster is the dependable signal —
+ * GEP reports one slot per player, so 5v5 never exceeds ten — with the 6v6
+ * `game_mode` ids as a second one for a capture whose roster came up short.
+ */
+export function isSixVSix(record: Pick<MatchRecord, 'roster' | 'gepExtras'>): boolean {
+  return (record.roster?.length ?? 0) > 10 || SIX_V_SIX_GAME_MODES.has(record.gepExtras?.gameMode ?? '');
+}
+
+/** The track a capture counts toward (see {@link resolveRole}); `session` is the queue remembered for this sitting. */
+export function roleOfCapture(record: MatchRecord, session?: Queue): Role {
+  return resolveRole(record.queueType, record.heroRole, { sixVSix: isSixVSix(record), session }) ?? 'openQ';
+}
 
 /**
  * Convert a raw capture record into an analyzable, resolved game — the one
@@ -15,10 +35,11 @@ export function matchToGame(
   record: MatchRecord,
   accounts: Record<string, string>,
   now: () => number = () => Date.now(),
+  session?: Queue,
 ): GameRecord | null {
   const result = resolveResult(record.outcome);
   if (!result) return null; // no win/loss → not useful for stats
-  const role = resolveRole(record.queueType, record.heroRole) ?? 'openQ';
+  const role = roleOfCapture(record, session);
   const heroMinutes = record.playedMinutes ?? record.durationMinutes;
   const perHero = record.perHero?.length
     ? record.perHero

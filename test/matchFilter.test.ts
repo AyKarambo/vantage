@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { isCompetitive, classifyGameType, gameTypeLabel } from '../src/core/matchFilter';
+import { isCompetitive, classifyGameType, gameTypeLabel, isNonMatchGameMode } from '../src/core/matchFilter';
 
 describe('classifyGameType', () => {
   it('classifies the common modes', () => {
@@ -15,6 +15,27 @@ describe('classifyGameType', () => {
     // "Unranked" contains "ranked" — must not be misread as competitive.
     expect(classifyGameType('Unranked')).toBe('quickplay');
     expect(classifyGameType('Ranked')).toBe('competitive');
+  });
+
+  it('classifies GEP solo / training game types as practice, deathmatch as arcade', () => {
+    for (const t of ['PRACTICE', 'TUTORIAL', 'SKIRMISH', 'VS_AI', 'HERO_MASTERY', 'HERO_MASTERY_SOLO']) {
+      expect(classifyGameType(t), t).toBe('practice');
+    }
+    expect(classifyGameType('DEATHMATCH')).toBe('arcade');
+    expect(classifyGameType('CUSTOM_GAME')).toBe('custom');
+    expect(classifyGameType('UNKNOWN')).toBe('other');
+  });
+});
+
+describe('isNonMatchGameMode', () => {
+  it('flags Practice Range, tutorial and arcade game_mode ids, never the competitive ones', () => {
+    expect(isNonMatchGameMode('90')).toBe(true); // Practice Range
+    expect(isNonMatchGameMode('25')).toBe(true); // Tutorial
+    expect(isNonMatchGameMode('30')).toBe(true); // Deathmatch
+    for (const comp of ['21', '22', '23', '64', '109', '224', '292', '295', '297']) {
+      expect(isNonMatchGameMode(comp), comp).toBe(false);
+    }
+    expect(isNonMatchGameMode(undefined)).toBe(false);
   });
 });
 

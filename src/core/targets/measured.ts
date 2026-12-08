@@ -16,6 +16,7 @@
 import type { GameRecord, HeroStat, TargetGrade } from '../analytics';
 import { heroCredits, heroPlayedMinutes, playedTimeOf } from '../playedTime';
 import { heroMatchKey } from '../heroes';
+import { isHeroRole } from '../model';
 import { aggregateImprovementGrade } from './aggregateGrade';
 import { NOTION_IMPROVEMENT_TARGET_ID } from './notionBookkeeping';
 import type { AuthoredTarget } from './types';
@@ -122,8 +123,8 @@ export function matchStatValue(game: GameRecord, stat: string, scope?: MeasuredS
     return statOver(rows, stat, played?.minutes ?? 0);
   }
 
-  // A role-scoped target can't apply to an open-queue match.
-  if (roleScope != null && game.role === 'openQ') return null;
+  // A role-scoped target can't apply to a whole-queue match (Open Queue, 6v6 RQ).
+  if (roleScope != null && !isHeroRole(game.role)) return null;
 
   const heroKeys = heroScope && heroScope.length > 0 ? new Set(heroScope.map(heroMatchKey)) : null;
   const scoped = heroCredits(game).filter(

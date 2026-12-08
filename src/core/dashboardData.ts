@@ -894,7 +894,7 @@ function mostRecentAccount(games: GameRecord[]): string | undefined {
   )?.account;
 }
 
-const ROLES: Role[] = ['tank', 'damage', 'support', 'openQ'];
+const ROLES: Role[] = ['tank', 'damage', 'support', 'openQ', 'roleQ6'];
 
 /** The most recently played timestamp for `account`/`role` in `all`, or -Infinity if never played. */
 function lastPlayedAt(all: GameRecord[], account: string, role: Role): number {

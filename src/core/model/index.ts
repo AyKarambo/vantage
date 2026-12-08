@@ -6,7 +6,8 @@
  */
 
 // Vocabularies
-export type { Role, Result } from './enums';
+export type { Role, HeroRole, Result } from './enums';
+export { isHeroRole } from './enums';
 
 // GEP wire shape
 export type { GepMessage } from './gep';

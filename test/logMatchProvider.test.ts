@@ -513,10 +513,10 @@ describe('mostPlayedHeroes', () => {
       getConfig: () => ({ accounts: { main: 'Main' } }),
     } as unknown as DataProviderDeps;
     const provider = createDataProvider(deps);
-    // openQ aggregates across every recorded role for the account — here that's
-    // the same games as 'damage' since all three were logged as damage.
+    // openQ / roleQ6 aggregate across every recorded role for the account — here
+    // that's the same games as 'damage' since all three were logged as damage.
     expect(provider.mostPlayedHeroes()).toEqual({
-      Main: { damage: ['Tracer', 'Genji'], openQ: ['Tracer', 'Genji'] },
+      Main: { damage: ['Tracer', 'Genji'], openQ: ['Tracer', 'Genji'], roleQ6: ['Tracer', 'Genji'] },
     });
   });
 
