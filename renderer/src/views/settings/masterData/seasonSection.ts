@@ -2,9 +2,10 @@ import { h } from '../../../dom';
 import type { MasterData, SeasonEntry } from '../../../../../src/shared/contract';
 import { bridge } from '../../../bridge';
 import { button, chip } from '../../../components/primitives';
+import { toDatetimeLocal } from '../../../format';
 import { mdGroup, mdRow, textInput } from './shared';
 
-/** ISO `YYYY-MM-DD` for a UTC season start instant. */
+/** ISO `YYYY-MM-DD` for a UTC season start instant — the season's stored key. */
 function isoDate(ms: number): string {
   return new Date(ms).toISOString().slice(0, 10);
 }
@@ -18,8 +19,21 @@ export function seasonSection(seasons: SeasonEntry[], apply: (d: MasterData) => 
       if (l && l !== season.label) void bridge.masterDataUpsertSeason({ start: season.start, label: l, isReset: season.isReset }).then(apply);
     };
     label.addEventListener('change', commit);
+    // The start in local time, down to the minute: a season goes live in the
+    // evening, and every game before that still belongs to the season before.
+    const startInput = dateTimeInput(season.start);
+    startInput.addEventListener('change', () => {
+      const start = new Date(startInput.value).getTime();
+      if (Number.isNaN(start) || start === season.start) return;
+      const entry = { start, label: label.value.trim() || season.label, isReset: season.isReset };
+      // Seasons are keyed by their UTC date; moving to another day replaces the old entry.
+      const moved = isoDate(start) !== isoDate(season.start);
+      void (moved ? bridge.masterDataRemoveSeason(`S:${isoDate(season.start)}`) : Promise.resolve())
+        .then(() => bridge.masterDataUpsertSeason(entry))
+        .then(apply);
+    });
     return mdRow(false,
-      h('div', { class: 'mono u-dim', style: { flex: '0 0 96px', fontSize: '12px' } }, isoDate(season.start)),
+      h('div', { style: { flex: '0 0 190px' } }, startInput),
       h('div', { style: { flex: '1 1 160px' } }, label),
       // Reads the LIVE input rather than `season.label`: upsert replaces the whole
       // entry, and clicking the chip straight after typing a new label would
@@ -34,12 +48,12 @@ export function seasonSection(seasons: SeasonEntry[], apply: (d: MasterData) => 
         void bridge.masterDataRemoveSeason(`S:${isoDate(season.start)}`).then(apply) }),
     );
   });
-  const date = h('input', { class: 'vt-input', type: 'date' }) as HTMLInputElement;
+  const date = dateTimeInput();
   const label = textInput('', 'Season label (e.g. 2026 Season 4)');
   const add = h('div', { style: { display: 'flex', gap: '8px', alignItems: 'center', flexWrap: 'wrap', borderTop: '1px solid var(--border)', paddingTop: '8px' } },
     date, label,
     button('Add season', { variant: 'soft', onClick: () => {
-      const start = Date.parse(date.value);
+      const start = new Date(date.value).getTime();
       const l = label.value.trim();
       if (Number.isNaN(start) || !l) return;
       void bridge.masterDataUpsertSeason({ start, label: l }).then(apply);
@@ -47,8 +61,19 @@ export function seasonSection(seasons: SeasonEntry[], apply: (d: MasterData) => 
   );
   return mdGroup(
     'Seasons',
-    'Competitive season boundaries for the “This season” filter. The current season is auto-extrapolated; add one here to correct or get ahead of a new start. Mark a season as “Reset” if it begins a ladder reset (offering placement runs for all tracks).',
+    'Competitive season boundaries for the “This season” filter, in your local time — games before a season’s start time still count for the season before. The current season is auto-extrapolated; add one here to correct or get ahead of a new start. Mark a season as “Reset” if it begins a ladder reset (offering placement runs for all tracks).',
     rows,
     add,
   );
+}
+
+/** A local date-and-time field for a season start (empty for a new season). */
+function dateTimeInput(start?: number): HTMLInputElement {
+  return h('input', {
+    class: 'vt-input',
+    type: 'datetime-local',
+    style: { width: '190px' },
+    value: start === undefined ? '' : toDatetimeLocal(start),
+    'aria-label': 'Season start (local time)',
+  }) as HTMLInputElement;
 }
