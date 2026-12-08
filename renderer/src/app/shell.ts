@@ -101,7 +101,7 @@ const FILTERLESS_REASON: Partial<Record<ViewId, string>> = {
 };
 
 /** Display order for the account switcher's per-role expansion. */
-const SWITCHER_ROLES: Role[] = ['tank', 'damage', 'support', 'openQ', 'roleQ6'];
+const SWITCHER_ROLES: Role[] = ['tank', 'damage', 'support', 'openQ', 'tank6', 'damage6', 'support6'];
 
 interface NavItem {
   id: ViewId;

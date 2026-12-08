@@ -2,6 +2,10 @@
 * {
   box-sizing: border-box;
 }
+/* `hidden` must win over a component's inline `display` (e.g. the queue "Keep this choice" row). */
+[hidden] {
+  display: none !important;
+}
 *::selection {
   background: var(--accent-soft-2);
   color: var(--text-hi);

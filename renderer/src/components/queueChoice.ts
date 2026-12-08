@@ -20,6 +20,9 @@ export const QUEUE_LABEL: Readonly<Record<Queue, string>> = {
 export const QUEUE_OPTIONS: SelectOption[] = (Object.keys(QUEUE_LABEL) as Queue[])
   .map((value) => ({ value, label: QUEUE_LABEL[value] }));
 
+/** Short queue labels for the log / edit forms, where the queue row shares a half-width column. */
+export const QUEUE_SHORT: Readonly<Record<Queue, string>> = { role5: '5v5 RQ', role6: '6v6 RQ', open: 'Open Queue' };
+
 type QueueStickiness = 'game' | 'sitting';
 
 /**

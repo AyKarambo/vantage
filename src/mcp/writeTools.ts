@@ -21,7 +21,7 @@ const ADDITIVE = { readOnlyHint: false, destructiveHint: false, openWorldHint: f
 const DESTRUCTIVE = { readOnlyHint: false, destructiveHint: true, openWorldHint: false } as const;
 
 const result = z.enum(['Win', 'Loss', 'Draw']);
-const role = z.enum(['damage', 'tank', 'support', 'openQ', 'roleQ6']);
+const role = z.enum(['damage', 'tank', 'support', 'openQ', 'tank6', 'damage6', 'support6']);
 const grade = z.enum(['hit', 'partial', 'missed']);
 const grades = z.record(z.string(), grade).describe('Target id → hit | partial | missed.');
 

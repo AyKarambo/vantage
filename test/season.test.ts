@@ -180,6 +180,16 @@ describe('seasonsForData', () => {
 });
 
 describe('seasonWindowById', () => {
+  it('resolves a season whose start carries a time of day (S6 goes live at 19:00Z)', () => {
+    const now = Date.parse('2026-12-08T20:00:00Z');
+    const w = currentSeasonWindow(now);
+    expect(w.start).toBe(Date.parse('2026-12-08T19:00:00Z'));
+    expect(seasonWindowById(w.id, now)).toEqual(w);
+    // Its extrapolated successor keeps the time of day and resolves too.
+    const next = currentSeasonWindow(w.end);
+    expect(seasonWindowById(next.id, now)).toEqual(next);
+  });
+
   it('round-trips the id produced by currentSeasonWindow', () => {
     const now = at('2026-05-01');
     const w = currentSeasonWindow(now);

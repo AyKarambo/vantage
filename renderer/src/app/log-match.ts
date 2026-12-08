@@ -40,8 +40,11 @@ import type {
 } from '../../../src/shared/contract';
 import type { ViewContext } from '../views/view';
 import { gradableTargets, practiceOn } from '../proData';
+import { QUEUE_SHORT } from '../components/queueChoice';
+import { heroRoleOfTrack, type HeroRole } from '../../../src/core/model';
+import { queueOfRole, trackOf, type Queue } from '../../../src/core/resolvers/role';
 
-const ROLE_LABELS: Record<string, Role> = { Tank: 'tank', Damage: 'damage', Support: 'support', 'Open Queue': 'openQ', '6v6 Role Queue': 'roleQ6' };
+const HERO_ROLE_LABEL: Readonly<Record<HeroRole, string>> = { tank: 'Tank', damage: 'Damage', support: 'Support' };
 
 /** "Played" backfill choices — end-of-game time relative to now, in minutes. */
 const PLAYED_OFFSETS: Array<{ label: string; minutes: number }> = [
@@ -181,16 +184,14 @@ function buildForm(
   const prefill = prefs.get('logPrefill');
   // Prefill Account/Role from the active dashboard filter when it names a specific
   // value — logging while scoped to an account/role should target it — otherwise
-  // fall back to the last-logged values. Role only reaches Tank/Damage/Support this
-  // way: the filter bar's Role select doesn't offer Open Queue, so a filter can
-  // never seed it — Open Queue is still a perfectly loggable choice below, it just
-  // has no filter path in.
+  // fall back to the last-logged values.
   const { account: filterAccount, role: filterRole } = ctx.data.filters;
   const seededAccount = filterAccount !== 'all' ? accountOptions.find((o) => o.value === filterAccount)?.value : undefined;
   const defaultAccount = seededAccount ?? accountOptions.find((o) => o.value === prefill?.account)?.value ?? accountOptions[0].value;
-  const seededRole = filterRole !== 'all' && Object.values(ROLE_LABELS).includes(filterRole as Role) ? (filterRole as Role) : undefined;
-
-  const initialRole: Role = seededRole ?? (prefill?.role as Role) ?? 'damage';
+  const seeded = (filterRole !== 'all' ? filterRole : undefined) ?? prefill?.role ?? 'damage';
+  // Re-derived through queue + hero role so an id the form can't show (the
+  // pre-split `roleQ6` in an old prefill) lands on a real track instead.
+  const initialRole: Role = trackOf(queueOfRole(seeded as Role), heroRoleOfTrack(seeded as Role) ?? 'damage');
 
   const hasAnchor = (account: string, role: Role): boolean =>
     ranks.some((r) => r.account === account && r.role === role);
@@ -472,19 +473,36 @@ function buildForm(
   );
   mapField.append(mapError);
 
-  const roleLabelInitial = Object.keys(ROLE_LABELS).find((k) => ROLE_LABELS[k] === state.role) ?? 'Damage';
+  // Queue, then the role played in it: together they pick the track (rank is
+  // tracked per track) — Open Queue is one track whatever the role, so its Role
+  // row hides. The track decides the hero filter too — repaint both, and re-seed
+  // the Set-current rank picker for the new track if it's active.
+  let queue = queueOfRole(state.role);
+  let heroRole: HeroRole = heroRoleOfTrack(state.role) ?? 'damage';
+  const queueLabels = Object.keys(QUEUE_SHORT) as Queue[];
+  const heroLabels = Object.keys(HERO_ROLE_LABEL) as HeroRole[];
   const roleField = field('Role',
-    // Role decides the hero filter (rank is tracked per role too) — repaint both,
-    // and re-seed the Set-current rank picker for the new role if it's active.
-    choiceSegment(Object.keys(ROLE_LABELS), roleLabelInitial, (v) => {
-      state.role = ROLE_LABELS[v];
-      if (state.srMode === 'set-current') seedAnchorFromRanks();
-      seedPrediction();
-      paintRank();
-      paintHeroes();
-      repaintTargets();
+    choiceSegment(heroLabels.map((r) => HERO_ROLE_LABEL[r]), HERO_ROLE_LABEL[heroRole], (v) => {
+      heroRole = heroLabels.find((r) => HERO_ROLE_LABEL[r] === v) ?? heroRole;
+      onTrackChange();
     }),
   );
+  const queueField = field('Queue',
+    choiceSegment(queueLabels.map((q) => QUEUE_SHORT[q]), QUEUE_SHORT[queue], (v) => {
+      queue = queueLabels.find((q) => QUEUE_SHORT[q] === v) ?? queue;
+      onTrackChange();
+    }),
+  );
+  roleField.hidden = queue === 'open';
+  const onTrackChange = (): void => {
+    state.role = trackOf(queue, heroRole);
+    roleField.hidden = queue === 'open';
+    if (state.srMode === 'set-current') seedAnchorFromRanks();
+    seedPrediction();
+    paintRank();
+    paintHeroes();
+    repaintTargets();
+  };
 
   // "Other…" (L5): a `datetime-local` input, max=now, for the sessions the four
   // relative-offset chips can't honestly reach — logged the next morning, or a
@@ -815,7 +833,7 @@ function buildForm(
   const body = h('div', { style: { padding: '20px', display: 'flex', flexDirection: 'column', gap: '16px' } },
     h('div', { class: 'log-grid' },
       h('div', { class: 'log-col' },
-        field('Result', resultRow), mapField, roleField, heroField, rankHost),
+        field('Result', resultRow), mapField, queueField, roleField, heroField, rankHost),
       h('div', { class: 'log-col' },
         performanceBlock, commsBlock, flagsBlock, partyBlock, ctx.data.pro.full ? targetsBlock : null, playedField),
     ),

@@ -45,13 +45,13 @@ import { PALETTE, wrHsl } from '../theme';
 import { openHeroDrawer } from './heroes';
 import { backControl, type ViewContext } from './view';
 import { gradableTargets } from '../proData';
-import { queueOfRole } from '../../../src/core/resolvers/role';
-import { queueStickiness } from '../components/queueChoice';
+import { queueOfRole, trackOf, type Queue } from '../../../src/core/resolvers/role';
+import { heroRoleOfTrack, type HeroRole } from '../../../src/core/model';
+import { QUEUE_SHORT, queueStickiness } from '../components/queueChoice';
 
-const ROLE_OPTS: Array<{ value: Role; label: string }> = [
-  { value: 'tank', label: 'Tank' }, { value: 'damage', label: 'Damage' },
-  { value: 'support', label: 'Support' }, { value: 'openQ', label: 'Open Q' },
-  { value: 'roleQ6', label: '6v6 RQ' },
+const QUEUE_OPTS = (Object.keys(QUEUE_SHORT) as Queue[]).map((value) => ({ value, label: QUEUE_SHORT[value] }));
+const HERO_ROLE_OPTS: Array<{ value: HeroRole; label: string }> = [
+  { value: 'tank', label: 'Tank' }, { value: 'damage', label: 'Damage' }, { value: 'support', label: 'Support' },
 ];
 /**
  * The editor's map pool: every known map, plus the match's `current` map even
@@ -903,32 +903,44 @@ function buildMatchEditor(
     };
     paintTimeBadge();
 
-    // Canonical field order shared with the log card: Result, Map, Role, Played, Heroes.
+    // Canonical field order shared with the log card: Result, Map, Queue, Role, Played, Heroes.
     // Moving the match to another queue (5v5 RQ / 6v6 RQ / Open Queue) offers to
     // keep that queue for the rest of the session, so a misread isn't fixed per match.
     const rememberQueue = queueStickiness('game');
     rememberQueue.el.hidden = true;
+    // Queue, then the role played in it: together they pick the track. Open
+    // Queue is one track whatever the role, so its Role row hides. The track
+    // filters the hero grid and keys the Set-current rank seed — repaint the
+    // heroes, and re-seed + repaint the picker if it's active.
+    let queue = queueOfRole(state.role);
+    let heroRole: HeroRole = heroRoleOfTrack(state.role) ?? 'damage';
+    const setTrack = (): void => {
+      state.role = trackOf(queue, heroRole);
+      roleField.hidden = queue === 'open';
+      rememberQueue.el.hidden = queue === queueOfRole(d.role);
+      paintEditorHeroes();
+      if (isComp) {
+        if (srMode === 'set-current') seedAnchor();
+        seedPrediction();
+        paintSr();
+      }
+    };
+    const roleField = field('Role', segmented({
+      options: HERO_ROLE_OPTS, value: heroRole, fill: true,
+      onChange: (v) => { heroRole = v; setTrack(); },
+    }));
+    roleField.hidden = queue === 'open';
     // Every match is editable now — an auto-tracked result the feed got wrong can
     // be hand-corrected (the record keeps its ⚡ auto provenance + gains an
     // "edited" marker); nothing about the match is locked.
     const factsBlock = h('div', { class: 'stack', style: { gap: '12px' } },
       field('Result', resultRow),
       mapField,
-      field('Role', h('div', { class: 'stack', style: { gap: '6px' } }, segmented({
-        // Role filters the hero grid and keys the Set-current rank seed —
-        // repaint the heroes, and re-seed + repaint the picker if it's active.
-        options: ROLE_OPTS, value: state.role, fill: true,
-        onChange: (v) => {
-          state.role = v;
-          rememberQueue.el.hidden = queueOfRole(v) === queueOfRole(d.role);
-          paintEditorHeroes();
-          if (isComp) {
-            if (srMode === 'set-current') seedAnchor();
-            seedPrediction();
-            paintSr();
-          }
-        },
+      field('Queue', h('div', { class: 'stack', style: { gap: '6px' } }, segmented({
+        options: QUEUE_OPTS, value: queue, fill: true,
+        onChange: (v) => { queue = v; setTrack(); },
       }), rememberQueue.el)),
+      roleField,
       playedField,
       lengthField,
       field(optionalLabel('Heroes', '— tap all you played'), heroEditHost),
