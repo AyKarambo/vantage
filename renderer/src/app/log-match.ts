@@ -41,7 +41,8 @@ import type {
 import type { ViewContext } from '../views/view';
 import { gradableTargets, practiceOn } from '../proData';
 
-const ROLE_LABELS: Record<string, Role> = { Tank: 'tank', Damage: 'damage', Support: 'support', 'Open Queue': 'openQ', '6v6 Role Queue': 'roleQ6' };
+// Short queue labels (as in the match editor): five unwrappable options must fit the modal's half-width column.
+const ROLE_LABELS: Record<string, Role> = { Tank: 'tank', Damage: 'damage', Support: 'support', 'Open Q': 'openQ', '6v6 RQ': 'roleQ6' };
 
 /** "Played" backfill choices — end-of-game time relative to now, in minutes. */
 const PLAYED_OFFSETS: Array<{ label: string; minutes: number }> = [

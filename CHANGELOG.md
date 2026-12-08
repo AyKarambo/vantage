@@ -100,6 +100,10 @@ Releases before 0.32.0 predate this file. Their notes are auto-generated per PR 
   Shion, D.Mon and others) are named even when the game feed hasn't caught up yet. Vantage also quietly
   keeps a few extra signals from the feed (game mode, respawns, game exit) for future stats — nothing in
   the app uses them yet.
+- **The Season 6 filter shows Season 6.** Picking **2026 Season 6** in the Season filter quietly showed
+  the last 30 days instead.
+- **The Role picker in Log match fits.** Open Queue and 6v6 Role Queue read **Open Q** and **6v6 RQ** (as
+  in Edit match), so the row no longer spills out of its box.
 
 ### Changed
 

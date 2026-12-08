@@ -480,6 +480,11 @@
 .segmented--fill .segmented-opt {
   flex: 1;
   text-align: center;
+  /* Shrink below the label's natural width instead of spilling out of the track. */
+  min-width: 0;
+  padding-inline: 6px;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 /* Collapsed Review rows' inline quick-grade chips (R2) — single-letter H/P/M,
    sized to sit on a row alongside the map/time text without dominating it. */

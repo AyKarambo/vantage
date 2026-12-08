@@ -291,10 +291,13 @@ export function seasonWindowById(
 ): SeasonWindow | undefined {
   const match = /^S:(\d{4}-\d{2}-\d{2})$/.exec(id);
   if (!match) return undefined;
-  const start = Date.parse(match[1]);
-  if (Number.isNaN(start)) return undefined;
-  const list = seasonStartsThrough(Math.max(now, start), starts);
-  const i = list.indexOf(start);
+  const day = match[1];
+  const dayStart = Date.parse(day);
+  if (Number.isNaN(dayStart)) return undefined;
+  // The id names the start's UTC DAY, not its instant: a timed start (S6 goes
+  // live at 19:00Z) must still resolve, so match by day like `windowFor` derives it.
+  const list = seasonStartsThrough(Math.max(now, dayStart + 86_399_999), starts);
+  const i = list.findIndex((s) => new Date(s).toISOString().slice(0, 10) === day);
   if (i === -1) return undefined;
   return windowFor(list, i);
 }
