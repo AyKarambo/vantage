@@ -10,9 +10,9 @@
 import { h, render } from '../dom';
 import type { HeroEntry, Role } from '../../../src/shared/contract';
 
-/** Hero names offered for a role — role-filtered, except Open Queue (all heroes). */
+/** Hero names offered for a role — role-filtered, except a whole queue (Open Queue, 6v6 RQ: all heroes). */
 export function heroesForRole(role: Role, heroes: HeroEntry[]): string[] {
-  const pool = role === 'openQ' ? heroes : heroes.filter((hero) => hero.role === role);
+  const pool = role === 'openQ' || role === 'roleQ6' ? heroes : heroes.filter((hero) => hero.role === role);
   return pool.map((hero) => hero.name);
 }
 

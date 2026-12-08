@@ -10,7 +10,8 @@
  *
  * Query switches: ?demo=on|off|unset, ?gep=connected|live|stale|no-game|cycle|
  * down|degraded|staged|outdated, ?devmode=off|pending|ok|failed|cycle,
- * ?firstRunData=1, ?players=N. Drive a match from the console with `previewLive`.
+ * ?firstRunData=1, ?players=N, ?held=queue (a finished match GEP gave no queue
+ * type, held for Review). Drive a match from the console with `previewLive`.
  */
 import type {
   AppUiSettings, DataLocationResult, DevModeAuthStatusPayload, GameLoggedPayload, GepHealthState, GepStatusPayload,
@@ -300,6 +301,14 @@ const pipeline = createMatchPipeline({
   friendKeys: () => friends.keys(),
 });
 
+// ?held=queue: a finished ranked match GEP reported no queue type for — Review asks for it.
+if (params.get('held') === 'queue') {
+  pipeline.addMatch({
+    matchId: 'preview-held-queue', battleTag: 'Preview#1234', mapName: 'Ilios', outcome: 'victory',
+    heroRole: 'DAMAGE', gameType: 'RANKED', heroes: ['Hudson'], endedAt: Date.now() - 5 * 60_000,
+  });
+}
+
 const provider = createDataProvider({
   history,
   entitlement,
@@ -342,7 +351,7 @@ const provider = createDataProvider({
     saveConfig();
   },
   recordGame: (game) => pipeline.recordGame(game),
-  resolvePending: (matchId, result) => pipeline.resolvePending(matchId, result),
+  resolvePending: (matchId, result, queue) => pipeline.resolvePending(matchId, result, queue),
   dismissPending: (matchId) => pipeline.dismissPending(matchId),
   notify: (title, body) => console.info('[preview] notify', title, body),
   announceChange: () => dataChanged.emit(),

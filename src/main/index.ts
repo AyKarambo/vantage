@@ -465,7 +465,7 @@ function main(): void {
     importFile: { pick: pickImportFile },
     persistConfig: (patch) => saveLocalConfig(patch),
     recordGame: (game) => pipeline.recordGame(game),
-    resolvePending: (matchId, result) => pipeline.resolvePending(matchId, result),
+    resolvePending: (matchId, result, queue) => pipeline.resolvePending(matchId, result, queue),
     dismissPending: (matchId) => pipeline.dismissPending(matchId),
     notify: (title, body) => tray.notify(title, body),
     // Any write that moves the dashboard — including the MCP server's, which

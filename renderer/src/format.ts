@@ -8,6 +8,7 @@ export const ROLE_LABEL: Record<string, string> = {
   damage: 'Damage',
   support: 'Support',
   openQ: 'Open Q',
+  roleQ6: '6v6 RQ',
 };
 
 /** roleLabel('openQ') → "Open Q"; falls back to the raw value for unmapped roles. */

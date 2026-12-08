@@ -8,11 +8,11 @@
  * that a later app version ships as a built-in dedupes, and edits survive across
  * updates instead of freezing a stale full list.
  */
-import type { Role } from '../model';
+import type { HeroRole } from '../model';
 import type { MapMode } from '../maps';
 
-/** A hero's role — the map/typeahead never surfaces `openQ` (that's a queue, not a role). */
-export type HeroRole = Exclude<Role, 'openQ'>;
+/** A hero's role — the map/typeahead never surfaces `openQ`/`roleQ6` (those are queues, not roles). */
+export type { HeroRole };
 
 export interface HeroEntry {
   name: string;

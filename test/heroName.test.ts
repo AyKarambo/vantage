@@ -12,6 +12,7 @@ describe('resolveHeroName', () => {
     expect(resolveHeroName('CASSIDY')).toBe('Cassidy');
     expect(resolveHeroName('BRIGITTE')).toBe('Brigitte');
     expect(resolveHeroName('ZARYA')).toBe('Zarya');
+    expect(resolveHeroName('HUDSON')).toBe('Hudson'); // Season 6
   });
 
   it('matches diacritic- and punctuation-insensitively', () => {

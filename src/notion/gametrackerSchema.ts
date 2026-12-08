@@ -37,7 +37,7 @@ export const REQUIRED_PROPERTIES: Record<string, string> = {
 
 const SOURCE_OPTIONS = ['Auto', 'Manual'];
 const RESULT_OPTIONS = ['Win', 'Loss', 'Draw'];
-const ROLE_OPTIONS = ['tank', 'damage', 'support', 'openQ'];
+const ROLE_OPTIONS = ['tank', 'damage', 'support', 'openQ', 'roleQ6'];
 
 /**
  * The optional date column carrying the real match-end time so it survives the

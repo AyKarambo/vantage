@@ -79,9 +79,9 @@ export function parseUnifiedMatches(text: string): MatchRecord[] {
       outcome: fieldValue(window, KEYS.outcome),
       gameType: fieldValue(window, KEYS.gameType),
       heroRole: role,
-      // Counterwatch reports the final role directly; flag open-queue roles so the
-      // downstream resolver maps them to `openQ`.
-      queueType: role && !/^(tank|damage|support)$/i.test(role) ? 'open' : undefined,
+      // Counterwatch reports the final role directly: a hero role is Role Queue,
+      // anything else open queue, which the downstream resolver maps to `openQ`.
+      queueType: role ? (/^(tank|damage|support)$/i.test(role) ? 'role' : 'open') : undefined,
     };
     // The WAL holds multiple revisions/index entries per match; merge defined
     // fields so a partial copy never wipes a complete one.

@@ -12,6 +12,7 @@ import type { SessionSettings } from '../../core/sessionSettings';
 import type { CoachingSettings } from '../../core/coachingSettings';
 import type { SessionMode, SessionModeState } from '../../core/practice/sessionMode';
 import type { GradingSettings } from '../../core/gradingSettings';
+import type { Queue } from '../../core/resolvers/role';
 import type { ThresholdSuggestion } from '../../core/targets';
 import type { DashboardFilters, DashboardData, HeroDetail, MatchRow, PendingChangedPayload } from './dashboard';
 import type { MatchesTextFilter } from '../../core/dashboardData';
@@ -339,10 +340,17 @@ export interface OwStatsApi {
   /** Remove a game's review — the undo of a first-time review save. */
   clearReview(matchId: string): Promise<void>;
   /**
-   * Complete a held "needs result" match by setting its win/loss/draw: it moves
-   * out of the pending store and into history through the normal pipeline.
+   * Complete a held "needs result" match by setting its win/loss/draw (and,
+   * when picked, its queue): it moves out of the pending store and into history
+   * through the normal pipeline.
    */
-  resolvePendingMatch(matchId: string, result: Result): Promise<void>;
+  resolvePendingMatch(matchId: string, result: Result, queue?: Queue): Promise<void>;
+  /**
+   * Remember the queue the player is playing for the rest of this session (null
+   * forgets it): matches whose queue GEP can't settle are tracked with it until
+   * the session ends.
+   */
+  setQueueSession(queue: Queue | null): Promise<void>;
   /**
    * Dismiss a held "needs result" match without logging it — the user's verdict
    * that it wasn't a real/trackable game. Removes it from the pending store;
@@ -534,6 +542,7 @@ export const IPC_CHANNELS = {
   revealDataFolder: 'settings:reveal-data-folder',
   clearReview: 'manual:clear-review',
   resolvePendingMatch: 'manual:resolve-pending-match',
+  setQueueSession: 'settings:set-queue-session',
   dismissPendingMatch: 'manual:dismiss-pending-match',
   previewPendingReviewIgnore: 'manual:preview-ignore-pending-reviews',
   ignorePendingReviews: 'manual:ignore-pending-reviews',

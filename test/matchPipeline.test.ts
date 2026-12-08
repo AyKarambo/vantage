@@ -274,7 +274,7 @@ describe('createMatchPipeline — uncertain matches held for Review', () => {
     expect(notifications).toEqual([
       {
         title: 'Match needs review',
-        body: 'A match ended without a confirmed result — set it in Review, or dismiss it if it wasn’t a real match.',
+        body: 'A match ended without a confirmed result or queue — set it in Review, or dismiss it if it wasn’t a real match.',
       },
     ]);
   });
@@ -488,5 +488,64 @@ describe('createMatchPipeline — party (#319)', () => {
     pipeline.feed({ kind: 'event', feature: 'match_info', key: 'match_start', value: null });
     await new Promise((r) => setTimeout(r, 0));
     expect(logs.some((l) => String(l[0]).includes('party count probe failed'))).toBe(true);
+  });
+});
+
+describe('createMatchPipeline — Season 6 queues and non-matches', () => {
+  const twelve = Array.from({ length: 12 }, (_, i) => ({ battleTag: `P${i}#1` }));
+
+  it('skips Practice Range / tutorial / vs AI silently — by game_type or by game_mode', () => {
+    const { pipeline, history, notifications } = harness();
+    pipeline.addMatch(noOutcomeMatch('range-type', { gameType: 'PRACTICE' }));
+    pipeline.addMatch(noOutcomeMatch('vs-ai', { gameType: 'VS_AI' }));
+    pipeline.addMatch(noOutcomeMatch('range-mode', { gameType: undefined, gepExtras: { gameMode: '90' } }));
+    expect(history.pending).toHaveLength(0);
+    expect(history.games).toHaveLength(0);
+    expect(notifications).toHaveLength(0);
+  });
+
+  it('tracks a 12-player Role Queue capture as 6v6 RQ, off the 5v5 tracks', () => {
+    const { pipeline, history } = harness();
+    pipeline.addMatch({ ...capturedMatch('rq6'), queueType: 'ROLE_QUEUE', roster: twelve });
+    expect(history.games[0]).toMatchObject({ matchId: 'rq6', role: 'roleQ6' });
+  });
+
+  it('holds a match whose queue GEP never reported, instead of guessing the queue', () => {
+    const { pipeline, history } = harness();
+    pipeline.addMatch({ ...capturedMatch('no-queue'), queueType: undefined });
+    expect(history.games).toHaveLength(0);
+    expect(history.pending.map((r) => r.matchId)).toEqual(['no-queue']);
+  });
+
+  it('tracks it right away with the queue remembered for this session', () => {
+    const now = 5 * 3_600_000;
+    const config = appConfig({ queueSession: { queue: 'open', since: now - 60_000 } });
+    const { pipeline, history } = harness(config, { now: () => now });
+    pipeline.addMatch({ ...capturedMatch('remembered'), queueType: undefined });
+    expect(history.pending).toHaveLength(0);
+    expect(history.games[0]).toMatchObject({ matchId: 'remembered', role: 'openQ' });
+  });
+
+  it('forgets the remembered queue once the session has ended', () => {
+    const now = 10 * 3_600_000;
+    const config = appConfig({ queueSession: { queue: 'open', since: now - 5 * 3_600_000 } });
+    const { pipeline, history } = harness(config, { now: () => now });
+    pipeline.addMatch({ ...capturedMatch('lapsed'), queueType: undefined });
+    expect(history.pending.map((r) => r.matchId)).toEqual(['lapsed']);
+  });
+
+  it('resolvePending files the match under the queue the player picked — even over GEP’s', () => {
+    const { pipeline, history } = harness();
+    pipeline.addMatch(noOutcomeMatch('picked', { queueType: 'ROLE_QUEUE' }));
+    expect(pipeline.resolvePending('picked', 'Win', 'open')).toBe(true);
+    expect(history.games[0]).toMatchObject({ matchId: 'picked', role: 'openQ' });
+  });
+
+  it('resolvePending without a pick never re-holds a match that lacks a queue type', () => {
+    const { pipeline, history } = harness();
+    pipeline.addMatch({ ...capturedMatch('guess'), queueType: undefined });
+    expect(pipeline.resolvePending('guess', 'Loss')).toBe(true);
+    expect(history.pending).toHaveLength(0);
+    expect(history.games[0]).toMatchObject({ matchId: 'guess', role: 'damage', result: 'Loss' });
   });
 });

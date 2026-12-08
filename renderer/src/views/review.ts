@@ -19,12 +19,14 @@
  * match), which is exactly the "rank is always delayed" report.
  */
 import { h, render } from '../dom';
-import type { MatchMental, MatchRow, PendingMatch, PlacementRunSummary, RankEntryPreview, Result, TargetGrade, TargetSummary } from '../../../src/shared/contract';
+import type { MatchMental, MatchRow, PendingMatch, PlacementRunSummary, Queue, RankEntryPreview, Result, TargetGrade, TargetSummary } from '../../../src/shared/contract';
+import { queueOfRole } from '../../../src/core/resolvers/role';
+import { QUEUE_OPTIONS, queueSessionNote, queueStickiness } from '../components/queueChoice';
 import { matchInTargetScope, parseMeasuredRule } from '../../../src/core/targets';
 import { classifyGameType } from '../../../src/core/matchFilter';
 import { dayKey, groupByDay, type DayGroup } from '../../../src/core/analytics';
 import { formatPlayedTime, prettyDay, relTime, roleLabel } from '../format';
-import { badge, button, card, chip, confirmButton, emptyState, resultPill } from '../components/primitives';
+import { badge, button, card, chip, confirmButton, emptyState, resultPill, select } from '../components/primitives';
 import { targetGradeRow, mentalFlagsRow, quickGradeChip, type BoolFlagKey } from '../components/reviewControls';
 import { srDeltaInput, srModeToggle, rankEntry, placementPicker, suggestedSrDelta, type SrMode } from '../components/srControls';
 import { performanceSlider } from '../components/performanceSlider';
@@ -115,6 +117,8 @@ export function review(ctx: ViewContext): HTMLElement {
   // say so up front instead of letting the "Review saved" toast be the first
   // place a returning player learns that.
   const demoNotice = d.isSample ? demoNoticeCard() : null;
+  // The queue remembered for this session (6v6 RQ / Open Queue …), with a way to forget it.
+  const queueNote = d.queueSession ? queueSessionNote(d.queueSession) : null;
   // The sitting recap (#321): practice mode only, and only once you've just
   // finished reading that sitting here — not an old sitting on every visit.
   const recap = practiceOn(d) && d.practice.recap
@@ -127,6 +131,7 @@ export function review(ctx: ViewContext): HTMLElement {
     return h('div', { class: 'view view--narrow' },
       head,
       demoNotice,
+      queueNote,
       recap,
       d.pro.full ? activeStrip(active) : null,
       needsResultSection,
@@ -167,6 +172,7 @@ export function review(ctx: ViewContext): HTMLElement {
   return h('div', { class: 'view view--narrow' },
     head,
     demoNotice,
+    queueNote,
     recap,
     d.pro.full ? activeStrip(active) : null,
     needsResultSection,
@@ -257,6 +263,11 @@ function needsResultRow(m: PendingMatch): HTMLElement {
   const options: Result[] = ['Win', 'Loss', 'Draw'];
   const actions: HTMLButtonElement[] = [];
   const disableAll = (): void => { for (const b of actions) b.disabled = true; };
+  // GEP didn't report the queue: ask for it (preset to Vantage's guess), and
+  // offer to keep it for the session — the next match very likely lacks it too.
+  let queue: Queue = queueOfRole(m.role);
+  const queuePick = m.queueKnown ? null : select(QUEUE_OPTIONS, queue, (v) => { queue = v as Queue; });
+  const remember = m.queueKnown ? null : queueStickiness('sitting');
   const buttons = options.map((result) =>
     button(result, {
       // Pre-highlight the result GEP actually reported (when it did) so a match
@@ -264,7 +275,9 @@ function needsResultRow(m: PendingMatch): HTMLElement {
       variant: m.reportedResult === result ? 'soft' : 'default',
       onClick: () => {
         disableAll();
-        void bridge.resolvePendingMatch(m.matchId, result).then(() => {
+        const picked = queuePick ? queue : undefined;
+        const saveQueue = picked && remember?.sitting() ? bridge.setQueueSession(picked) : Promise.resolve();
+        void saveQueue.then(() => bridge.resolvePendingMatch(m.matchId, result, picked)).then(() => {
           resolvedThisSession.add(m.matchId);
           toast(`Result set — ${m.map} · ${result}`);
           store.rerender();
@@ -295,6 +308,12 @@ function needsResultRow(m: PendingMatch): HTMLElement {
       h('div', { style: { fontSize: '13px' } }, m.map),
       h('div', { class: 'u-dim', style: { fontSize: '11px', marginTop: '2px' } },
         `${m.heroes[0] ?? '—'} · ${roleLabel(m.role)} · ${relTime(m.timestamp)}`),
+      queuePick
+        ? h('div', {
+            style: { display: 'flex', gap: '10px', alignItems: 'center', flexWrap: 'wrap', marginTop: '8px' },
+            title: 'The game didn’t report the queue',
+          }, queuePick, remember?.el)
+        : null,
     ),
     m.reportedResult
       ? h('span', { class: 'pill is-accent', title: 'the result GEP reported', style: { whiteSpace: 'nowrap' } },

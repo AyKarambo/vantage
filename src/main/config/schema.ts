@@ -5,6 +5,7 @@ import { DEFAULT_SESSION_SETTINGS, type SessionSettings } from '../../core/sessi
 import { DEFAULT_COACHING, type CoachingSettings } from '../../core/coachingSettings';
 import { DEFAULT_SESSION_MODE, type SessionModeState } from '../../core/practice/sessionMode';
 import { DEFAULT_GRADING_SETTINGS, type GradingSettings } from '../../core/gradingSettings';
+import type { QueueSessionState } from '../../core/queueSession';
 import type { DemoPreference } from '../../core/demoPreference';
 
 /**
@@ -127,6 +128,8 @@ export interface AppConfig {
   coaching: CoachingSettings;
   /** The Stats / Training session mode (issue #342), persisted until the player changes it. */
   sessionMode: SessionModeState;
+  /** The queue remembered for the current session (5v5 RQ / 6v6 RQ / Open Queue); absent = none. Lapses with the session. */
+  queueSession?: QueueSessionState;
   /** Editable-master-data source config (the Update action's endpoint). */
   masterData: MasterDataConfig;
   /**

@@ -30,7 +30,7 @@ describe('buildGametrackerProperties', () => {
     const props = buildGametrackerProperties() as any;
     expect(props.Source.select.options.map((o: any) => o.name)).toEqual(['Auto', 'Manual']);
     expect(props.Result.select.options.map((o: any) => o.name)).toEqual(['Win', 'Loss', 'Draw']);
-    expect(props.Role.select.options.map((o: any) => o.name)).toEqual(['tank', 'damage', 'support', 'openQ']);
+    expect(props.Role.select.options.map((o: any) => o.name)).toEqual(['tank', 'damage', 'support', 'openQ', 'roleQ6']);
   });
 
   it('includes the optional Played At date column for new databases', () => {

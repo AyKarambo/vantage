@@ -26,7 +26,7 @@ export class McpOpError extends Error {
 }
 
 const RESULTS: ReadonlySet<string> = new Set<Result>(['Win', 'Loss', 'Draw']);
-const ROLES: ReadonlySet<string> = new Set<Role>(['damage', 'tank', 'support', 'openQ']);
+const ROLES: ReadonlySet<string> = new Set<Role>(['damage', 'tank', 'support', 'openQ', 'roleQ6']);
 
 function asObject(value: unknown, what: string): Record<string, unknown> {
   if (!value || typeof value !== 'object' || Array.isArray(value)) {
@@ -67,7 +67,7 @@ function reqResult(o: Record<string, unknown>, key: string): Result {
 function reqRole(o: Record<string, unknown>, key: string): Role {
   const v = reqString(o, key);
   if (!ROLES.has(v)) {
-    throw new McpOpError('invalid-input', `\`${key}\` must be one of damage, tank, support, openQ`);
+    throw new McpOpError('invalid-input', `\`${key}\` must be one of damage, tank, support, openQ, roleQ6`);
   }
   return v as Role;
 }

@@ -4,7 +4,7 @@ import { bridge } from '../../../bridge';
 import { button, select } from '../../../components/primitives';
 import { mdGroup, mdRow, textInput } from './shared';
 
-/** Roles a hero can hold (no `openQ` — that's a queue, not a hero role). */
+/** Roles a hero can hold (no `openQ`/`roleQ6` — those are queues, not hero roles). */
 const HERO_ROLE_OPTIONS: Array<{ value: HeroRole; label: string }> = [
   { value: 'tank', label: 'Tank' }, { value: 'damage', label: 'Damage' }, { value: 'support', label: 'Support' },
 ];

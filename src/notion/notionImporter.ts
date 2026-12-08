@@ -55,7 +55,7 @@ export interface ImportOutcome {
   duplicates: number;
 }
 
-const ROLES: Role[] = ['tank', 'damage', 'support', 'openQ'];
+const ROLES: Role[] = ['tank', 'damage', 'support', 'openQ', 'roleQ6'];
 const RESULTS: Result[] = ['Win', 'Loss', 'Draw'];
 
 /** Notion's per-match "Improvement Target" select → our TargetGrade. */

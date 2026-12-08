@@ -1,4 +1,5 @@
 import type { GameRecord, TargetGrade } from '../analytics';
+import { sittingStillOpen } from '../sessionSettings';
 
 /**
  * Session mode (issue #342): an explicit, player-picked switch between
@@ -45,14 +46,7 @@ export function effectiveSessionMode(
 ): SessionMode {
   if (state.mode !== 'training') return 'stats';
   if (!opts.autoReset || !state.since) return 'training';
-  const gapMs = opts.gapMinutes * 60_000;
-  const times = (opts.matchTimes ?? []).filter((t) => t > state.since && t <= opts.now).sort((a, b) => a - b);
-  let prev = state.since;
-  for (const t of [...times, opts.now]) {
-    if (t - prev > gapMs) return 'stats';
-    prev = t;
-  }
-  return 'training';
+  return sittingStillOpen(state.since, opts) ? 'training' : 'stats';
 }
 
 /**

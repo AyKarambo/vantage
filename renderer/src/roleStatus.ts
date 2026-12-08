@@ -48,17 +48,17 @@ export function roleStatus(
 
 /**
  * The fixed order every per-role listing walks — queue order as the game shows
- * it, Open Queue last. Settings → Accounts uses it both for the compact
- * per-account summary and for the manage-ranks modal's four rows.
+ * it, the 6v6 queues last. Settings → Accounts uses it both for the compact
+ * per-account summary and for the manage-ranks modal's rows.
  */
-export const ROLE_ORDER: readonly Role[] = ['tank', 'damage', 'support', 'openQ'];
+export const ROLE_ORDER: readonly Role[] = ['tank', 'damage', 'support', 'openQ', 'roleQ6'];
 
 /**
  * Two-to-four-letter role tags for the compact per-account summary, where a
  * full "Support" or "Open Queue" beside a rank and a % would push a four-role
  * account onto a third line.
  */
-export const ROLE_SHORT: Readonly<Record<Role, string>> = { tank: 'Tank', damage: 'Dmg', support: 'Sup', openQ: 'OQ' };
+export const ROLE_SHORT: Readonly<Record<Role, string>> = { tank: 'Tank', damage: 'Dmg', support: 'Sup', openQ: 'OQ', roleQ6: 'RQ6' };
 
 /** One chip of {@link accountRoleSummary}. */
 export interface RoleSummaryChip {

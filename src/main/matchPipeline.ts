@@ -4,9 +4,11 @@ import {
 } from '../core/matchAggregator';
 import type { AppConfig } from './config';
 import type { GepMessage, MatchRecord, Result } from '../core/model';
-import { matchToGame } from '../core/gameRecord';
+import { isSixVSix, matchToGame } from '../core/gameRecord';
+import { hasQueueType, resolveQueue, type Queue } from '../core/resolvers/role';
+import { activeQueueSession } from '../core/queueSession';
 import { streak, type GameRecord } from '../core/analytics';
-import { classifyGameType, isCompetitive } from '../core/matchFilter';
+import { classifyGameType, isCompetitive, isNonMatchGameMode } from '../core/matchFilter';
 import { isConfiguredAccount } from '../core/accountsManage';
 import { sourceOf } from '../core/source';
 import { autoParty, carriedParty } from '../core/party';
@@ -99,13 +101,16 @@ function matchPlayed(record: MatchRecord): boolean {
 
 /**
  * Whether GEP EXPLICITLY classified this match as one Vantage doesn't track —
- * quick play, arcade, custom, or stadium. Only these are safely skippable; a
- * missing/unknown `game_type` (e.g. after an account swap) is NOT one of them,
- * so it's held for the user to curate rather than silently dropped. We never
- * fabricate a game_type — this is a strict "GEP said so" gate.
+ * quick play, arcade, custom, stadium or a practice game type (Practice Range,
+ * tutorial, vs AI …), or reported a `game_mode` id that is never a real match.
+ * Only these are safely skippable; a missing/unknown `game_type` (e.g. after an
+ * account swap) is NOT one of them, so it's held for the user to curate rather
+ * than silently dropped. We never fabricate a game_type — this is a strict
+ * "GEP said so" gate.
  */
-function isKnownNonCompetitive(gameType: string | undefined): boolean {
-  return ['quickplay', 'arcade', 'custom', 'stadium'].includes(classifyGameType(gameType));
+function isKnownNonCompetitive(record: MatchRecord): boolean {
+  return ['quickplay', 'arcade', 'custom', 'stadium', 'practice'].includes(classifyGameType(record.gameType))
+    || isNonMatchGameMode(record.gepExtras?.gameMode);
 }
 
 /**
@@ -116,10 +121,21 @@ function isKnownNonCompetitive(gameType: string | undefined): boolean {
 export function createMatchPipeline(deps: MatchPipelineDeps): {
   recordGame(game: GameRecord): boolean;
   addMatch(record: MatchRecord): void;
-  resolvePending(matchId: string, result: Result): boolean;
+  resolvePending(matchId: string, result: Result, queue?: Queue): boolean;
   dismissPending(matchId: string): boolean;
   feed(msg: GepMessage): void;
 } {
+  /** The queue the player remembered for this session, while that session lasts. */
+  function queueSessionNow(): Queue | undefined {
+    const config = deps.getConfig();
+    if (!config.queueSession) return undefined;
+    return activeQueueSession(config.queueSession, {
+      gapMinutes: config.sessionSettings?.gapMinutes ?? DEFAULT_SESSION_SETTINGS.gapMinutes,
+      now: deps.now?.() ?? Date.now(),
+      matchTimes: deps.history.all().map((g) => g.timestamp),
+    });
+  }
+
   /** The Stats / Training mode in effect right now, honoring the opt-in auto-reset. */
   function modeNow(): SessionMode {
     const config = deps.getConfig();
@@ -174,9 +190,14 @@ export function createMatchPipeline(deps: MatchPipelineDeps): {
     return true;
   }
 
-  /** Persist a finished match into the analyzable history, or hold it for Review. */
-  function addMatch(record: MatchRecord): void {
-    const game = matchToGame(record, deps.getConfig().accounts);
+  /**
+   * Persist a finished match into the analyzable history, or hold it for Review.
+   * `queue` is a queue the player already decided for this very match (a resolved
+   * pending match); otherwise the one remembered for this session applies.
+   */
+  function addMatch(record: MatchRecord, queue?: Queue): void {
+    const session = queue ?? queueSessionNow();
+    const game = matchToGame(record, deps.getConfig().accounts, undefined, session);
     // Only fresh captures pass through here, so older history is never relabelled.
     // Tagged friends first; otherwise the group the player set on the previous
     // game of this sitting carries over while the roster still agrees.
@@ -184,25 +205,27 @@ export function createMatchPipeline(deps: MatchPipelineDeps): {
       ? (deps.friendKeys ? autoParty(game, deps.friendKeys()) : undefined) ?? carriedParty(deps.history.all(), game)
       : undefined;
     if (game && party) game.party = party;
-    // Happy path: clearly competitive AND has a resolvable result → auto-log it.
+    // Happy path: clearly competitive, a resolvable result, and a known queue
+    // (GEP reported one, or the player set it for this session) → auto-log it.
     // A manual log never reaches this branch.
-    if (game && isCompetitive(record.gameType)) {
+    if (game && isCompetitive(record.gameType) && (session !== undefined || hasQueueType(record.queueType))) {
       recordGame(game);
       return;
     }
     // GEP EXPLICITLY marked it as something Vantage doesn't track (quick play,
-    // arcade, custom, stadium) → skip it. Vantage is competitive-only.
-    if (isKnownNonCompetitive(record.gameType)) return;
+    // arcade, custom, stadium, Practice Range …) → skip it. Vantage is competitive-only.
+    if (isKnownNonCompetitive(record)) return;
     // Uncertain: it played, but GEP didn't confirm it's a clean trackable
-    // competitive game — either no result, an unknown/missing game_type (e.g.
-    // after an account swap), or both. Never silently drop a possibly-real played
+    // competitive game — no result, an unknown/missing game_type (e.g. after an
+    // account swap), or no queue type (5v5 RQ, 6v6 RQ and Open Queue run side by
+    // side since Season 6, so it can't be guessed). Never silently drop a possibly-real played
     // match: hold it in the SEPARATE pending store so the user can confirm a
     // result (→ history) or dismiss it in Review. It NEVER enters history/analytics
     // until resolved. We do NOT fabricate the game_type.
     if (matchPlayed(record) && deps.history.addPending(record)) {
       deps.notify(
         'Match needs review',
-        'A match ended without a confirmed result — set it in Review, or dismiss it if it wasn’t a real match.',
+        'A match ended without a confirmed result or queue — set it in Review, or dismiss it if it wasn’t a real match.',
       );
       deps.onPendingChanged?.({ held: record.matchId });
     }
@@ -213,10 +236,11 @@ export function createMatchPipeline(deps: MatchPipelineDeps): {
    * holding store, stamp the raw outcome (and, when GEP left the game_type unknown,
    * stamp it competitive — the user's confirm is the track decision), and run it
    * back through {@link addMatch} so it lands in history via the identical
-   * `matchToGame` → `recordGame` path a live capture would. Returns false for an
-   * unknown id.
+   * `matchToGame` → `recordGame` path a live capture would. `queue` is the queue
+   * the player picked; without one, Vantage's own read of the capture stands.
+   * Returns false for an unknown id.
    */
-  function resolvePending(matchId: string, result: Result): boolean {
+  function resolvePending(matchId: string, result: Result, queue?: Queue): boolean {
     const rec = deps.history.takePending(matchId);
     if (!rec) return false;
     rec.outcome = OUTCOME_FOR_RESULT[result];
@@ -227,7 +251,11 @@ export function createMatchPipeline(deps: MatchPipelineDeps): {
     // competitive — stamp a confirmed match competitive when GEP left it unknown.
     // This is user curation on resolve, NOT fabricating a game_type during capture.
     if (!isCompetitive(rec.gameType)) rec.gameType = 'Competitive';
-    addMatch(rec);
+    // Likewise the queue: the player's pick (or else Vantage's best read of the
+    // capture) is final, so the queue gate can't hold the match a second time.
+    // Clearing GEP's queue type lets that decision win even over it.
+    const decided = queue ?? resolveQueue(rec.queueType, { sixVSix: isSixVSix(rec), session: queueSessionNow() });
+    addMatch({ ...rec, queueType: undefined }, decided);
     return true;
   }
 

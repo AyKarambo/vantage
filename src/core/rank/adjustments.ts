@@ -19,7 +19,7 @@ import {
  * - it is never a match: nothing here feeds games, winrate, readiness or streaks.
  */
 
-const ROLES: readonly Role[] = ['tank', 'damage', 'support', 'openQ'];
+const ROLES: readonly Role[] = ['tank', 'damage', 'support', 'openQ', 'roleQ6'];
 const REASONS: readonly RankAdjustmentReason[] = ['cheater-compensation', 'manual'];
 
 /** Largest single adjustment accepted (%-points) — a whole division and then some; anything bigger is a typo. */

@@ -1,0 +1,59 @@
+/**
+ * The queue a match was played in (5v5 RQ, 6v6 RQ, Open Queue) and whether to
+ * keep that choice for the sitting — shared by Review's held-match rows
+ * and the match editor, so both ask the same way. Remembering stores the queue
+ * until the session ends; matches GEP can't place are tracked with it.
+ */
+import { h } from '../dom';
+import type { Queue } from '../../../src/shared/contract';
+import { bridge } from '../bridge';
+import { store } from '../store';
+import { toast } from './toast';
+import { button, pill, segmented, type SelectOption } from './primitives';
+
+export const QUEUE_LABEL: Readonly<Record<Queue, string>> = {
+  role5: '5v5 Role Queue',
+  role6: '6v6 Role Queue',
+  open: 'Open Queue',
+};
+
+export const QUEUE_OPTIONS: SelectOption[] = (Object.keys(QUEUE_LABEL) as Queue[])
+  .map((value) => ({ value, label: QUEUE_LABEL[value] }));
+
+type QueueStickiness = 'game' | 'sitting';
+
+/**
+ * "Keep this choice for this game / this sitting" — the same wording and control
+ * the Review focus-target chooser uses; read `sitting()` on save.
+ */
+export function queueStickiness(initial: QueueStickiness): { el: HTMLElement; sitting(): boolean } {
+  let value = initial;
+  const el = h('div', {
+    style: { display: 'flex', gap: '8px', alignItems: 'center', flexWrap: 'wrap' },
+    title: 'For the sitting: matches whose queue the game doesn’t report are tracked with this queue until the session ends',
+  },
+    h('span', { class: 'hint' }, 'Keep this choice for'),
+    segmented<QueueStickiness>({
+      options: [{ value: 'game', label: 'this game' }, { value: 'sitting', label: 'this sitting' }],
+      value,
+      onChange: (v) => { value = v; },
+    }),
+  );
+  return { el, sitting: () => value === 'sitting' };
+}
+
+/** The remembered queue, shown while it is in effect, with a way to forget it. */
+export function queueSessionNote(queue: Queue): HTMLElement {
+  return h('div', { style: { display: 'flex', gap: '8px', alignItems: 'center', fontSize: '12px' } },
+    pill(`Queue this session: ${QUEUE_LABEL[queue]}`, undefined, {
+      title: 'Matches whose queue the game doesn’t report are tracked with this queue until the session ends',
+    }),
+    button('Forget', {
+      variant: 'ghost',
+      onClick: () => void bridge.setQueueSession(null).then(() => {
+        toast('Queue no longer remembered');
+        void store.refresh();
+      }),
+    }),
+  );
+}
