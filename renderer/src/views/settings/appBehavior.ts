@@ -133,6 +133,14 @@ function mcpBridgeBlock(bridgePath: string): HTMLElement {
           + 'Off shows the whole match, like the game’s own scoreboard. You can also switch it on the Live screen.',
       }),
       toggleRow({
+        label: 'Detect scrims',
+        on: s.scrimDetection,
+        onChange: () => apply({ scrimDetection: !s.scrimDetection }),
+        info: 'A custom game with a full lobby on a competitive map lands in Review, where you can save it as a '
+          + 'scrim. Scrims get their own list on Matches and never count toward rank, placements, readiness or tilt. '
+          + 'Scrim workshop codes work the same way.',
+      }),
+      toggleRow({
         label: 'Open Live on match start',
         on: s.autoSwitchToLive,
         onChange: () => apply({ autoSwitchToLive: !s.autoSwitchToLive }),

@@ -56,6 +56,10 @@ Releases before 0.32.0 predate this file. Their notes are auto-generated per PR 
   Queue. When the game doesn't say which queue a match was, Review asks: pick 5v5 RQ, 6v6 RQ or Open Queue,
   and **Keep this choice for this sitting** applies it to the next matches too, until you take a long break.
   A wrong queue can be fixed in **Edit match** under Role.
+- **Scrims.** A custom game with a full lobby on a competitive map now lands in Review as **Save as scrim?**
+  Set the result to keep it, or **Not a scrim** to drop it. Saved scrims get their own list (**Matches →
+  Scrims**) and never count toward rank, placements, readiness, tilt or the break reminder. Scrim workshop
+  codes are detected the same way. Turn it off in **Settings → App behavior → Detect scrims**.
 
 - **Solo vs grouped is back on Trends, with who you queued with.** Once you have grouped games, a card compares
   Solo, Duo and Trio+ and lists your winrate with each teammate you recorded in "Queued with". Rows with few

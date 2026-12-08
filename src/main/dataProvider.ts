@@ -1038,6 +1038,8 @@ function toPendingMatch(rec: MatchRecord, accounts: Record<string, string>, sess
     timestamp: rec.endedAt ?? 0,
     rosterCount: rec.roster?.length ?? 0,
     queueKnown: hasQueueType(rec.queueType),
+    // The pipeline only ever holds a custom game as a scrim candidate.
+    scrim: classifyGameType(rec.gameType) === 'custom',
     // A held match can still carry a GEP-reported outcome (it was held for an
     // unknown game_type, not necessarily a missing result) — surface it so
     // Review can hint it and make confirming it one click.

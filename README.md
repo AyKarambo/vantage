@@ -612,7 +612,9 @@ account's per-role lines beneath it.
 
 Vantage tracks **competitive matches only** — quick play and arcade games are never recorded,
 live or manually logged, so every stat, count, and export is competitive by construction (existing
-non-competitive rows from before this were simply hidden, not deleted). Filter by role and time
+non-competitive rows from before this were simply hidden, not deleted). The one exception is
+**scrims**: a full-lobby custom game on a competitive map is offered in Review as **Save as scrim?**,
+and saved scrims sit in their own **Matches → Scrims** list, outside every stat. Filter by role and time
 range — with a one-click **Reset** chip and savable presets. The time filter offers `Last 7 days`,
 `Last 30 days`, one entry per **named competitive season** with data (e.g. `2026 Season 4`, newest
 first, current season always listed), and `All time`; there's no account or game-mode filter in the

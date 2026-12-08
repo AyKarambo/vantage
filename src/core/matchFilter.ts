@@ -5,11 +5,14 @@ export type GameTypeCategory =
   | 'stadium'
   | 'custom'
   | 'practice'
+  | 'scrim'
   | 'other';
 
 /** Classify the raw GEP game type into a coarse category. */
 export function classifyGameType(gameType: string | undefined): GameTypeCategory {
   const g = (gameType ?? '').toLowerCase();
+  // Vantage's own stamp for a custom game the player saved as a scrim (never a GEP value).
+  if (g === 'scrim') return 'scrim';
   // Check "unranked"/quick play BEFORE "ranked" — "unranked" contains "ranked".
   if (g.includes('unranked') || g.includes('quick') || g === 'qp') return 'quickplay';
   if (g.includes('comp') || g.includes('ranked')) return 'competitive';
@@ -53,6 +56,8 @@ export function gameTypeLabel(gameType: string | undefined): string {
       return 'Arcade';
     case 'practice':
       return 'Practice';
+    case 'scrim':
+      return 'Scrim';
     default:
       return gameType ? gameType : 'Unknown';
   }
@@ -61,4 +66,9 @@ export function gameTypeLabel(gameType: string | undefined): string {
 /** True iff the raw GEP game type classifies as competitive. Vantage is competitive-only. */
 export function isCompetitive(gameType: string | undefined): boolean {
   return classifyGameType(gameType) === 'competitive';
+}
+
+/** True for a custom game the player saved as a scrim — tracked, but never toward rank, readiness or tilt. */
+export function isScrim(gameType: string | undefined): boolean {
+  return classifyGameType(gameType) === 'scrim';
 }

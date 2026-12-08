@@ -30,6 +30,7 @@ export function gateDashboard(full: DashboardData, empty: DashboardData, access:
     targets: keepTargets ? full.targets : empty.targets,
     focusItems: full.focusItems.map((e) => withoutKey(e, 'progress')),
     matches: full.matches.map(stripMatchRow),
+    scrims: full.scrims.map(stripMatchRow),
     reviewInbox: full.reviewInbox.map(stripMatchRow),
     mentalCosts: empty.mentalCosts,
     tiltTrend: empty.tiltTrend,
