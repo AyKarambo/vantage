@@ -549,3 +549,37 @@ describe('createMatchPipeline — Season 6 queues and non-matches', () => {
     expect(history.games[0]).toMatchObject({ matchId: 'guess', role: 'damage', result: 'Loss' });
   });
 });
+
+describe('createMatchPipeline — scrims', () => {
+  const lobby = Array.from({ length: 10 }, (_, i) => ({ battleTag: `P${i}#1` }));
+  const scrim = (matchId: string): MatchRecord =>
+    ({ ...capturedMatch(matchId), gameType: 'CUSTOM_GAME', queueType: undefined, roster: lobby, durationMinutes: 15 });
+
+  it('holds a full-lobby custom game on a competitive map as a possible scrim', () => {
+    const { pipeline, history, notifications } = harness();
+    pipeline.addMatch(scrim('s1'));
+    expect(history.pending.map((r) => r.matchId)).toEqual(['s1']);
+    expect(notifications[0]?.title).toBe('Scrim detected');
+  });
+
+  it('skips custom games when scrim detection is off, and any custom game that isn’t a scrim', () => {
+    const off = harness(appConfig({ ui: { scrimDetection: false } as AppConfig['ui'] }));
+    off.pipeline.addMatch(scrim('s-off'));
+    expect(off.history.pending).toHaveLength(0);
+    const { pipeline, history } = harness();
+    pipeline.addMatch({ ...scrim('half'), roster: lobby.slice(0, 6) });
+    expect(history.pending).toHaveLength(0);
+  });
+
+  it('saves a confirmed one as a scrim, off the ladder: no placement offer, no break reminder', () => {
+    const { pipeline, history, logged, notifications } = harness();
+    pipeline.recordGame(game({ matchId: 'l1', result: 'Loss' }));
+    for (const id of ['s1', 's2']) {
+      pipeline.addMatch(scrim(id));
+      expect(pipeline.resolvePending(id, 'Loss')).toBe(true);
+    }
+    expect(history.games.filter((g) => g.gameType === 'Scrim').map((g) => g.role)).toEqual(['damage', 'damage']);
+    expect(logged.map((l) => l.matchId)).toEqual(['l1']);
+    expect(notifications.some((n) => n.title === 'Time for a break?')).toBe(false);
+  });
+});

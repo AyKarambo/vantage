@@ -75,6 +75,8 @@ export interface UiConfig {
   autoSwitchToLive: boolean;
   /** Switch to the finished game's Review page once it is recorded (default false). Never focuses the window. */
   autoSwitchToReview: boolean;
+  /** Hold full-lobby custom games on competitive maps in Review as possible scrims (default true). */
+  scrimDetection: boolean;
   /**
    * Whether the local MCP endpoint listens (spec #174). Default **false**: it
    * exposes match history and the manual-write surface to any process running
@@ -168,7 +170,8 @@ export function defaultConfig(): AppConfig {
     masterData: { overfastBaseUrl: 'https://overfast-api.tekrop.fr' },
     ui: {
       closeToTray: true, demoPreference: 'unset', devMode: true, gepNotifications: true,
-      liveKillFeed: true, liveRoundStats: false, autoSwitchToLive: false, autoSwitchToReview: false, mcpEnabled: false,
+      liveKillFeed: true, liveRoundStats: false, autoSwitchToLive: false, autoSwitchToReview: false, scrimDetection: true,
+      mcpEnabled: false,
     },
   };
 }

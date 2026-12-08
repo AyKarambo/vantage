@@ -10,7 +10,7 @@ import {
   decided, UNKNOWN_MAP, type GameRecord, type Group,
 } from './analytics';
 import { effectiveGroupSize } from './party';
-import { isCompetitive } from './matchFilter';
+import { isCompetitive, isScrim } from './matchFilter';
 import { heroCredits } from './playedTime';
 import { playerDirectory } from './playerIndex';
 import { DEFAULT_MASTER_DATA, makeMapActive, makeMapMode, type MapModeResolver } from './masterData';
@@ -364,6 +364,8 @@ export function computeDashboard(
     // busy range (150+ games) read a header count that flatly disagreed with
     // the status bar right next to it.
     matchesTotal: games.length,
+    // Scrims are listed on their own and feed nothing else here.
+    scrims: recentMatches(applyFilters(allGames.filter((g) => isScrim(g.gameType)), filters, seasonStartsList, now), mapModeOf),
     // A small, cheap slice for the command palette's 'Player' items (M5) — the
     // full player list is a filter-scoped IPC round trip (`playerList`); this
     // reuses the SAME pure aggregation already paid for on the Players screen,

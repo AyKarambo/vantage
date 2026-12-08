@@ -164,6 +164,8 @@ export interface PendingMatch {
   rosterCount: number;
   /** Whether GEP reported the queue; when not, `role` is Vantage's guess and Review asks for the queue. */
   queueKnown: boolean;
+  /** A custom game held as a possible scrim: setting a result saves it as a scrim, off the ladder. */
+  scrim: boolean;
   /**
    * The win/loss/draw GEP actually reported for this match, when it had one — a
    * held match can still carry a result (it's held because the game_type was
@@ -363,6 +365,8 @@ export interface DashboardData {
   matches: MatchRow[];
   /** The true filtered match count, uncapped — `matches` itself caps at 150 rows (M1). */
   matchesTotal: number;
+  /** Saved scrims in the filtered range, newest first (capped like `matches`) — kept out of every stat above. */
+  scrims: MatchRow[];
   /** A small slice (≤30) of players met in the filtered range, games desc → lastSeen desc — the command palette's 'Player' items (M5). The Players screen's own full, searchable list is a separate `playerList` read. */
   recentPlayers: PlayerListRow[];
   mental: MentalSummary;

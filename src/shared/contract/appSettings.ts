@@ -55,6 +55,11 @@ export interface AppUiSettings {
    */
   autoSwitchToReview: boolean;
   /**
+   * Whether a custom game with a full lobby on a competitive map is held in
+   * Review as a possible scrim (default **on**). Off skips custom games, as before.
+   */
+  scrimDetection: boolean;
+  /**
    * Whether the local MCP endpoint listens, letting an MCP client (an LLM
    * coach) read your stats and write the manual layer. Default **off** — it is
    * reachable by any process running as this user, so enabling it is a

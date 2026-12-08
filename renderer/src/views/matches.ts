@@ -82,6 +82,8 @@ let onMatches = false;
  */
 let revealedRows = new Set<string>();
 let revealedGroups = new Set<string>();
+/** The Ranked ↔ Scrims switch (shown once a scrim is saved) — per visit, like the filters above. */
+let showScrims = false;
 store.subscribe((state) => {
   if (state.view !== 'matches' && onMatches) {
     onMatches = false;
@@ -90,6 +92,7 @@ store.subscribe((state) => {
     matchSearch = '';
     revealedRows = new Set();
     revealedGroups = new Set();
+    showScrims = false;
   } else if (state.view === 'matches') {
     onMatches = true;
   }
@@ -142,7 +145,9 @@ export function matches(ctx: ViewContext): HTMLElement {
   // The Stats ↔ Training switch is a view switch: Training shows only training
   // matches, by target execution, with no result filter to peek past it; Stats
   // shows everything with win/loss.
-  const trainingView = ctx.data.sessionMode.mode === 'training';
+  // Scrims are their own list: none of them sit in `matches`, and none count toward its stats.
+  const scrimView = showScrims && ctx.data.scrims.length > 0;
+  const trainingView = !scrimView && ctx.data.sessionMode.mode === 'training';
 
   const host = h('div', { class: 'view view--wide' });
   const headHost = h('div');
@@ -212,7 +217,7 @@ export function matches(ctx: ViewContext): HTMLElement {
     // Drill-downs (day/flag/map) scope to what's ALREADY loaded — "show
     // older" only makes sense on the unscoped list, since a drill-down's own
     // scope can't be expressed in the paging IPC call.
-    const allMatches = day || flag || map ? ctx.data.matches : [...ctx.data.matches, ...extraOlderMatches];
+    const allMatches = scrimView ? ctx.data.scrims : day || flag || map ? ctx.data.matches : [...ctx.data.matches, ...extraOlderMatches];
     const scoped = day
       ? allMatches.filter((m) => dayKey(m.timestamp) === day)
       : flag
@@ -248,7 +253,7 @@ export function matches(ctx: ViewContext): HTMLElement {
     // so the header used to claim a count that could flatly disagree with
     // the status bar's own (uncapped) one on any range past 150 games.
     const loadedTotal = allMatches.length;
-    const moreToLoad = !day && !flag && !map && loadedTotal < ctx.data.matchesTotal;
+    const moreToLoad = !scrimView && !day && !flag && !map && loadedTotal < ctx.data.matchesTotal;
 
     // Truthful drill-down subtitles (M3): a day/flag chip used to sit right
     // above a headline that still read the generic "N games in range" — for
@@ -280,8 +285,23 @@ export function matches(ctx: ViewContext): HTMLElement {
         + (statsHidden ? ` · ${statsHidden} stats game${statsHidden === 1 ? '' : 's'} hidden — switch to Stats to see them` : '');
     }
 
-    const toggle = sessionModeToggle(ctx);
+    if (scrimView) {
+      const where = day ? `on ${prettyDay(day)}` : flag || map ? 'in this scope' : 'in range';
+      const count = (r: Result): number => rows.filter((m) => m.result === r).length;
+      headline = `${rows.length} scrim${rows.length === 1 ? '' : 's'} ${where} · `
+        + `${winLossText({ wins: count('Win'), losses: count('Loss'), draws: count('Draw') })} · `
+        + 'never counted toward rank, readiness or tilt · click a match for details';
+    }
+
+    const toggle = scrimView ? null : sessionModeToggle(ctx);
     const headActions: Node[] = toggle ? [toggle] : [];
+    if (ctx.data.scrims.length) {
+      headActions.push(segmented<'ranked' | 'scrims'>({
+        options: [{ value: 'ranked', label: 'Ranked' }, { value: 'scrims', label: 'Scrims' }],
+        value: scrimView ? 'scrims' : 'ranked',
+        onChange: (v) => { showScrims = v === 'scrims'; store.rerender(); },
+      }));
+    }
     if (!day) headActions.push(groupingToggle(grouping));
     headActions.push(customizeViewButton(ctx.data.pro.full));
     render(headHost, viewHead('Matches', headline, headActions));

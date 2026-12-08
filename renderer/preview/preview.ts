@@ -11,7 +11,8 @@
  * Query switches: ?demo=on|off|unset, ?gep=connected|live|stale|no-game|cycle|
  * down|degraded|staged|outdated, ?devmode=off|pending|ok|failed|cycle,
  * ?firstRunData=1, ?players=N, ?held=queue (a finished match GEP gave no queue
- * type, held for Review). Drive a match from the console with `previewLive`.
+ * type, held for Review), ?held=scrim (a full-lobby custom game, held as a
+ * possible scrim). Drive a match from the console with `previewLive`.
  */
 import type {
   AppUiSettings, DataLocationResult, DevModeAuthStatusPayload, GameLoggedPayload, GepHealthState, GepStatusPayload,
@@ -306,6 +307,14 @@ if (params.get('held') === 'queue') {
   pipeline.addMatch({
     matchId: 'preview-held-queue', battleTag: 'Preview#1234', mapName: 'Ilios', outcome: 'victory',
     heroRole: 'DAMAGE', gameType: 'RANKED', heroes: ['Hudson'], endedAt: Date.now() - 5 * 60_000,
+  });
+}
+// ?held=scrim: a full-lobby custom game on a competitive map — Review asks whether it was a scrim.
+if (params.get('held') === 'scrim') {
+  pipeline.addMatch({
+    matchId: 'preview-held-scrim', battleTag: 'Preview#1234', mapName: 'Busan', outcome: 'victory',
+    heroRole: 'DAMAGE', gameType: 'CUSTOM_GAME', heroes: ['Hudson'], endedAt: Date.now() - 5 * 60_000,
+    durationMinutes: 14, roster: Array.from({ length: 10 }, (_, i) => ({ battleTag: `Scrim${i}#1` })),
   });
 }
 

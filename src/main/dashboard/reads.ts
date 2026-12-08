@@ -7,7 +7,7 @@ import {
 } from '../../core/playerIndex';
 import { computeDashboard, applyFilters, selectMatches, toMatchRow, matchesFilter, matchSearchFilter, type MatchesTextFilter } from '../../core/dashboardData';
 import { makeMapMode } from '../../core/masterData';
-import { isCompetitive } from '../../core/matchFilter';
+import { isCompetitive, isScrim } from '../../core/matchFilter';
 import { resetBoundaries, suppressedMatchIds } from '../../core/placements';
 import { enteringRanks, rankKey } from '../../core/rank';
 import { mainAccountOf, safeReadiness, type ReadinessSummary } from '../../core/readiness';
@@ -130,18 +130,18 @@ export function dashboardRead(
 ): DashboardData {
   // Read once: `provider.games()` re-reads and JSON.parses the whole history
   // table synchronously (see memoizedDirectory's comment) — computeDashboard
-  // re-derives its own competitive-only `all` from whatever it's handed, so
-  // passing the ALREADY-filtered set here is a cheap idempotent re-filter,
-  // not a second parse, and lets memoizedReadiness reuse the same array
+  // re-derives its own competitive-only `all` (and its scrim list) from the
+  // whole history it's handed; memoizedReadiness reuses the competitive array
   // instead of re-reading the table itself (W8).
-  const all = competitiveOnly(provider.games());
+  const games = provider.games();
+  const all = competitiveOnly(games);
   const access = provider.proAccess();
   // Vantage Pro (#337): without full access the coaching layer is withheld —
   // its fields carry the values an empty history yields (type-safe neutral
   // values), and the ~80ms readiness walk is skipped entirely.
   const empty = access.full ? undefined : neutralDashboard(provider, filters);
   const full = computeDashboard(
-    all,
+    games,
     filters ?? {},
     provider.demoContext(),
     {
@@ -228,19 +228,19 @@ export function heroDetailRead(
 /**
  * Full drill-down for one match; null when the id is unknown.
  *
- * Looked up in the full (competitive-only) history — a row must open even
- * after filters move on; the competitive-estimate CONTEXT is scoped to the
- * current filter set, on top of the same competitive-only gate.
+ * Looked up in the full competitive history plus saved scrims — a row must open
+ * even after filters move on; the competitive-estimate CONTEXT is scoped to the
+ * current filter set and stays competitive-only.
  */
 export function matchDetailRead(
   provider: DataProvider,
   matchId: string,
   filters: DashboardFilters | undefined,
 ): MatchDetail | null {
-  const games = competitiveOnly(provider.games());
+  const games = provider.games().filter((g) => isCompetitive(g.gameType) || isScrim(g.gameType));
   const master = provider.effectiveMasterData();
   const mapModeOf = makeMapMode(master.maps);
-  const filtered = applyFilters(games, filters ?? {}, master.seasons.map((s) => s.start));
+  const filtered = applyFilters(competitiveOnly(games), filters ?? {}, master.seasons.map((s) => s.start));
   // Same active-measured set + partial margin the dashboard rows use, so the
   // match-detail Grades card shows calculated grades identically.
   const activeMeasured = gradableMeasured(provider);

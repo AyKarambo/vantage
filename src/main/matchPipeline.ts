@@ -8,7 +8,8 @@ import { isSixVSix, matchToGame } from '../core/gameRecord';
 import { hasQueueType, resolveQueue, type Queue } from '../core/resolvers/role';
 import { activeQueueSession } from '../core/queueSession';
 import { streak, type GameRecord } from '../core/analytics';
-import { classifyGameType, isCompetitive, isNonMatchGameMode } from '../core/matchFilter';
+import { classifyGameType, isCompetitive, isNonMatchGameMode, isScrim } from '../core/matchFilter';
+import { isScrimCandidate, SCRIM_GAME_TYPE } from '../core/scrim';
 import { isConfiguredAccount } from '../core/accountsManage';
 import { sourceOf } from '../core/source';
 import { autoParty, carriedParty } from '../core/party';
@@ -162,12 +163,15 @@ export function createMatchPipeline(deps: MatchPipelineDeps): {
    * non-competitive).
    */
   function recordGame(input: GameRecord): boolean {
-    if (!isCompetitive(input.gameType)) return false;
+    const scrim = isScrim(input.gameType);
+    if (!isCompetitive(input.gameType) && !scrim) return false;
     // Session mode (issue #342): a game recorded while Training is on — live
     // or hand-logged, both arrive here — is stamped now, at persist time, so
     // Matches keeps showing it as training whatever the toggle says later.
     const game = stampSessionMode(input, modeNow());
     if (!deps.history.add(game)) return false;
+    // A scrim stays off the ladder: no placement offer, no break reminder.
+    if (scrim) return true;
     // Announce the newly recorded match so the renderer can refresh the live
     // dashboard and follow onto the account just played. `configured` says whether
     // it maps to a known account.
@@ -181,7 +185,7 @@ export function createMatchPipeline(deps: MatchPipelineDeps): {
       role: game.role,
       source: sourceOf(game),
     });
-    const s = streak(deps.history.all());
+    const s = streak(deps.history.all().filter((g) => isCompetitive(g.gameType)));
     const { fire, state } = nextBreakReminder(s, deps.getConfig().breakReminder, reminderState);
     reminderState = state;
     if (fire) {
@@ -208,8 +212,14 @@ export function createMatchPipeline(deps: MatchPipelineDeps): {
     // Happy path: clearly competitive, a resolvable result, and a known queue
     // (GEP reported one, or the player set it for this session) → auto-log it.
     // A manual log never reaches this branch.
-    if (game && isCompetitive(record.gameType) && (session !== undefined || hasQueueType(record.queueType))) {
+    if (game && (isCompetitive(record.gameType) || isScrim(record.gameType))
+      && (session !== undefined || hasQueueType(record.queueType))) {
       recordGame(game);
+      return;
+    }
+    // A custom game that looks like a scrim: ask in Review whether to save it as one.
+    if (deps.getConfig().ui?.scrimDetection !== false && isScrimCandidate(record)) {
+      hold(record, 'Scrim detected', 'A custom game looked like a scrim — save it in Review, or dismiss it.');
       return;
     }
     // GEP EXPLICITLY marked it as something Vantage doesn't track (quick play,
@@ -222,13 +232,17 @@ export function createMatchPipeline(deps: MatchPipelineDeps): {
     // match: hold it in the SEPARATE pending store so the user can confirm a
     // result (→ history) or dismiss it in Review. It NEVER enters history/analytics
     // until resolved. We do NOT fabricate the game_type.
-    if (matchPlayed(record) && deps.history.addPending(record)) {
-      deps.notify(
-        'Match needs review',
-        'A match ended without a confirmed result or queue — set it in Review, or dismiss it if it wasn’t a real match.',
-      );
-      deps.onPendingChanged?.({ held: record.matchId });
+    if (matchPlayed(record)) {
+      hold(record, 'Match needs review',
+        'A match ended without a confirmed result or queue — set it in Review, or dismiss it if it wasn’t a real match.');
     }
+  }
+
+  /** Put a match in the Review holding store and tell the player, once. */
+  function hold(record: MatchRecord, title: string, body: string): void {
+    if (!deps.history.addPending(record)) return;
+    deps.notify(title, body);
+    deps.onPendingChanged?.({ held: record.matchId });
   }
 
   /**
@@ -250,7 +264,12 @@ export function createMatchPipeline(deps: MatchPipelineDeps): {
     // drop. Vantage is competitive-only, so — exactly as a manual log is forced
     // competitive — stamp a confirmed match competitive when GEP left it unknown.
     // This is user curation on resolve, NOT fabricating a game_type during capture.
-    if (!isCompetitive(rec.gameType)) rec.gameType = 'Competitive';
+    // A custom game is only ever held as a scrim candidate, so confirming it saves a scrim.
+    // Scrims are role-locked; the lobby size says 5v5 or 6v6.
+    if (classifyGameType(rec.gameType) === 'custom') {
+      rec.gameType = SCRIM_GAME_TYPE;
+      queue = isSixVSix(rec) ? 'role6' : 'role5';
+    } else if (!isCompetitive(rec.gameType)) rec.gameType = 'Competitive';
     // Likewise the queue: the player's pick (or else Vantage's best read of the
     // capture) is final, so the queue gate can't hold the match a second time.
     // Clearing GEP's queue type lets that decision win even over it.

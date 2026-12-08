@@ -265,9 +265,11 @@ function needsResultRow(m: PendingMatch): HTMLElement {
   const disableAll = (): void => { for (const b of actions) b.disabled = true; };
   // GEP didn't report the queue: ask for it (preset to Vantage's guess), and
   // offer to keep it for the session — the next match very likely lacks it too.
+  // A scrim needs no queue: it's saved off the ladder whatever the lobby was.
+  const askQueue = !m.queueKnown && !m.scrim;
   let queue: Queue = queueOfRole(m.role);
-  const queuePick = m.queueKnown ? null : select(QUEUE_OPTIONS, queue, (v) => { queue = v as Queue; });
-  const remember = m.queueKnown ? null : queueStickiness('sitting');
+  const queuePick = askQueue ? select(QUEUE_OPTIONS, queue, (v) => { queue = v as Queue; }) : null;
+  const remember = askQueue ? queueStickiness('sitting') : null;
   const buttons = options.map((result) =>
     button(result, {
       // Pre-highlight the result GEP actually reported (when it did) so a match
@@ -279,13 +281,13 @@ function needsResultRow(m: PendingMatch): HTMLElement {
         const saveQueue = picked && remember?.sitting() ? bridge.setQueueSession(picked) : Promise.resolve();
         void saveQueue.then(() => bridge.resolvePendingMatch(m.matchId, result, picked)).then(() => {
           resolvedThisSession.add(m.matchId);
-          toast(`Result set — ${m.map} · ${result}`);
+          toast(`${m.scrim ? 'Saved as scrim' : 'Result set'} — ${m.map} · ${result}`);
           store.rerender();
           void store.refresh();
         });
       },
     }));
-  const dismiss = button('Not a real match', {
+  const dismiss = button(m.scrim ? 'Not a scrim' : 'Not a real match', {
     variant: 'ghost',
     class: 'review-dismiss',
     title: 'Discard this match — it won’t be tracked',
@@ -315,6 +317,13 @@ function needsResultRow(m: PendingMatch): HTMLElement {
           }, queuePick, remember?.el)
         : null,
     ),
+    m.scrim
+      ? h('span', {
+          class: 'pill is-accent',
+          title: 'A custom game with a full lobby on a competitive map. Saved scrims never count toward rank, readiness or tilt.',
+          style: { whiteSpace: 'nowrap' },
+        }, 'Save as scrim?')
+      : null,
     m.reportedResult
       ? h('span', { class: 'pill is-accent', title: 'the result GEP reported', style: { whiteSpace: 'nowrap' } },
           `GEP: ${GEP_RESULT_LABEL[m.reportedResult]}`)

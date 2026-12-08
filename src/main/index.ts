@@ -494,6 +494,7 @@ function main(): void {
         liveRoundStats: config.ui.liveRoundStats,
         autoSwitchToLive: config.ui.autoSwitchToLive,
         autoSwitchToReview: config.ui.autoSwitchToReview,
+        scrimDetection: config.ui.scrimDetection,
         lastSeenVersion: config.ui.lastSeenVersion,
         mcpEnabled: config.ui.mcpEnabled,
         uiZoom: config.ui.uiZoom,
@@ -546,6 +547,11 @@ function main(): void {
           saveLocalUiConfig({ autoSwitchToReview: patch.autoSwitchToReview });
           config = loadConfig();
         }
+        // Read by the match pipeline when a custom game ends — nothing else to restart.
+        if (patch.scrimDetection !== undefined) {
+          saveLocalUiConfig({ scrimDetection: patch.scrimDetection });
+          config = loadConfig();
+        }
         if (patch.lastSeenVersion !== undefined) {
           saveLocalUiConfig({ lastSeenVersion: patch.lastSeenVersion });
           config = loadConfig();
@@ -579,6 +585,7 @@ function main(): void {
           liveRoundStats: config.ui.liveRoundStats,
           autoSwitchToLive: config.ui.autoSwitchToLive,
           autoSwitchToReview: config.ui.autoSwitchToReview,
+          scrimDetection: config.ui.scrimDetection,
           lastSeenVersion: config.ui.lastSeenVersion,
           mcpEnabled: config.ui.mcpEnabled,
           uiZoom: config.ui.uiZoom,
