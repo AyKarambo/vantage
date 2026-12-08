@@ -21,7 +21,7 @@ import { signed, toDatetimeLocal } from '../format';
 import { ROLE_ORDER } from '../roleStatus';
 import { store } from '../store';
 
-const ROLE_NAME: Readonly<Record<Role, string>> = { tank: 'Tank', damage: 'Damage', support: 'Support', openQ: 'Open Queue', roleQ6: '6v6 Role Queue' };
+const ROLE_NAME: Readonly<Record<Role, string>> = { tank: 'Tank', damage: 'Damage', support: 'Support', openQ: 'Open Queue', tank6: '6v6 Tank', damage6: '6v6 Damage', support6: '6v6 Support' };
 /** How many of the account's adjustments the dialog lists. */
 const RECENT = 5;
 

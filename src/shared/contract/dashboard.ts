@@ -31,7 +31,7 @@ import type { PlayerListRow } from './players';
 /** The filters every view is scoped by, chosen in the app shell. */
 export interface DashboardFilters {
   account?: string; // 'all' or account name
-  role?: string; // 'all' | tank | damage | support | openQ | roleQ6
+  role?: string; // 'all' | tank | damage | support | openQ | tank6 | damage6 | support6
   /** N-day window | all time | a specific season (addressed by its stable id). */
   days?: number | 'all' | { season: string };
 }

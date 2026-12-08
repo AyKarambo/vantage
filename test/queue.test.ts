@@ -1,5 +1,6 @@
 import { describe, it, expect } from 'vitest';
-import { hasQueueType, queueOfRole, resolveQueue, resolveRole } from '../src/core/resolvers/role';
+import { hasQueueType, queueOfRole, resolveQueue, resolveRole, trackOf } from '../src/core/resolvers/role';
+import { heroRoleOfTrack, isSixVSixRole } from '../src/core/model';
 import { activeQueueSession, normalizeQueueSession } from '../src/core/queueSession';
 import { sittingStillOpen } from '../src/core/sessionSettings';
 import { isSixVSix, matchToGame, roleOfCapture } from '../src/core/gameRecord';
@@ -47,14 +48,32 @@ describe('resolveQueue', () => {
 });
 
 describe('resolveRole — queues tracked as their own role', () => {
-  it('maps 6v6 Role Queue to roleQ6 regardless of hero', () => {
-    expect(resolveRole('ROLE_QUEUE', 'DAMAGE', { sixVSix: true })).toBe('roleQ6');
+  it('maps 6v6 Role Queue to the 6v6 track of the hero role, apart from 5v5', () => {
+    expect(resolveRole('ROLE_QUEUE', 'DAMAGE', { sixVSix: true })).toBe('damage6');
+    expect(resolveRole('ROLE_QUEUE', 'TANK', { session: 'role6' })).toBe('tank6');
+    expect(resolveRole('ROLE_QUEUE', 'healer', { sixVSix: true })).toBe('support6');
     expect(resolveRole('ROLE_QUEUE', 'DAMAGE')).toBe('damage');
+    expect(resolveRole('ROLE_QUEUE', undefined, { sixVSix: true })).toBeUndefined();
+  });
+
+  it('keeps Open Queue one track whatever the role', () => {
+    expect(resolveRole('OPEN_QUEUE', 'TANK', { sixVSix: true })).toBe('openQ');
+    expect(trackOf('open', 'support')).toBe('openQ');
+  });
+
+  it('builds the track from queue + hero role, and reads the hero role back', () => {
+    expect(trackOf('role5', 'tank')).toBe('tank');
+    expect(trackOf('role6', 'support')).toBe('support6');
+    expect(isSixVSixRole('support6')).toBe(true);
+    expect(isSixVSixRole('support')).toBe(false);
+    expect(heroRoleOfTrack('tank6')).toBe('tank');
+    expect(heroRoleOfTrack('damage')).toBe('damage');
+    expect(heroRoleOfTrack('openQ')).toBeUndefined();
   });
 
   it('round-trips through queueOfRole', () => {
     expect(queueOfRole('openQ')).toBe('open');
-    expect(queueOfRole('roleQ6')).toBe('role6');
+    for (const r of ['tank6', 'damage6', 'support6'] as const) expect(queueOfRole(r)).toBe('role6');
     expect(queueOfRole('support')).toBe('role5');
   });
 });
@@ -70,9 +89,9 @@ describe('isSixVSix / roleOfCapture', () => {
     expect(isSixVSix({ roster: players(9), gepExtras: { gameMode: '21' } })).toBe(false);
   });
 
-  it('puts a 12-player Role Queue capture on the roleQ6 track, never a 5v5 one', () => {
-    expect(roleOfCapture(capture({ roster: players(12) }))).toBe('roleQ6');
-    expect(matchToGame(capture({ roster: players(12) }), {})?.role).toBe('roleQ6');
+  it('puts a 12-player Role Queue capture on its 6v6 role track, never a 5v5 one', () => {
+    expect(roleOfCapture(capture({ roster: players(12) }))).toBe('damage6');
+    expect(matchToGame(capture({ roster: players(12) }), {})?.role).toBe('damage6');
     expect(matchToGame(capture({ roster: players(10) }), {})?.role).toBe('damage');
   });
 

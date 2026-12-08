@@ -1055,7 +1055,7 @@ function toPendingMatch(rec: MatchRecord, accounts: Record<string, string>, sess
  */
 function mostPlayedHeroesByAccount(deps: DataProviderDeps): Record<string, Partial<Record<Role, string[]>>> {
   const games = deps.history.all();
-  const roles: Role[] = ['tank', 'damage', 'support', 'openQ', 'roleQ6'];
+  const roles: Role[] = ['tank', 'damage', 'support', 'openQ', 'tank6', 'damage6', 'support6'];
   const out: Record<string, Partial<Record<Role, string[]>>> = {};
   for (const account of new Set(games.map((g) => g.account))) {
     const perRole: Partial<Record<Role, string[]>> = {};

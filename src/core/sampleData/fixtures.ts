@@ -1,4 +1,4 @@
-import type { HeroRole, Role } from '../model';
+import type { HeroRole, Role, SixVSixRole } from '../model';
 import { MAP_MODES } from '../maps';
 
 /**
@@ -17,7 +17,7 @@ export const MAPS = MAP_MODES;
  * demo dataset. The demo never generates the 6v6 Role Queue mini-season, so
  * that queue has no pool.
  */
-export const HEROES: Record<Exclude<Role, 'roleQ6'>, string[]> = {
+export const HEROES: Record<Exclude<Role, SixVSixRole>, string[]> = {
   tank: ['Reinhardt', 'Orisa', 'Sigma', 'Winston', 'Zarya', 'D.Va', 'Junker Queen', 'Ramattra', 'Mauga', 'Hazard'],
   damage: ['Tracer', 'Genji', 'Cassidy', 'Soldier: 76', 'Ashe', 'Sojourn', 'Sombra', 'Mei', 'Reaper', 'Echo'],
   support: ['Ana', 'Baptiste', 'Illari', 'Juno', 'Kiriko', 'Lúcio', 'Mercy', 'Moira', 'Zenyatta'],

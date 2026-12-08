@@ -53,11 +53,11 @@ Releases before 0.32.0 predate this file. Their notes are auto-generated per PR 
   has it — games played earlier that day still count for Season 5. Hudson (Damage) is in the hero lists.
 - **Season starts have a time.** **Settings → Master Data → Seasons** now takes a date and a time (your local
   time), so a season you add or correct starts exactly when it goes live.
-- **6v6 Role Queue is its own track.** Matches in the 6v6 Role Queue mini-season get their own rank,
-  placements and readiness (**6v6 RQ** in the role switcher), so they don't mix with 5v5 Role Queue or Open
-  Queue. When the game doesn't say which queue a match was, Review asks: pick 5v5 RQ, 6v6 RQ or Open Queue,
+- **6v6 Role Queue has its own ranks.** Matches in the 6v6 Role Queue mini-season get their own rank,
+  placements and readiness per role (**6v6 Tank**, **6v6 Damage**, **6v6 Support**), so they don't mix with
+  5v5 Role Queue or Open Queue. **Log match** and **Edit match** ask for the **Queue** (5v5 RQ, 6v6 RQ or Open
+  Queue) and then the **Role** you played. When the game doesn't say which queue a match was, Review asks,
   and **Keep this choice for this sitting** applies it to the next matches too, until you take a long break.
-  A wrong queue can be fixed in **Edit match** under Role.
 - **Scrims.** A custom game with a full lobby on a competitive map now lands in Review as **Save as scrim?**
   Set the result to keep it, or **Not a scrim** to drop it. Saved scrims get their own list (**Matches →
   Scrims**) and never count toward rank, placements, readiness, tilt or the break reminder. Scrim workshop
@@ -102,8 +102,6 @@ Releases before 0.32.0 predate this file. Their notes are auto-generated per PR 
   the app uses them yet.
 - **The Season 6 filter shows Season 6.** Picking **2026 Season 6** in the Season filter quietly showed
   the last 30 days instead.
-- **The Role picker in Log match fits.** Open Queue and 6v6 Role Queue read **Open Q** and **6v6 RQ** (as
-  in Edit match), so the row no longer spills out of its box.
 
 ### Changed
 

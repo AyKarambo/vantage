@@ -16,7 +16,7 @@ import { runTool, toolError, type ToolRegistrar } from './server';
 const filters = z
   .object({
     account: z.string().describe("Account name, or 'all'.").optional(),
-    role: z.string().describe("'all' | tank | damage | support | openQ | roleQ6 (6v6 Role Queue).").optional(),
+    role: z.string().describe("'all' | tank | damage | support | openQ | tank6 | damage6 | support6 (6v6 Role Queue, per role).").optional(),
     days: z
       .union([z.number(), z.literal('all'), z.object({ season: z.string() })])
       .describe("Trailing day count, 'all' time, or { season: 'S:YYYY-MM-DD' }.")

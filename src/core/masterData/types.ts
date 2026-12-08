@@ -11,7 +11,7 @@
 import type { HeroRole } from '../model';
 import type { MapMode } from '../maps';
 
-/** A hero's role — the map/typeahead never surfaces `openQ`/`roleQ6` (those are queues, not roles). */
+/** A hero's role — the map/typeahead never surfaces `openQ`/`tank6`… (those are queue tracks, not roles). */
 export type { HeroRole };
 
 export interface HeroEntry {

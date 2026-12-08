@@ -51,14 +51,14 @@ export function roleStatus(
  * it, the 6v6 queues last. Settings → Accounts uses it both for the compact
  * per-account summary and for the manage-ranks modal's rows.
  */
-export const ROLE_ORDER: readonly Role[] = ['tank', 'damage', 'support', 'openQ', 'roleQ6'];
+export const ROLE_ORDER: readonly Role[] = ['tank', 'damage', 'support', 'openQ', 'tank6', 'damage6', 'support6'];
 
 /**
  * Two-to-four-letter role tags for the compact per-account summary, where a
  * full "Support" or "Open Queue" beside a rank and a % would push a four-role
  * account onto a third line.
  */
-export const ROLE_SHORT: Readonly<Record<Role, string>> = { tank: 'Tank', damage: 'Dmg', support: 'Sup', openQ: 'OQ', roleQ6: 'RQ6' };
+export const ROLE_SHORT: Readonly<Record<Role, string>> = { tank: 'Tank', damage: 'Dmg', support: 'Sup', openQ: 'OQ', tank6: 'Tank6', damage6: 'Dmg6', support6: 'Sup6' };
 
 /** One chip of {@link accountRoleSummary}. */
 export interface RoleSummaryChip {

@@ -44,6 +44,12 @@ const full = (): GameRecord => ({
 });
 
 describe('matchDetail degradation contract', () => {
+  it('shows the local row of a 6v6 Role Queue match as the hero role it played', () => {
+    const localOf = (role: GameRecord['role']) => matchDetail([{ ...full(), role }], 'full-1')!.scoreboard!.find((e) => e.isLocal);
+    expect(localOf('damage6')?.role).toBe('damage');
+    expect(localOf('openQ')?.role).toBe('openQ');
+  });
+
   it('returns null for an unknown matchId', () => {
     expect(matchDetail([minimal()], 'nope')).toBeNull();
     expect(matchDetail([], 'legacy-1')).toBeNull();

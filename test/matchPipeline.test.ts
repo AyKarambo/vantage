@@ -504,10 +504,10 @@ describe('createMatchPipeline — Season 6 queues and non-matches', () => {
     expect(notifications).toHaveLength(0);
   });
 
-  it('tracks a 12-player Role Queue capture as 6v6 RQ, off the 5v5 tracks', () => {
+  it('tracks a 12-player Role Queue capture on its 6v6 role track, off the 5v5 tracks', () => {
     const { pipeline, history } = harness();
     pipeline.addMatch({ ...capturedMatch('rq6'), queueType: 'ROLE_QUEUE', roster: twelve });
-    expect(history.games[0]).toMatchObject({ matchId: 'rq6', role: 'roleQ6' });
+    expect(history.games[0]).toMatchObject({ matchId: 'rq6', role: 'damage6' });
   });
 
   it('holds a match whose queue GEP never reported, instead of guessing the queue', () => {

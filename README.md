@@ -526,8 +526,9 @@ account's per-role lines beneath it.
   SESSION doesn't mean re-clicking the same offset chip, measured from an ever-later "now", on every
   single form). The header and the Save row **stay on screen** (L2 — sticky top/bottom within the
   card) on a card taller than the window, instead of scrolling the Save button out of view. The
-  compact **account** select lives in the header (rarely changed mid-session); pick your **role**
-  (Tank / Damage / Support / **Open Queue** / **6v6 Role Queue**); the **hero picker defaults to your most-played
+  compact **account** select lives in the header (rarely changed mid-session); pick the **queue**
+  (5v5 RQ / 6v6 RQ / Open Queue) and, for a role queue, your **role** (Tank / Damage / Support — each
+  6v6 role is ranked on its own); the **hero picker defaults to your most-played
   heroes** for that role and account (chip grid, same tap-to-toggle as before) — a fresh account,
   or a role you've never queued, no longer opens to an empty grid (L4): a shortlist too short gets
   padded out with the rest of the eligible heroes, alphabetically — **search** reaches

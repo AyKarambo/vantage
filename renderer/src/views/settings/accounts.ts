@@ -14,7 +14,7 @@ import { store } from '../../store';
 import type { ViewContext } from '../view';
 
 /** Full role names — the manage-ranks modal has room for "Open Queue" where the sidebar only has room for "Open Q". */
-const ROLE_NAME: Readonly<Record<Role, string>> = { tank: 'Tank', damage: 'Damage', support: 'Support', openQ: 'Open Queue', roleQ6: '6v6 Role Queue' };
+const ROLE_NAME: Readonly<Record<Role, string>> = { tank: 'Tank', damage: 'Damage', support: 'Support', openQ: 'Open Queue', tank6: '6v6 Tank', damage6: '6v6 Damage', support6: '6v6 Support' };
 const ROLE_OPTIONS: Array<{ value: Role; label: string }> = ROLE_ORDER.map((role) => ({ value: role, label: ROLE_NAME[role] }));
 const DIVISIONS = [5, 4, 3, 2, 1];
 

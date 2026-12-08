@@ -32,7 +32,7 @@ import { TIERS, parseRankAdjustment } from './rank';
  * read either way.
  */
 
-const ROLES: readonly Role[] = ['tank', 'damage', 'support', 'openQ', 'roleQ6'];
+const ROLES: readonly Role[] = ['tank', 'damage', 'support', 'openQ', 'tank6', 'damage6', 'support6'];
 const DIVISIONS: readonly number[] = [1, 2, 3, 4, 5];
 const COMMS_TONES: readonly CommsTone[] = ['positive', 'banter', 'abusive'];
 const TARGET_GRADES: readonly TargetGrade[] = ['hit', 'partial', 'missed'];

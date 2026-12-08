@@ -1,5 +1,5 @@
 import type { GameRecord } from './analytics';
-import type { RosterPlayer, Role } from './model';
+import { heroRoleOfTrack, type RosterPlayer, type Role } from './model';
 import type { MatchDetail, MatchDetailHeroStat, ScoreboardEntry, UsualPer10 } from '../shared/contract';
 import { DEFAULT_MASTER_DATA, makeMapMode, type MapModeResolver } from './masterData';
 import { progression } from './progression';
@@ -156,9 +156,10 @@ function rosterEntry(p: RosterPlayer, game: GameRecord): ScoreboardEntry {
   return {
     name: p.battleTag ?? 'Unknown',
     hero: p.heroName,
-    // Local row keeps its authoritative queue role; for others prefer GEP's
-    // heroRole, else derive from the hero (never guessed for an unknown hero).
-    role: p.isLocal ? game.role : (resolveRole(undefined, p.heroRole) ?? roleOfHero(p.heroName)),
+    // Local row keeps its authoritative queue role (a 6v6 track reads as the hero
+    // role it was played as); for others prefer GEP's heroRole, else derive from
+    // the hero (never guessed for an unknown hero).
+    role: p.isLocal ? (heroRoleOfTrack(game.role) ?? game.role) : (resolveRole(undefined, p.heroRole) ?? roleOfHero(p.heroName)),
     team: p.team,
     isLocal: Boolean(p.isLocal),
     eliminations: p.kills,

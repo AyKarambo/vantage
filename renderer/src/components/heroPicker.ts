@@ -9,10 +9,12 @@
  */
 import { h, render } from '../dom';
 import type { HeroEntry, Role } from '../../../src/shared/contract';
+import { heroRoleOfTrack } from '../../../src/core/model';
 
-/** Hero names offered for a role — role-filtered, except a whole queue (Open Queue, 6v6 RQ: all heroes). */
+/** Hero names offered for a role — filtered to the role it is played as (a 6v6 track too); Open Queue offers all heroes. */
 export function heroesForRole(role: Role, heroes: HeroEntry[]): string[] {
-  const pool = role === 'openQ' || role === 'roleQ6' ? heroes : heroes.filter((hero) => hero.role === role);
+  const played = heroRoleOfTrack(role);
+  const pool = played ? heroes.filter((hero) => hero.role === played) : heroes;
   return pool.map((hero) => hero.name);
 }
 
