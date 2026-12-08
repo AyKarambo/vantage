@@ -103,6 +103,12 @@ export interface MatchEditInput {
   playedMinutes?: number | null;
   /** New party, or `null` to clear it; `undefined` leaves it unchanged. Applies to any match. */
   party?: PartyInput;
+  /**
+   * Move this one match to another account (a label, as `listAccounts` gives it);
+   * `undefined` or '' leaves it. A game fact like role — it re-keys the match's
+   * rank track. Applies to any match.
+   */
+  account?: string;
 }
 
 /** A new improvement target authored in the Targets builder. */

@@ -6,12 +6,12 @@
  * No share/publish affordance anywhere (spec: Share URL is out of scope).
  */
 import { applyStyle, h, render } from '../dom';
-import type { MatchDetail, MatchDetailHeroStat, MatchMental, MatchRow, PlacementRunSummary, PlayerEncounter, RankEntryPreview, RankSummary, Role, TargetGrade, TargetSummary, UsualPer10 } from '../../../src/shared/contract';
+import type { AccountSummary, MatchDetail, MatchDetailHeroStat, MatchMental, MatchRow, PlacementRunSummary, PlayerEncounter, RankEntryPreview, RankSummary, Role, TargetGrade, TargetSummary, UsualPer10 } from '../../../src/shared/contract';
 import { bridge } from '../bridge';
 import { executionScore } from '../../../src/core/practice/sessionMode';
 import { dateLong, fmt, fmt1, formatPlayedTime, pct, isToday, parsePlayedTime, prettyDay, rankLabel, relTime, roleLabel, signed, time, toDatetimeLocal, RELATION_LABEL } from '../format';
 import { rankParts } from '../../../src/core/rankDisplay';
-import { badge, button, card, confirmButton, pill, RESULT_LETTER, RESULT_STATE, segmented, statBar, statBox } from '../components/primitives';
+import { badge, button, card, confirmButton, pill, RESULT_LETTER, RESULT_STATE, segmented, select, statBar, statBox } from '../components/primitives';
 import { openModal } from '../components/overlay';
 import { discardGuard } from '../components/discardGuard';
 import { enableRovingGroups } from '../components/rovingFocus';
@@ -664,15 +664,16 @@ function openMatchEditor(ctx: ViewContext, d: MatchDetail): void {
   if (editorOpening) return;
   editorOpening = true;
   // Preload mirrors the log card: current ranks feed the Set-current re-seed
-  // on a role switch; per-account most-played heroes feed the picker shortlist.
+  // on a role switch; per-account most-played heroes feed the picker shortlist;
+  // the account list feeds the header's account picker.
   // Placement runs are fetched rather than read off ctx.data, which is a frozen
   // snapshot from when the ViewContext was minted: a run started elsewhere (the
   // Settings controls, or the offer after a logged match) would otherwise be
   // invisible here and the editor would offer ±% entry for a placement match.
-  void Promise.all([bridge.getRanks(), bridge.mostPlayedHeroes(), bridge.getPlacements()]).then(
-    ([ranks, mostPlayed, placements]) => {
+  void Promise.all([bridge.getRanks(), bridge.mostPlayedHeroes(), bridge.getPlacements(), bridge.listAccounts()]).then(
+    ([ranks, mostPlayed, placements, accounts]) => {
       editorOpening = false;
-      buildMatchEditor(ctx, d, ranks, mostPlayed, placements);
+      buildMatchEditor(ctx, d, ranks, mostPlayed, placements, accounts);
     },
     (err) => {
       editorOpening = false;
@@ -701,6 +702,7 @@ function buildMatchEditor(
   ranks: RankSummary[],
   mostPlayed: Record<string, Partial<Record<Role, string[]>>>,
   placements: PlacementRunSummary[],
+  accounts: AccountSummary[],
 ): void {
   // Self-rated targets scoped away from this match's hero/role aren't offered
   // here either — mirrors the Review screen; measured targets are unaffected
@@ -709,7 +711,7 @@ function buildMatchEditor(
   const grades: Record<string, TargetGrade> = { ...(d.review?.grades ?? {}) };
   const flags: MatchMental = normalizeFlags({ ...(d.mental ?? {}), ...(d.review?.flags ?? {}) });
   const isComp = classifyGameType(d.gameType) === 'competitive';
-  const state = { result: d.result, role: d.role, map: d.map };
+  const state = { result: d.result, account: d.account, role: d.role, map: d.map };
   // The detail already carries the roster's teammates; only friends load late.
   const party = partyPicker({ party: d.party, teammates: d.teammates, detectedGroupSize: d.groupSize });
   loadPartyContext(party);
@@ -740,19 +742,19 @@ function buildMatchEditor(
 
   /**
    * Re-seed the Set-current picker (mirrors the log card's seedAnchorFromRanks,
-   * so a role switch never leaves a stale prefilled rank): the match's own role
-   * seeds from the rank reconstructed as of this match (the card's read); another
-   * role seeds from that (account, role)'s current tracked rank; with nothing
+   * so a role/account switch never leaves a stale prefilled rank): the match's own
+   * track seeds from the rank reconstructed as of this match (the card's read);
+   * another track seeds from that (account, role)'s current tracked rank; with nothing
    * tracked, the Gold / Div 3 / blank defaults stand.
    */
   const seedAnchor = (): void => {
-    if (state.role === d.role) {
+    if (state.role === d.role && state.account === d.account) {
       anchorTier = d.competitive?.tier ?? 'Gold';
       anchorDivision = d.competitive?.division ?? 3;
       anchorPct = d.competitive?.progressPct != null ? String(Math.round(d.competitive.progressPct)) : '';
       return;
     }
-    const r = ranks.find((x) => x.account === d.account && x.role === state.role);
+    const r = ranks.find((x) => x.account === state.account && x.role === state.role);
     if (!r) {
       anchorTier = 'Gold';
       anchorDivision = 3;
@@ -766,22 +768,20 @@ function buildMatchEditor(
 
   // A track is "in an open run" when the freshly fetched `placements` list
   // carries an uncompleted summary for it — mirrors log-match's
-  // openRun/predictionFor exactly, except the account is always the match's OWN
-  // account (d.account — this editor edits an existing match, there's no
-  // account picker here). Not ctx.data.placements: see the fetch above.
+  // openRun/predictionFor exactly. Not ctx.data.placements: see the fetch above.
   const openRun = (account: string, role: Role): PlacementRunSummary | undefined =>
     placements.find((p) => p.account === account && p.role === role && !p.completed);
 
   /**
-   * Seed the predicted-rank tier/division for (d.account, role): the open
+   * Seed the predicted-rank tier/division for (state.account, role): the open
    * run's own latest prediction when it has one, else the (account, role)'s
    * currently recorded rank, else the hardcoded Gold/3 default — mirrors
    * log-match's predictionFor.
    */
   const predictionFor = (role: Role): { tier: string; division: number } => {
-    const pred = openRun(d.account, role)?.latestPrediction;
+    const pred = openRun(state.account, role)?.latestPrediction;
     if (pred) return { tier: pred.tier, division: pred.division };
-    const r = ranks.find((x) => x.account === d.account && x.role === role);
+    const r = ranks.find((x) => x.account === state.account && x.role === role);
     return r ? { tier: r.tier, division: r.division } : { tier: 'Gold', division: 3 };
   };
   const initialPrediction = predictionFor(state.role);
@@ -803,7 +803,7 @@ function buildMatchEditor(
     const heroEditHost = h('div');
     const paintEditorHeroes = (): void => {
       const limit = prefs.get('suggestedHeroCount') ?? DEFAULT_SUGGESTED_HEROES;
-      const shortlist = mostPlayed[d.account]?.[state.role] ?? [];
+      const shortlist = mostPlayed[state.account]?.[state.role] ?? [];
       paintHeroChips(heroEditHost, heroes, state.role, ctx.data.masterData.heroes, { shortlist, shortlistLimit: limit, search: true });
     };
     paintEditorHeroes();
@@ -914,10 +914,8 @@ function buildMatchEditor(
     // heroes, and re-seed + repaint the picker if it's active.
     let queue = queueOfRole(state.role);
     let heroRole: HeroRole = heroRoleOfTrack(state.role) ?? 'damage';
-    const setTrack = (): void => {
-      state.role = trackOf(queue, heroRole);
-      roleField.hidden = queue === 'open';
-      rememberQueue.el.hidden = queue === queueOfRole(d.role);
+    /** The (account, role) track changed: it keys the hero shortlist and every rank seed. */
+    const repaintTrack = (): void => {
       paintEditorHeroes();
       if (isComp) {
         if (srMode === 'set-current') seedAnchor();
@@ -925,6 +923,23 @@ function buildMatchEditor(
         paintSr();
       }
     };
+    const setTrack = (): void => {
+      state.role = trackOf(queue, heroRole);
+      roleField.hidden = queue === 'open';
+      rememberQueue.el.hidden = queue === queueOfRole(d.role);
+      repaintTrack();
+    };
+    // Moves just this one match to another account — e.g. a game logged while
+    // the filter sat on the wrong account. A detected-but-unlabelled account
+    // isn't in the list, so the match's own value is always offered.
+    const accountOptions = accounts.map((a) => ({ value: a.label, label: a.label }));
+    if (!accountOptions.some((o) => o.value === d.account)) accountOptions.unshift({ value: d.account, label: d.account });
+    const accountSelect = select(accountOptions, state.account, (v) => {
+      state.account = v;
+      repaintTrack();
+    });
+    accountSelect.classList.add('log-header-account');
+    accountSelect.title = 'Account this match counts for';
     const roleField = field('Role', segmented({
       options: HERO_ROLE_OPTS, value: heroRole, fill: true,
       onChange: (v) => { heroRole = v; setTrack(); },
@@ -959,7 +974,7 @@ function buildMatchEditor(
       // Per MATCH (see core/placements/entryMode): editing placement match four
       // must still offer the picker after the run has reached ten, or its
       // prediction becomes uncorrectable.
-      const run = openRun(d.account, state.role);
+      const run = openRun(state.account, state.role);
       const mode = srEntryMode(run, d.matchId);
       if (mode === 'placement' && run) {
         render(srHost,
@@ -970,7 +985,7 @@ function buildMatchEditor(
             onDivision: (v) => (predDivision = v),
           })),
           h('div', { class: 'hint', style: { marginTop: '4px' } },
-            `Placements (${run.counted}/${run.target}) for ${roleLabel(state.role)} on ${d.account} — the game shows a predicted rank after each match, no ±% and no rank protection.`));
+            `Placements (${run.counted}/${run.target}) for ${roleLabel(state.role)} on ${state.account} — the game shows a predicted rank after each match, no ±% and no rank protection.`));
         return;
       }
       // On the track but outside the counted ten. The ±% is editable here — and
@@ -998,7 +1013,7 @@ function buildMatchEditor(
       if (srMode === 'set-current') {
         render(srHost, toggleRow,
           field(optionalLabel('Rank after this match', '— negative % means in rank protection'), rankEntry({
-            account: d.account,
+            account: state.account,
             role: state.role,
             timestamp: d.timestamp,
             tier: anchorTier,
@@ -1038,11 +1053,12 @@ function buildMatchEditor(
       // A COUNTED placement match pre-empts the whole rank payload: no setRank,
       // no srDelta (the game reports neither during placements) — the predicted
       // rank instead, sent separately below (mirrors log-match's persist()).
-      const run = isComp ? openRun(d.account, state.role) : undefined;
+      const run = isComp ? openRun(state.account, state.role) : undefined;
       const mode = isComp ? srEntryMode(run, d.matchId) : 'full';
       if (!rememberQueue.el.hidden && rememberQueue.sitting()) void bridge.setQueueSession(queueOfRole(state.role));
       const edited = bridge.editMatch({
         matchId: d.matchId,
+        ...(state.account !== d.account ? { account: state.account } : {}),
         result: state.result, role: state.role, map: state.map, heroes: [...heroes],
         mental: flags,
         // Competitive rank is always a plain ±%. Set-current mode differs only in
@@ -1072,14 +1088,14 @@ function buildMatchEditor(
       const anchoring = mode === 'full' && srMode === 'set-current' && rankPreview?.anchored === false;
       const saved = mode === 'placement'
         ? Promise.all([edited, bridge.setPlacementPrediction({
-            account: d.account,
+            account: state.account,
             role: state.role,
             matchId: d.matchId,
             prediction: { tier: predTier, division: predDivision },
           })]).then(([e]) => e)
         : anchoring
           ? Promise.all([edited, bridge.setRankAnchor({
-              account: d.account,
+              account: state.account,
               role: state.role,
               tier: anchorTier,
               division: anchorDivision,
@@ -1102,7 +1118,7 @@ function buildMatchEditor(
         // the role/account onto one with an open run) — only worth asking when
         // this save actually touched such a track.
         if (run) {
-          void maybeConfirmPlacementRank({ account: d.account, role: state.role, onDone: () => ctx.refresh() });
+          void maybeConfirmPlacementRank({ account: state.account, role: state.role, onDone: () => ctx.refresh() });
         }
       });
     };
@@ -1139,8 +1155,8 @@ function buildMatchEditor(
 
     // tabindex -1: focusable via script (for the mount-time focus below) but not
     // part of the natural Tab order — mirrors the log card's keyboard handling.
-    // Field order and label convention are the log card's (its Account/Played
-    // fields are log-only): Result, Map, Role, Played, Heroes, Skill rating,
+    // Field order and label convention are the log card's, Account in the
+    // header as there: Result, Map, Role, Played, Heroes, Skill rating,
     // Performance, Comms, Flags, Targets.
     //
     // Header and footer sit OUTSIDE the padded content (L5, matching the log
@@ -1173,7 +1189,7 @@ function buildMatchEditor(
     const root = h('div', { tabindex: '-1', style: { outline: 'none' } },
       dialogHeader({
         title: 'Edit match',
-        extra: [h('span', { class: 'u-muted', style: { fontSize: '12px' } }, `${d.map} · ${roleLabel(d.role)}`)],
+        extra: [accountSelect, h('span', { class: 'u-muted', style: { fontSize: '12px' } }, `${d.map} · ${roleLabel(d.role)}`)],
         badge: timeBadgeHost,
         onClose: () => requestClose(),
       }),

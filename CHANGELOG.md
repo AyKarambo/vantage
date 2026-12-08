@@ -58,6 +58,9 @@ Releases before 0.32.0 predate this file. Their notes are auto-generated per PR 
   5v5 Role Queue or Open Queue. **Log match** and **Edit match** ask for the **Queue** (5v5 RQ, 6v6 RQ or Open
   Queue) and then the **Role** you played. When the game doesn't say which queue a match was, Review asks,
   and **Keep this choice for this sitting** applies it to the next matches too, until you take a long break.
+- **Move a match to another account.** **Edit match** has an account picker in its header. Logged a game on
+  the wrong account? Pick the right one and save — only that match moves, and its rank counts for the new
+  account.
 - **Scrims.** A custom game with a full lobby on a competitive map now lands in Review as **Save as scrim?**
   Set the result to keep it, or **Not a scrim** to drop it. Saved scrims get their own list (**Matches →
   Scrims**) and never count toward rank, placements, readiness, tilt or the break reminder. Scrim workshop

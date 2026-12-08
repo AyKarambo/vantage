@@ -57,6 +57,15 @@ describe('matchEditPatch', () => {
     expect(matchEditPatch(game({ source: 'manual' }), { matchId: 'm1', result: 'Loss' }, NOW).factsEditedAt).toBeUndefined();
   });
 
+  it('moves a match to another account as a fact, dropping the old track\'s rank snapshot', () => {
+    const rankAtStart = { tier: 'Gold', division: 2, progressPct: 40 };
+    expect(matchEditPatch(game({ rankAtStart }), { matchId: 'm1', account: 'Alt' }, NOW))
+      .toEqual({ account: 'Alt', factsEditedAt: NOW, rankAtStart: null });
+    // Same account, or none sent: nothing moves and the snapshot stays.
+    expect(matchEditPatch(game({ rankAtStart }), { matchId: 'm1', account: 'Main' }, NOW)).toEqual({ account: 'Main' });
+    expect(matchEditPatch(game({ rankAtStart }), { matchId: 'm1', account: '' }, NOW)).toEqual({});
+  });
+
   it('never counts the annotation layer as a fact', () => {
     const patch = matchEditPatch(game(), { matchId: 'm1', srDelta: 18, performance: 4, mental: { tilted: true } }, NOW);
     expect(patch.factsEditedAt).toBeUndefined();

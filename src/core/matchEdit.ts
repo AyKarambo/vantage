@@ -49,7 +49,7 @@ export function manualGameRecord(input: ManualMatchInput, ctx: { matchId: string
 /**
  * The manual-layer patch a match-editor save makes to `game`.
  *
- * Game facts (result, role, map, mode, heroes) are editable on every match — a
+ * Game facts (result, account, role, map, mode, heroes) are editable on every match — a
  * result the feed got wrong can be hand-corrected on an auto-tracked match too.
  * When such an edit actually changes a fact on an auto-tracked match, the patch
  * stamps `factsEditedAt` so the UI can mark it "edited" (the record keeps
@@ -66,17 +66,22 @@ export function matchEditPatch(game: GameRecord, input: MatchEditInput, now: num
     : input.hero !== undefined ? (input.hero ? [input.hero] : [])
     : undefined;
   if (input.result !== undefined) patch.result = input.result;
+  if (input.account) patch.account = input.account;
   if (input.role !== undefined) patch.role = input.role;
   if (input.map !== undefined) patch.map = input.map;
   if (input.gameType !== undefined) patch.gameType = input.gameType;
   if (nextHeroes !== undefined) patch.heroes = nextHeroes;
   const factsChanged =
     (input.result !== undefined && input.result !== game.result) ||
+    (!!input.account && input.account !== game.account) ||
     (input.role !== undefined && input.role !== game.role) ||
     (input.map !== undefined && input.map !== game.map) ||
     (input.gameType !== undefined && input.gameType !== game.gameType) ||
     (nextHeroes !== undefined && !sameHeroes(nextHeroes, game.heroes ?? []));
   if (!isManual && factsChanged) patch.factsEditedAt = now;
+  // The stored rank-at-start is write-once and belongs to the old account's
+  // track, so a move drops it — the main process snapshots the new track's.
+  if (input.account && input.account !== game.account && game.rankAtStart) patch.rankAtStart = null;
   if (input.mental !== undefined) patch.mental = input.mental;
   // Rank movement arrives as a plain ±%: "Set current rank" is resolved by the
   // renderer through `rankEntryPreview` before saving. `null` clears it.

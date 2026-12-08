@@ -78,13 +78,14 @@ export const registerWriteTools: ToolRegistrar = (server: McpServer, client: Pip
     {
       title: 'Edit a match',
       description:
-        'Amend a stored match. Game facts (result/role/map/heroes/gameType) are editable on any match; '
+        'Amend a stored match. Game facts (result/account/role/map/heroes/gameType) are editable on any match; '
         + 'changing them on an auto-tracked match stamps it as hand-edited. Only fields you supply change; '
         + 'srDelta/performance accept null to clear.',
       inputSchema: {
         input: z.object({
           matchId: z.string(),
           result: result.optional(),
+          account: z.string().optional().describe('Move this match to another account label.'),
           role: role.optional(),
           map: z.string().optional(),
           gameType: z.string().optional(),

@@ -2,7 +2,7 @@ import type { GameRecord } from './analytics';
 
 /** A manual-layer edit: a value sets the field, `null` deletes it, `undefined` leaves it. */
 export type ManualPatch =
-  Partial<Pick<GameRecord, 'result' | 'role' | 'map' | 'heroes' | 'gameType' | 'timestamp' | 'mental' | 'review'>> &
+  Partial<Pick<GameRecord, 'result' | 'account' | 'role' | 'map' | 'heroes' | 'gameType' | 'timestamp' | 'mental' | 'review'>> &
   { srDelta?: number | null; performance?: number | null; factsEditedAt?: number | null;
     playedMinutesOverride?: number | null;
     party?: GameRecord['party'] | null;
