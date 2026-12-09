@@ -25,6 +25,7 @@ import { matchInTargetScope } from '../../../src/core/targets';
 import { breakChip } from '../components/breakChip';
 import { partyPicker, loadPartyContext } from '../components/partyPicker';
 import { field, optionalLabel } from '../components/formField';
+import { pinnableFields, type PinnableField } from '../components/pinnableFields';
 import { srModeToggle, srDeltaInput, rankEntry, placementPicker, suggestedSrDelta, type SrMode } from '../components/srControls';
 import { toast } from '../components/toast';
 import { discardGuard } from '../components/discardGuard';
@@ -822,7 +823,7 @@ function buildForm(
   );
 
   // Two columns: the match facts (what happened) on the left, the manual
-  // self-report (how it felt / how you played) on the right — keeps the card
+  // self-report (rank, how it felt / how you played) on the right — keeps the card
   // short. Collapses to one column on a narrow viewport (see .log-grid CSS).
   // L2: left is now Result → Map → Role → Heroes → Skill rating — the fields
   // touched on every log — with the rarely-changed Account moved to the
@@ -830,12 +831,20 @@ function buildForm(
   // Targets, out of the way of the common path.
   // tabindex -1: focusable via script (for the mount-time focus below) but not
   // part of the natural Tab order.
+  // Right column: the optional fields — the ones the player pinned (default:
+  // skill rating + targets) in view, the rest behind "More details".
+  const optional: PinnableField[] = [
+    { key: 'sr', label: 'Skill rating', el: rankHost },
+    ...(ctx.data.pro.full ? [{ key: 'targets' as const, label: 'Targets', el: targetsBlock }] : []),
+    { key: 'performance', label: 'How you played', el: performanceBlock },
+    { key: 'feel', label: 'Comms & flags', el: h('div', { class: 'stack', style: { gap: '16px' } }, commsBlock, flagsBlock) },
+    { key: 'party', label: 'Queued with', el: partyBlock },
+  ];
   const body = h('div', { style: { padding: '20px', display: 'flex', flexDirection: 'column', gap: '16px' } },
     h('div', { class: 'log-grid' },
       h('div', { class: 'log-col' },
-        field('Result', resultRow), mapField, queueField, roleField, heroField, rankHost),
-      h('div', { class: 'log-col' },
-        performanceBlock, commsBlock, flagsBlock, partyBlock, ctx.data.pro.full ? targetsBlock : null, playedField),
+        field('Result', resultRow), mapField, queueField, roleField, heroField),
+      h('div', { class: 'log-col' }, pinnableFields(optional, [playedField])),
     ),
   );
   const form = h('div', { tabindex: '-1', style: { outline: 'none' } }, header, body, actions);

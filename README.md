@@ -533,7 +533,11 @@ account's per-role lines beneath it.
   or a role you've never queued, no longer opens to an empty grid (L4): a shortlist too short gets
   padded out with the rest of the eligible heroes, alphabetically — **search** reaches
   any hero outside the shortlist, and how many heroes it suggests is configurable in **Settings ›
-  Quick Log** (default 6). Every logged match is competitive, so there's no mode picker. Forgot to
+  Quick Log** (default 6). The optional fields — skill rating, targets, how it felt, how you played,
+  queued with — follow one **Always show** setting shared with Review: pinned ones stay in view, the
+  rest wait behind a **More details** button that names what's inside. Pin or unpin with the pin
+  beside each field or in **Settings › Quick Log** (default: skill rating and targets). Every logged
+  match is competitive, so there's no mode picker. Forgot to
   log during the session? The **Played** chips backfill a game — Just now / 30m / 1h / 2h, or
   **Other…** for a `datetime-local` picker (max now) that reaches a session logged the next morning
   or a game from further back than the four presets honestly can (L5) — so session analytics stay
@@ -665,7 +669,7 @@ that role's rank like a match ±% would but never counts as a game — also in t
 as **Add cheater compensation…**) — lives behind each row's **Manage ranks…** button; the active account filter **auto-switches** when GEP reports a
 different logged-in account), a **Master data**
 editor (see below), and a **Coaching** card whose six editors — Quick Log (how many most-played
-heroes the log-match hero picker suggests, folded in as the first row), break reminder, readiness
+heroes the log-match hero picker suggests, and which optional fields Log match and Review always show — folded in as the first row), break reminder, readiness
 coach, target rotation, current session, and grading margin — plus practice focus (Auto / Always on /
 Off), the Training-mode auto-reset, break detection and the optional check-in questions — each get their own heading, a
 one-line hint naming what they actually affect, and a "See it on X →" link to the screen they

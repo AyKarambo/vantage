@@ -1,4 +1,4 @@
-import { h } from '../../dom';
+import { h, render } from '../../dom';
 import { card, fieldLabel, segmented } from '../../components/primitives';
 import { inlineLink } from '../../components/inlineLink';
 import { breakReminderEditor } from '../../components/breakReminderEditor';
@@ -10,7 +10,8 @@ import { gradingSettingsEditor } from '../../components/gradingSettingsEditor';
 import { getWinrateScheme, setWinrateScheme } from '../../theme';
 import { WINRATE_SCHEME_OPTIONS, type WinrateScheme } from '../../winrateScheme';
 import { getDensity, setDensity, DENSITY_OPTIONS, type Density } from '../../density';
-import { prefs, DEFAULT_SUGGESTED_HEROES, clampSuggestedHeroCount } from '../../prefs';
+import { prefs, DEFAULT_SUGGESTED_HEROES, clampSuggestedHeroCount, LOG_FIELD_LABELS, pinnedLogFields, setLogFieldPinned, type LogFieldKey } from '../../prefs';
+import { toggleSwitch } from '../../components/primitives/controls';
 import { store, type ViewId } from '../../store';
 import type { ViewContext } from '../view';
 import { proCard } from './pro';
@@ -68,10 +69,26 @@ function quickLogBlock(ctx: ViewContext): HTMLElement {
     input.value = String(n);
     prefs.set('suggestedHeroCount', n);
   });
-  const el = coachingBlock(ctx, { title: 'Quick Log', info: 'How many of your most-played heroes the Log Match card suggests before you have to search.' },
-    h('div', { style: { display: 'flex', alignItems: 'center', gap: '10px' } },
-      h('span', { class: 'field-label', style: { margin: '0' } }, 'Suggested heroes shown'),
-      input,
+  // "Always show": the same pins as the pin button beside each optional field
+  // on Log match and Review — what's off here waits behind "More details".
+  const keys = (Object.keys(LOG_FIELD_LABELS) as LogFieldKey[]).filter((k) => k !== 'targets' || ctx.data.pro.full);
+  const pinsHost = h('div', { class: 'stack', style: { gap: '8px' } });
+  const paintPins = (): void => {
+    const pinned = pinnedLogFields();
+    render(pinsHost, ...keys.map((k) => h('div', { style: { display: 'flex', alignItems: 'center', gap: '10px' } },
+      toggleSwitch({ on: pinned.has(k), ariaLabel: `Always show ${LOG_FIELD_LABELS[k]}`, onChange: (on) => { setLogFieldPinned(k, on); paintPins(); } }),
+      h('span', { style: { fontSize: '13px' } }, LOG_FIELD_LABELS[k]),
+    )));
+  };
+  paintPins();
+  const el = coachingBlock(ctx, { title: 'Quick Log', info: 'How many of your most-played heroes the Log Match card suggests, and which optional fields Log match and Review always show — the rest wait behind “More details”.' },
+    h('div', null,
+      h('div', { style: { display: 'flex', alignItems: 'center', gap: '10px' } },
+        h('span', { class: 'field-label', style: { margin: '0' } }, 'Suggested heroes shown'),
+        input,
+      ),
+      h('div', { class: 'field-label', style: { margin: '14px 0 8px' } }, 'Always show in Log match and Review'),
+      pinsHost,
     ),
   );
   return section(el, 'quickLog');

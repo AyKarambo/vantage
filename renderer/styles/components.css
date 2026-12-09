@@ -2551,3 +2551,93 @@ table.data tbody tr:focus-visible {
 .friend-star {
   color: var(--accent-text);
 }
+
+/* Log match / Review optional fields (pinnableFields.ts): pinned fields stay in
+   view, the rest open from one "More details" button that names its contents. */
+.pinnable-fields {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  min-width: 0;
+}
+.pinnable {
+  position: relative;
+  min-width: 0;
+}
+.pin-btn {
+  position: absolute;
+  top: -4px;
+  right: 0;
+  width: 26px;
+  height: 26px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 8px;
+  background: transparent;
+  border: 0;
+  padding: 0;
+  cursor: pointer;
+  color: var(--dim-2);
+  opacity: 0.7;
+  transition: all var(--dur) var(--ease);
+}
+.pin-btn:hover,
+.pin-btn:focus-visible {
+  opacity: 1;
+  color: var(--text-hi);
+  background: var(--surface-3);
+}
+.pin-btn.is-on {
+  color: var(--accent-text-2);
+  opacity: 1;
+}
+.more-details {
+  cursor: pointer;
+  font: inherit;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  min-height: 40px;
+  padding: 9px 14px;
+  border-radius: 12px;
+  text-align: left;
+  background: var(--accent-soft);
+  border: 1px solid rgba(124, 108, 245, 0.35);
+  color: var(--accent-text);
+  transition: all var(--dur) var(--ease);
+}
+.more-details:hover {
+  border-color: rgba(124, 108, 245, 0.6);
+}
+.more-details-title {
+  font-size: 13.5px;
+  font-weight: 600;
+  flex: none;
+}
+.more-details-sub {
+  flex: 1;
+  min-width: 0;
+  font-size: 12px;
+  color: var(--accent-text-2);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.more-details-body {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+/* Review's card sections bring their own top rule and spacing. */
+.review-card .pinnable-fields,
+.review-card .more-details-body {
+  gap: 0;
+}
+.review-card .more-details {
+  margin-top: 13px;
+}
+.review-card .pin-btn {
+  top: 8px;
+}

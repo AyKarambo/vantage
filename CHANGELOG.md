@@ -1,4 +1,7 @@
-# Changelog
+# Changelo- **Choose what Log match and Review always show.** Skill rating and targets stay in view by default;
+  the rest (how it felt, how you played, queued with) waits behind a **More details** button that says
+  what's inside. Click the pin beside a field to keep it in view, or set it in **Settings › Quick Log**.
+g
 
 What changed in Vantage, written for the people who use it — what you'll notice, not which
 pull request landed. The app shows these in **Help → What's new** after an update, so keep
