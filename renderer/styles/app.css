@@ -2041,3 +2041,13 @@ table.factor-table td.num {
     flex: 1 0 100%;
   }
 }
+
+/* UX board 10: the status bar's buttons get a 24px click target; the bar's
+   own padding shrinks to match so its height barely moves. */
+.statusbar {
+  padding-top: 3px;
+  padding-bottom: 3px;
+}
+.statusbar button {
+  min-height: 24px;
+}
