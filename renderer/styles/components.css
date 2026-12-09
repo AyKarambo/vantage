@@ -2640,3 +2640,23 @@ table.data tbody tr:focus-visible {
   overflow: visible;
   text-overflow: clip;
 }
+/* A blocked action (board 05/10): looks disabled, still clickable, and says why
+   right underneath — a click takes you to what's missing. */
+.btn.is-blocked {
+  opacity: 0.55;
+}
+.log-save-wrap {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.log-save-note {
+  font-size: 12px;
+  text-align: center;
+  color: var(--warn-text, #e0b878);
+}
+.log-save-note:empty {
+  display: none;
+}
