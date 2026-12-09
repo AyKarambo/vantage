@@ -6,7 +6,9 @@
 // Run (needs the preview bundle — `node scripts/build-preview.mjs` first):
 //     npx ow-electron .claude/skills/ui-audit/audit.cjs [outDir]
 // Env: AUDIT_SIZES="960x640@1.3,1300x840@1" to override the matrix,
-//      AUDIT_VIEWS="overview,maps" to limit screens, AUDIT_SHOTS=0 to skip PNGs.
+//      AUDIT_VIEWS="overview,maps" to limit screens, AUDIT_SHOTS=0 to skip PNGs,
+//      AUDIT_INTERACT=1 to also click through every safe control on every
+//      screen (see interactScreen) — slow; use one size, e.g. 1440x760@1.
 //
 // Output: <outDir>/report.json (all findings) + <outDir>/<size>/<state>.png
 'use strict';
@@ -31,6 +33,7 @@ const SIZES = (process.env.AUDIT_SIZES ?? DEFAULT_SIZES).split(',').map((s) => {
 });
 const ONLY = process.env.AUDIT_VIEWS?.split(',');
 const SHOTS = process.env.AUDIT_SHOTS !== '0';
+const INTERACT = process.env.AUDIT_INTERACT === '1';
 
 const MIME = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.woff2': 'font/woff2', '.png': 'image/png', '.svg': 'image/svg+xml', '.map': 'application/json' };
 
@@ -141,6 +144,105 @@ async function auditState(win, size, name) {
   return findings.map((f) => ({ ...f, size: size.key, state: name }));
 }
 
+/**
+ * The interaction pass (user report, Dec 2026: "the UI jumps around, you lose
+ * your place"). A static screenshot can't see that, so this clicks every safe
+ * control on the screen — buttons, tabs, chips — one at a time, each from a
+ * fresh render with the stored prefs put back, and reports:
+ *   scroll-jump          the page scrolled by itself (> 40px) after the click
+ *   jumped-under-cursor  what you clicked moved away (> 4px) or something else
+ *                        now sits under the pointer
+ *   new-<kind>           a layout fault (checks.js) that wasn't there before
+ *   overlay-stuck        an opened dialog / panel / popover ignored Escape
+ *   js-error             a console error during the click
+ * Destructive or outward controls (delete, reset, import, subscription …) are
+ * skipped by label. Navigating away is fine and not reported.
+ */
+const SKIP_LABEL = /delete|remove|forget|skip|reset|cancel|clear|sign|subscri|re-?check|export|import|folder|move|undo|demo|turn (on|off)|log ?out|restart|quit|copy|report|label|add account|save|recount|finish|confirm|notion|update|install|open logs|diagnostic|close|✕|×/i;
+const CONTROLS = `[...document.querySelectorAll('.content .view button, .content .view [role=tab]')]
+  .filter((b) => { const r = b.getBoundingClientRect(); return r.width > 2 && r.height > 2 && !b.disabled && !b.closest('.section-tabs, .settings-rail'); })`;
+const OVERLAY_SEL = '.overlay, .popover-backdrop, .modal-card, .drawer-panel, .palette';
+
+async function interactScreen(win, size, entry, s, errors) {
+  const restoreNav = async () => {
+    await closeOverlays(win);
+    await js(win, `${entry.go}; true`);
+    await settle(win);
+    if (s.go) { await js(win, `${s.go}; true`); await settle(win); }
+  };
+  const prefs = await js(win, `JSON.stringify(Object.entries(localStorage).filter(([k]) => k.startsWith('vantagePref.') && k !== 'vantagePref.view'))`);
+  const putPrefsBack = `(() => { for (const [k, v] of JSON.parse(${JSON.stringify(prefs)})) localStorage.setItem(k, v); return true; })()`;
+  const sigs = await js(win, `${CONTROLS}.map((b) => (b.className + '|' + b.textContent.trim().replace(/\\s+/g, ' ')).slice(0, 120))`);
+  const unique = [...new Set(sigs)].filter((sig) => !SKIP_LABEL.test(sig.split('|')[1] ?? '')).slice(0, 40);
+  const baseline = new Set((await js(win, CHECKS)).map((f) => f.kind + '|' + f.el));
+  const out = [];
+  const add = (kind, trigger, detail) => out.push({ kind, size: size.key, state: s.name, el: trigger, detail });
+  for (const sig of unique) {
+    await js(win, putPrefsBack);
+    await restoreNav();
+    const label = sig.split('|')[1] || sig.split('|')[0];
+    const before = await js(win, `(() => {
+      const el = ${CONTROLS}.find((b) => (b.className + '|' + b.textContent.trim().replace(/\\s+/g, ' ')).slice(0, 120) === ${JSON.stringify(sig)});
+      if (!el) return null;
+      el.scrollIntoView({ block: 'center' });
+      const r = el.getBoundingClientRect();
+      window.__vt = el;
+      return { x: r.x + r.width / 2, y: r.y + r.height / 2, top: r.top, left: r.left,
+        scroll: document.querySelector('.content')?.scrollTop ?? 0, title: document.querySelector('.view-title')?.textContent ?? '' };
+    })()`);
+    if (!before) continue;
+    errors.length = 0;
+    await js(win, `window.__vt.click(); true`);
+    await settle(win);
+    await wait(250);
+    const after = await js(win, `(() => {
+      const el = window.__vt, r = el.isConnected ? el.getBoundingClientRect() : null;
+      const at = document.elementFromPoint(${before.x}, ${before.y});
+      const atCtl = at?.closest('button, [role=tab], a, input, select, label');
+      return { connected: el.isConnected, top: r?.top, left: r?.left,
+        scroll: document.querySelector('.content')?.scrollTop ?? 0, title: document.querySelector('.view-title')?.textContent ?? '',
+        overlay: !!document.querySelector('${OVERLAY_SEL}'),
+        atText: atCtl ? atCtl.textContent.trim().replace(/\\s+/g, ' ').slice(0, 60) : null,
+        atSame: !!(at && (at === el || el.contains(at) || at.contains(el))) };
+    })()`);
+    for (const e of errors) add('js-error', label, e);
+    if (after.overlay) {
+      const fresh = (await js(win, CHECKS)).filter((f) => !baseline.has(f.kind + '|' + f.el) && !['tiny-text', 'small-target', 'icon-without-label'].includes(f.kind));
+      for (const f of fresh) add(`new-${f.kind}`, label, `in what it opened: ${f.el} — ${f.detail}`);
+      if (SHOTS && fresh.length) await shot(win, size, `${s.name}--click-${slug(label).slice(0, 40)}`);
+      await js(win, `document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true })); true`);
+      await settle(win);
+      if (await js(win, `!!document.querySelector('${OVERLAY_SEL}')`)) add('overlay-stuck', label, 'Escape did not close what this opened');
+      continue;
+    }
+    if (after.title !== before.title) continue; // navigated — fine
+    const problems = [];
+    if (Math.abs(after.scroll - before.scroll) > 40) {
+      add('scroll-jump', label, `page scrolled ${Math.round(after.scroll - before.scroll)}px by itself`);
+      problems.push(1);
+    }
+    if (after.connected && (Math.abs(after.top - before.top) > 4 || Math.abs(after.left - before.left) > 4) && Math.abs(after.scroll - before.scroll) <= 40) {
+      add('jumped-under-cursor', label, `the control moved ${Math.round(after.left - before.left)}px across, ${Math.round(after.top - before.top)}px down`);
+      problems.push(1);
+    } else if (!after.connected && !after.atSame && after.atText && after.atText !== label.slice(0, 60)) {
+      add('jumped-under-cursor', label, `after the click "${after.atText}" sits under the pointer instead`);
+      problems.push(1);
+    }
+    const fresh = (await js(win, CHECKS)).filter((f) => !baseline.has(f.kind + '|' + f.el) && !['tiny-text', 'small-target', 'icon-without-label'].includes(f.kind));
+    for (const f of fresh) { add(`new-${f.kind}`, label, `${f.el} — ${f.detail}`); problems.push(1); }
+    if (SHOTS && problems.length) await shot(win, size, `${s.name}--click-${slug(label).slice(0, 40)}`);
+  }
+  await js(win, putPrefsBack);
+  await restoreNav();
+  return out;
+}
+
+async function shot(win, size, name) {
+  const dir = path.join(OUT, size.key, 'interact');
+  fs.mkdirSync(dir, { recursive: true });
+  fs.writeFileSync(path.join(dir, `${name}.png`), (await win.webContents.capturePage()).toPNG());
+}
+
 async function runSize(win, size) {
   win.setContentSize(size.width, size.height);
   // The app zooms with webContents.setZoomFactor (W7), which shrinks the CSS
@@ -165,6 +267,10 @@ async function runSize(win, size) {
       else { base = now; baseName = s.name; }
     }
     all.push(...(await auditState(win, size, s.name)));
+    if (INTERACT) {
+      process.stdout.write(`  clicking through ${s.name}…\n`);
+      all.push(...(await interactScreen(win, size, entry, s, win.__errors)));
+    }
     // Collapsed sections hide half a screen: open every "More details" (Review's
     // card) and audit that state too — the Played chips clipped in there unseen.
     if (await js(win, `!!document.querySelector('.more-details:not(.is-open)')`)) {
@@ -222,6 +328,8 @@ async function main() {
   const win = new BrowserWindow({ width: 1300, height: 840, show: false, useContentSize: true, backgroundColor: '#0b0b0f', webPreferences: { backgroundThrottling: false } });
   await win.loadURL(`http://127.0.0.1:${PORT}/preview/preview.html`);
   await waitReady(win);
+  win.__errors = [];
+  win.webContents.on('console-message', (e, level, message) => { const lv = e.level ?? level; const msg = e.message ?? message; if (lv === 'error' || lv === 3) win.__errors.push(String(msg).slice(0, 200)); });
   win.showInactive();
   const findings = [];
   for (const size of SIZES) {

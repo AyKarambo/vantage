@@ -32,6 +32,7 @@ either half has open findings it introduced.
    | 1920×1080, 2560×1440 | maximized — check nothing stretches into unreadable line lengths |
 
    Narrow it while iterating: `AUDIT_SIZES="960x640@1.3" AUDIT_VIEWS="heroes,maps"`.
+   **Interaction pass** — add `AUDIT_INTERACT=1` (one size is enough, e.g. `AUDIT_SIZES="1440x760@1"`): it clicks every safe button, chip and tab on each screen one at a time, from a fresh render, and reports what jumped, scrolled, broke or stuck (screenshots in `<size>/interact/`). Static screenshots miss exactly this; run it before shipping anything that changes how a screen reacts.
    Zoom uses `webContents.setZoomFactor` like the app — never CSS `zoom`.
 3. Read `<outDir>/report.json`. Each finding has `kind`, `el`, `detail`, `rect`,
    `size`, `state`. Kinds and what to do:
@@ -48,6 +49,9 @@ either half has open findings it introduced.
    | `tiny-text` | font < 11px | fix unless it's a chart tick |
    | `small-target` | button/link < 24px | fix; aim for 32px+ (44px for primary actions) |
    | `layout-shift` | switching sibling section tabs (Improve › Focus → Targets …) moves the tab strip, the page title or the content edge | **fix** — a UI that hops under the cursor loses the user's place. Include a wide size (e.g. `1920x1080@1`) so per-screen max-widths show up |
+   | `jumped-under-cursor` | *(interaction pass, `AUDIT_INTERACT=1`)* after a click the control moved, or something else now sits under the pointer | **fix** unless the control just flipped its own label (Table ↔ Chart, Pause ↔ Follow) or removed itself (Dismiss) |
+   | `scroll-jump` | *(interaction pass)* the page scrolled > 40px by itself after a click | **fix** unless it's deliberate navigation (a library card scrolling to the form it filled), or shorter content clamping the scroll at the page bottom |
+   | `new-*` / `overlay-stuck` / `js-error` | *(interaction pass)* a click produced a new layout fault, opened something Escape can't close, or logged an error | **fix** |
    | `icon-without-label` | icon-only control with no accessible name | **fix** |
 
    What the checks deliberately ignore (so the report stays signal): `.sr-only`

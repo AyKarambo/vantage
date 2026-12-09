@@ -121,6 +121,8 @@ Releases before 0.32.0 predate this file. Their notes are auto-generated per PR 
 
 ### Fixed
 
+- **Heroes: switching to Full table no longer moves the switch.** The Columns button is always there (greyed out on
+  cards), so Cards / Full table stays put under the pointer.
 - **Switching tabs no longer moves the page.** In Improve and Stats the tab strip and title stay put: Targets
   no longer slides sideways, Readiness no longer hops up, and the scrollbar coming and going no longer nudges
   anything.
