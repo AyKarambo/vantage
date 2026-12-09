@@ -252,10 +252,17 @@ function buildForm(
   // The map combobox is strict (see mapField below): its committed value can
   // only ever be an exact known map name or empty. Save stays disabled the
   // whole time it's empty, rather than only erroring after a submit attempt.
+  // Board 05: a greyed-out Save says why and stays clickable — a click (or
+  // Enter) jumps to the map instead of doing nothing.
   const saveButtons: HTMLButtonElement[] = [];
+  const saveBlockedNote = h('div', { class: 'log-save-note', 'aria-live': 'polite' });
   const updateSaveEnabled = (): void => {
-    const enabled = resolveMap() != null;
-    for (const b of saveButtons) b.disabled = !enabled;
+    const blocked = resolveMap() == null;
+    for (const b of saveButtons) {
+      b.classList.toggle('is-blocked', blocked);
+      b.setAttribute('aria-disabled', blocked ? 'true' : 'false');
+    }
+    saveBlockedNote.textContent = blocked ? 'Pick a map to save' : '';
   };
 
   // Guards against duplicate submits from this form (Enter auto-repeat, double
@@ -289,6 +296,7 @@ function buildForm(
     if (!map) {
       mapError.textContent = notKnownMapHint(state.map);
       mapError.classList.remove('hidden');
+      mapField.querySelector('input')?.focus();
       return false;
     }
     state.map = map;
@@ -482,12 +490,11 @@ function buildForm(
   let heroRole: HeroRole = heroRoleOfTrack(state.role) ?? 'damage';
   const queueLabels = Object.keys(QUEUE_SHORT) as Queue[];
   const heroLabels = Object.keys(HERO_ROLE_LABEL) as HeroRole[];
-  const roleField = field('Role',
-    choiceSegment(heroLabels.map((r) => HERO_ROLE_LABEL[r]), HERO_ROLE_LABEL[heroRole], (v) => {
+  const roleSegment = choiceSegment(heroLabels.map((r) => HERO_ROLE_LABEL[r]), HERO_ROLE_LABEL[heroRole], (v) => {
       heroRole = heroLabels.find((r) => HERO_ROLE_LABEL[r] === v) ?? heroRole;
       onTrackChange();
-    }),
-  );
+    });
+  const roleField = field(optionalLabel('Role', '— follows the hero you pick'), roleSegment);
   const queueField = field('Queue',
     choiceSegment(queueLabels.map((q) => QUEUE_SHORT[q]), QUEUE_SHORT[queue], (v) => {
       queue = queueLabels.find((q) => QUEUE_SHORT[q] === v) ?? queue;
@@ -559,7 +566,7 @@ function buildForm(
   const paintHeroes = (): void => {
     const limit = prefs.get('suggestedHeroCount') ?? DEFAULT_SUGGESTED_HEROES;
     const shortlist = mostPlayed[state.account]?.[state.role] ?? [];
-    paintHeroChips(heroHost, state.heroes, state.role, ctx.data.masterData.heroes, { shortlist, shortlistLimit: limit, search: true });
+    paintHeroChips(heroHost, state.heroes, state.role, ctx.data.masterData.heroes, { shortlist, shortlistLimit: limit, search: true, searchAllRoles: true });
   };
   paintHeroes();
   // A chip toggles `state.heroes` itself on click; this bubble-phase listener only re-scopes the targets.
@@ -568,6 +575,22 @@ function buildForm(
   });
   // …and so does a hero picked from the search box with Enter (#340).
   heroHost.addEventListener('heroes-changed', () => repaintTargets());
+  // Board 05: the hero decides the role. When everything picked belongs to
+  // one other role, switch to it (the search reaches every role for this).
+  const followHeroRole = (): void => {
+    const roles = new Set([...state.heroes].map((n) => ctx.data.masterData.heroes.find((x) => x.name === n)?.role));
+    const [only] = roles;
+    if (roles.size !== 1 || !only || only === heroRole) return;
+    heroRole = only;
+    for (const b of roleSegment.querySelectorAll('.segmented-opt')) {
+      b.classList.toggle('is-active', b.textContent === HERO_ROLE_LABEL[only]);
+    }
+    onTrackChange();
+  };
+  heroHost.addEventListener('click', (e) => {
+    if ((e.target as HTMLElement).closest('button.chip')) followHeroRole();
+  });
+  heroHost.addEventListener('heroes-changed', followHeroRole);
   const heroField = field(optionalLabel('Heroes', '— tap all you played'), heroHost);
 
   /**
@@ -804,7 +827,8 @@ function buildForm(
   // who didn't know Enter saves had to scroll every single time.
   // #340: an explicit Cancel beside Save, since the backdrop no longer closes.
   const cancelBtn = button('Cancel', { variant: 'ghost', onClick: () => requestClose() });
-  const footerContent = h('div', { style: { display: 'flex', gap: '10px', flex: '1' } }, saveBtn, saveNextBtn, cancelBtn);
+  const footerContent = h('div', { style: { display: 'flex', gap: '10px', flex: '1', alignItems: 'flex-start' } },
+    h('div', { class: 'log-save-wrap' }, saveBtn, saveBlockedNote), saveNextBtn, cancelBtn);
   const actions = h('div', {
     style: {
       display: 'flex', gap: '10px', padding: '14px 20px', borderTop: '1px solid var(--border)',

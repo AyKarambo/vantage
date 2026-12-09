@@ -37,6 +37,11 @@ export interface HeroPickerOpts {
   shortlistLimit?: number;
   /** Show a text filter above the grid that searches the full role-eligible pool. */
   search?: boolean;
+  /**
+   * Let the search reach every hero, not just the role's — for Log match,
+   * where picking a hero of another role switches the role to it.
+   */
+  searchAllRoles?: boolean;
 }
 
 /** `ranked` sliced to `limit`, padded with the rest of `eligible` (alphabetically) when it falls short — see {@link HeroPickerOpts.shortlistLimit}. */
@@ -85,6 +90,7 @@ export function paintHeroChips(
   host: HTMLElement, selected: Set<string>, role: Role, heroes: HeroEntry[], opts?: HeroPickerOpts,
 ): void {
   const eligible = heroesForRole(role, heroes);
+  const searchable = opts?.searchAllRoles ? heroes.map((hero) => hero.name) : eligible;
   const basePool = opts?.shortlist
     ? padShortlist(opts.shortlist, opts.shortlistLimit ?? opts.shortlist.length, eligible)
     : eligible;
@@ -113,7 +119,7 @@ export function paintHeroChips(
       paintGrid(currentBaseView());
       return;
     }
-    const matches = [...new Set<string>([...eligible.filter((h) => h.toLowerCase().includes(q)), ...selected])]
+    const matches = [...new Set<string>([...searchable.filter((h) => h.toLowerCase().includes(q)), ...selected])]
       .sort((a, b) => a.localeCompare(b));
     paintGrid(matches);
   });
@@ -124,7 +130,7 @@ export function paintHeroChips(
     if (e.key !== 'Enter' || !searchInput.value.trim()) return;
     e.preventDefault();
     e.stopPropagation();
-    const top = searchTopHero(eligible, searchInput.value);
+    const top = searchTopHero(searchable, searchInput.value);
     if (top) selected.has(top) ? selected.delete(top) : selected.add(top);
     searchInput.value = '';
     paintGrid(currentBaseView());

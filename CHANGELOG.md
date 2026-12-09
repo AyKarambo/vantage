@@ -84,6 +84,9 @@ Releases before 0.32.0 predate this file. Their notes are auto-generated per PR 
 
 ### Changed
 
+- **Log match: Save says what's missing, and the role follows the hero.** Without a map, Save reads "Pick a map to save"
+  and a click jumps to the map field instead of doing nothing. Hero search reaches every role; picking a hero from
+  another role switches Role to it.
 - **Undo instead of "are you sure?".** Deleting a match or a target and Forget name act right away and
   show a message with **Undo**; a target is only deleted for good once that message is gone. Deleting an
   account's matches and resetting placements keep their confirm — those can't be brought back.
