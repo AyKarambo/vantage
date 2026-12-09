@@ -14,6 +14,12 @@ import { developerSection } from './developer';
 /** The last settings + build info this card painted — survives re-renders so the card never collapses back to "Loading…". */
 let cached: { settings: AppUiSettings; info: AppInfo | null } | null = null;
 
+/** Tags `el` as a Settings rail target. */
+function tagged(el: HTMLElement, key: string): HTMLElement {
+  el.dataset.settingsSection = key;
+  return el;
+}
+
 /** Close-to-tray + run-at-login + demo data — plus, in dev builds only, the Developer section. */
 export function appBehaviorCard(ctx: ViewContext): HTMLElement {
   const body = h('div', { class: 'stack', style: { gap: '10px', marginTop: '4px' } }, h('div', { class: 'hint' }, 'Loading…'));
@@ -173,7 +179,8 @@ function mcpBridgeBlock(bridgePath: string): HTMLElement {
         s.mcpEnabled && info?.mcpBridgePath ? mcpBridgeBlock(info.mcpBridgePath) : null,
       ),
       // Dev builds only: the release bundle compiles this branch (and developer.ts) out.
-      __DEV_TOOLS__ ? developerSection(ctx, s, apply) : null,
+      // Tagged so the Settings rail's "Developer" category can jump straight to it.
+      __DEV_TOOLS__ ? tagged(developerSection(ctx, s, apply), 'developer') : null,
     );
     focus.restore();
   }

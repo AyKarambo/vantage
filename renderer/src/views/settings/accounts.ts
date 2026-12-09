@@ -86,6 +86,9 @@ export function accountsCard(ctx: ViewContext): HTMLElement {
             ),
             ...sortAccounts(accounts).map((a) => accountRow(a, ranks, placements)))
         : h('div', { class: 'hint' }, 'No accounts yet — add one below so you can pick it when logging a match.'),
+      ctx.data.isSample && accounts.length
+        ? h('div', { class: 'hint', style: { marginTop: '8px' } }, 'Demo data is on — demo games aren’t counted on your own accounts, so their game counts stay empty.')
+        : null,
       addForm(),
     );
   }
@@ -125,7 +128,7 @@ export function accountsCard(ctx: ViewContext): HTMLElement {
           variant: 'ghost',
           title: 'Keeps the matches — they show under the BattleTag again.',
           onClick: () => void bridge.deleteAccount(a.battleTag).then(changed),
-        }));
+        }), infoTip('Removes only the name you gave this account. Its matches stay and show under the BattleTag again — nothing is deleted.', { label: 'What does Forget name do?' }));
       } else {
         if (a.kind === 'unlabeled') actions.push(button('Label', { variant: 'ghost', onClick: label }));
         actions.push(button('Delete…', { variant: 'danger', onClick: () => confirmDestructiveDelete(a) }));
@@ -140,7 +143,12 @@ export function accountsCard(ctx: ViewContext): HTMLElement {
           ),
           h('div', { class: 'acct-grid-sub mono' }, subLine),
         ),
-        h('div', { class: 'acct-grid-games' }, String(a.games)),
+        // "0" next to a status bar saying "140 games" read as a bug (UX board 09):
+        // demo games are never counted on your own accounts, so say that instead.
+        a.games
+          ? h('div', { class: 'acct-grid-games' }, String(a.games))
+          : h('div', { class: 'acct-grid-games u-dim', title: ctx.data.isSample ? 'Demo games aren’t counted on your own accounts.' : 'No games tracked on this account yet.' },
+              '—'),
         h('div', { class: 'acct-role-summary' }, ...roleChips(a, ranks, placements)),
         h('div', { class: 'acct-grid-actions' }, ...actions),
       );
