@@ -1,7 +1,8 @@
 /**
- * Readiness / training-load coach screen. Shows the readiness verdict as a clear
- * traffic-light read + rest recommendation, the contributing signals, the
- * training-load numbers, and a trend chart. All explanation now lives in the
+ * Readiness / training-load coach screen. Leads with one read — a score ring,
+ * the band and a rest recommendation (UX board 07) — with the contributing
+ * signals behind a "Why …?" side panel, then the training-load numbers, a
+ * trend chart and settings further down. All explanation now lives in the
  * on-demand help wiki, opened from a single global Help button; the view stays
  * data-first, keeping only the single honest "wellness heuristic, not a
  * diagnosis" line in its subtitle.
@@ -12,6 +13,7 @@ import { READINESS_TUNING } from '../../../src/core/readiness';
 import type { WikiArticleId } from '../app/readinessWiki/types';
 import { PALETTE } from '../theme';
 import { badge, button, card, statBox, unlockHint } from '../components/primitives';
+import { openDrawer } from '../components/overlay';
 import { inlineLink } from '../components/inlineLink';
 import { readinessChart } from '../charts/plots';
 import { readinessSettingsEditor } from '../components/readinessSettingsEditor';
@@ -65,8 +67,7 @@ export function readiness(ctx: ViewContext): HTMLElement {
   const scoredPoints = r.trend.filter((p) => p.score !== null).length;
   return h('div', { class: 'view' },
     viewHead('Readiness', 'Training load & recovery — a wellness heuristic, not a diagnosis', globalHelp(ctx)),
-    h('div', { class: 'grid-2' }, verdictCard(ctx), whyCard(ctx, r)),
-    subscoresCard(ctx),
+    scoreCard(ctx),
     r.unlock ? unlockingCard(ctx, r.unlock) : loadCard(ctx),
     scoredPoints >= 2 ? chartCard(ctx) : null,
     card({ title: 'Settings' }, readinessSettingsEditor(ctx)),
@@ -175,46 +176,86 @@ function subscoresCard(ctx: ViewContext): HTMLElement {
 /** Bands where training load is the concern — worth pointing at the break reminder. */
 const BREAK_REMINDER_BANDS: ReadinessBand[] = ['loaded', 'in-the-hole'];
 
-function verdictCard(ctx: ViewContext): HTMLElement {
+/**
+ * The one read (UX board 07): a ring with the score, the band, the headline and
+ * the recommendation — nothing else competes with it. The evidence (signals,
+ * what moves the score, every confidence gate) sits one click away in the
+ * "Why …?" panel instead of four cards side by side. At low confidence the
+ * ring shows the band, not a number, so it never reads as more certain than it is.
+ */
+function scoreCard(ctx: ViewContext): HTMLElement {
   const r = ctx.data.readiness;
   const meta = BAND[r.band];
-  const regime = REGIME_META[r.regime];
-  // When confidence is low we deliberately suppress the crisp number so it never
-  // reads as more certain than it is.
   const showScore = r.score !== null && r.confidence !== 'low';
-  const actions = [showRegime(r.band) ? badge(regime.label, regime.kind) : null, wikiButton(ctx, 'verdict')];
-  return card(
-    { title: 'Verdict', actions },
-    h('div', { style: { display: 'flex', alignItems: 'center', gap: '12px', marginTop: '4px' } },
-      h('span', { style: { width: '14px', height: '14px', borderRadius: '50%', background: meta.color, flex: '0 0 auto' } }),
-      h('span', { style: { fontSize: '20px', fontWeight: '700' } }, meta.label),
-      showScore
-        ? h('span', { class: 'mono', style: { marginLeft: 'auto', fontSize: '24px', fontWeight: '700', color: meta.color } }, String(r.score))
+  const firstUnmet = r.confidenceGates.find((g) => !g.met);
+  return card({ class: 'readiness-hero' },
+    scoreRing(showScore ? r.score : null, meta),
+    h('div', { class: 'readiness-hero-body' },
+      h('div', { class: 'readiness-hero-band', style: { color: meta.color } }, meta.label),
+      h('div', { class: 'readiness-hero-headline' }, r.headline),
+      r.recommendationText ? h('div', { class: 'readiness-hero-rec' }, r.recommendationText) : null,
+      BREAK_REMINDER_BANDS.includes(r.band) ? breakReminderHint(ctx) : null,
+      r.confidence !== 'high' && r.band !== 'insufficient-data'
+        ? h('div', { class: 'hint', style: { marginTop: '10px', lineHeight: '1.5' } },
+            h('strong', null, 'Rough estimate'),
+            firstUnmet ? ` — ${SHARPEN_STEP[firstUnmet.key]}` : '.')
         : null,
+      h('div', { style: { marginTop: '14px' } },
+        button(showScore ? `Why ${r.score}?` : 'Why?', { variant: 'soft', onClick: () => openWhyPanel(ctx) })),
     ),
-    h('div', { style: { fontSize: '13.5px', marginTop: '10px', lineHeight: '1.5' } }, r.headline),
-    r.recommendationText
-      ? h('div', { style: { fontSize: '12.5px', marginTop: '8px', color: meta.color, lineHeight: '1.5' } }, r.recommendationText)
-      : null,
-    BREAK_REMINDER_BANDS.includes(r.band) ? breakReminderHint(ctx) : null,
-    h('div', { class: 'hint', style: { marginTop: '10px' } }, `Confidence: ${r.confidence}`),
-    confidenceWhy(r),
   );
 }
 
-/**
- * Why the confidence isn't high: each unmet gate in the player's own numbers, plus the one
- * caveat that confidence tracks the recent windows, so a big history alone never raises it.
- * Nothing at all when the read is high or carries no gates (insufficient data, stale).
- */
-function confidenceWhy(r: ReadinessSummary): HTMLElement | null {
-  const unmet = r.confidenceGates.filter((g) => !g.met);
-  if (r.confidence === 'high' || unmet.length === 0) return null;
-  return h('div', { class: 'hint', style: { marginTop: '4px', lineHeight: '1.5' } },
-    h('div', null, `Not high yet: ${unmet.map((g) => g.label).join(' · ')}`),
-    h('div', { style: { marginTop: '2px' } },
-      `Confidence reflects your last ${READINESS_TUNING.acuteMentalDays}–${READINESS_TUNING.chronicDays} days of games, not your total history.`),
+/** The one step that would firm up the read, per unmet confidence gate. */
+const SHARPEN_STEP: Record<ReadinessSummary['confidenceGates'][number]['key'], string> = {
+  'active-days': 'it firms up as you play on more days.',
+  'comparable-games': 'it firms up as more of your games are tracked live instead of logged by hand.',
+  'winrate-sample': 'it firms up with a few more decided games on one account.',
+  'account-mix': 'it firms up as more of your games are on your main account.',
+};
+
+/** The score as a ring — fill = score out of 100, coloured by band. */
+function scoreRing(score: number | null, meta: { label: string; color: string }): HTMLElement {
+  const R = 44;
+  const C = 2 * Math.PI * R;
+  const filled = score === null ? 0 : Math.max(0, Math.min(100, score)) / 100;
+  const ns = 'http://www.w3.org/2000/svg';
+  const svg = document.createElementNS(ns, 'svg');
+  svg.setAttribute('viewBox', '0 0 100 100');
+  svg.setAttribute('class', 'readiness-ring-svg');
+  svg.setAttribute('aria-hidden', 'true');
+  const circle = (stroke: string, dash?: string): SVGCircleElement => {
+    const c = document.createElementNS(ns, 'circle');
+    c.setAttribute('cx', '50'); c.setAttribute('cy', '50'); c.setAttribute('r', String(R));
+    c.setAttribute('fill', 'none'); c.setAttribute('stroke', stroke); c.setAttribute('stroke-width', '8');
+    if (dash) { c.setAttribute('stroke-dasharray', dash); c.setAttribute('stroke-linecap', 'round'); c.setAttribute('transform', 'rotate(-90 50 50)'); }
+    return c;
+  };
+  svg.append(circle('var(--border)'));
+  if (filled > 0) svg.append(circle(meta.color, `${filled * C} ${C}`));
+  return h('div', { class: 'readiness-ring', role: 'img', 'aria-label': score === null ? meta.label : `Readiness ${score} — ${meta.label}` },
+    svg,
+    h('span', { class: 'readiness-ring-value mono', style: { color: score === null ? 'var(--muted)' : meta.color } }, score === null ? '–' : String(score)),
   );
+}
+
+/** "Why 79?" — the evidence behind the read, in a side panel. */
+function openWhyPanel(ctx: ViewContext): void {
+  const r = ctx.data.readiness;
+  const regime = REGIME_META[r.regime];
+  openDrawer(() => h('div', { class: 'stack', style: { gap: '14px' } },
+    h('div', { class: 'card-title', style: { fontSize: '16px' } }, r.score !== null && r.confidence !== 'low' ? `Why ${r.score}?` : 'Why this read?'),
+    showRegime(r.band) ? h('div', null, badge(regime.label, regime.kind)) : null,
+    whyCard(ctx, r),
+    subscoresCard(ctx),
+    r.confidenceGates.length
+      ? card({ title: 'How sure is this?', sub: `Confidence: ${r.confidence}` },
+          h('div', { class: 'stack', style: { gap: '6px', marginTop: '4px' } },
+            ...r.confidenceGates.map((g) => h('div', { class: 'hint', style: { lineHeight: '1.5' } }, `${g.met ? '✓' : '○'} ${g.label}`))),
+          h('div', { class: 'hint', style: { marginTop: '8px' } },
+            `Confidence reflects your last ${READINESS_TUNING.acuteMentalDays}–${READINESS_TUNING.chronicDays} days of games, not your total history.`))
+      : null,
+  ), { panelClass: 'drawer-panel--wide' });
 }
 
 /** Loaded / in-the-hole verdicts point at the break reminder — it's the lever
@@ -234,7 +275,7 @@ function breakReminderHint(ctx: ViewContext): HTMLElement {
 }
 
 function whyCard(ctx: ViewContext, r: ReadinessSummary): HTMLElement {
-  return card({ title: 'Why', actions: wikiButton(ctx, 'verdict') },
+  return card({ title: 'What stands out', actions: wikiButton(ctx, 'verdict') },
     r.signals.length
       ? h('div', { class: 'stack', style: { gap: '8px', marginTop: '4px' } },
           ...r.signals.map((s) => h('div', { style: { display: 'flex', alignItems: 'center', gap: '8px' } },
