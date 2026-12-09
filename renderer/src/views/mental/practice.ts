@@ -104,7 +104,7 @@ function targetRow(t: TargetSummary, exec: ExecutionTally | undefined): HTMLElem
     : t.attempts ? h('span', { class: 'u-dim' }, `${t.attempts} graded`) : h('span', { class: 'u-dim' }, 'not graded yet');
   return h('div', { class: 'practice-target-row' },
     h('div', { style: { minWidth: '0' } },
-      h('div', { style: { fontSize: '13px' } }, t.name, ' ', badge(t.mode === 'measured' ? '⚡ auto' : '◎ self', t.mode === 'measured' ? 'auto' : 'manual')),
+      h('div', { style: { fontSize: '13px' } }, t.name, ' ', badge(t.mode === 'measured' ? '⚡ measured' : '◎ rated by you', t.mode === 'measured' ? 'auto' : 'manual')),
       h('div', { class: 'mono u-dim', style: { fontSize: '10.5px', marginTop: '2px' } }, t.rule),
     ),
     // Self-rated: the execution score (partial = ½) over the range, on the

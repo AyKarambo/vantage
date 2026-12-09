@@ -70,11 +70,13 @@ export const duration = (minutes: number): string => {
 };
 
 /**
- * net(3) → "+3 net"; net(-4) → "−4 net" (wins − losses, signed via {@link signed}).
+ * net(3) → "3 more wins"; net(-4) → "4 more losses"; net(0) → "even" (n = wins − losses).
  * K7: this read as '-4 net' on Focus/Matches but 'net -4' on Overview and a
- * bare signed number on the Maps mode cards — one wording, one glyph.
+ * bare signed number on the Maps mode cards — one wording everywhere. It says
+ * what the number means instead of a "net" a newcomer has to look up.
  */
-export const net = (n: number): string => `${signed(n)} net`;
+export const net = (n: number): string =>
+  n === 0 ? 'even' : `${int(Math.abs(n))} more ${n > 0 ? 'win' : 'loss'}${Math.abs(n) === 1 ? '' : n > 0 ? 's' : 'es'}`;
 
 /** pts(18) → "+18 pts"; pts(-24) → "−24 pts" — a winrate-point delta (Mental's cost cards, target lift). */
 export const pts = (n: number): string => `${signed(n)} pts`;

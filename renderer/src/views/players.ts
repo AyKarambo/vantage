@@ -157,7 +157,11 @@ export function players(ctx: ViewContext): HTMLElement {
   const caret = hadFocus ? outgoing.selectionStart : null;
 
   const host = h('div', { class: 'view view--fill' });
-  const tableHost = h('div', null, h('div', { class: 'hint' }, 'Loading players…'));
+  // A flex column like the card around it, so `.view--fill .table-wrap` can
+  // shrink to the space left and scroll — as a plain block it took the table's
+  // full height and the card's overflow:hidden cut off the last rows.
+  const tableHost = h('div', { style: { display: 'flex', flexDirection: 'column', flex: '1 1 auto', minHeight: '0' } },
+    h('div', { class: 'hint' }, 'Loading players…'));
   const footNote = h('div', { class: 'hint', style: { marginTop: '8px' } });
   let sort = restoreSort();
   let minGames = minGamesPref();

@@ -222,7 +222,7 @@ function buildItems(ctx: ViewContext, extras: PaletteExtras): PaletteItem[] {
   for (const t of d.targets) {
     items.push({
       label: t.name,
-      hint: `${t.mode === 'measured' ? '⚡ measured' : '◎ self'}${t.archivedAt ? ' · archived' : !t.isActive ? ' · inactive' : ''}`,
+      hint: `${t.mode === 'measured' ? '⚡ measured' : '◎ rated by you'}${t.archivedAt ? ' · archived' : !t.isActive ? ' · inactive' : ''}`,
       group: 'Target',
       run: () => ctx.navigate('targetDetail', { targetId: t.id }),
     });

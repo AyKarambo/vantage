@@ -409,7 +409,7 @@ function buildForm(
     // all (L5) — the badge now names the day too once the instant isn't today.
     const ts = state.playedAt ?? Date.now();
     const when = isToday(ts) ? time(ts) : `${dateLong(ts)} · ${time(ts)}`;
-    render(timeBadgeHost, badge(`◎ manual · ${when}`, 'manual'));
+    render(timeBadgeHost, badge(`◎ logged by hand · ${when}`, 'manual'));
   };
   paintTime();
 

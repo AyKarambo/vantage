@@ -9,7 +9,7 @@
 import { h, applyStyle } from '../dom';
 import type { DashboardData, FocusEntry, FocusProgress } from '../../../src/shared/contract';
 import { MAP_MIN_GAMES } from '../../../src/core/analytics';
-import { pct, roleLabel, signed } from '../format';
+import { games, net, pct, roleLabel, signed } from '../format';
 import { PALETTE, wrColor } from '../theme';
 import { button, card, emptyState, pill, unlockHint } from '../components/primitives';
 import { TREND_META } from '../components/trendArrow';
@@ -27,9 +27,9 @@ export function focus(ctx: ViewContext): HTMLElement {
 
   return h('div', { class: 'view' },
     viewHead('Focus', 'The roles, heroes and maps that cost you the most points — work on these'),
-    focusSection(ctx, 'Roles', 'net = losses − wins · across your roles', roles),
-    focusSection(ctx, 'Heroes', 'net = losses − wins · across your heroes', heroes),
-    focusSection(ctx, 'Maps', 'net = losses − wins · across your maps', maps),
+    focusSection(ctx, 'Roles', 'across your roles, most costly first', roles),
+    focusSection(ctx, 'Heroes', 'across your heroes, most costly first', heroes),
+    focusSection(ctx, 'Maps', 'across your maps, most costly first', maps),
     items.length ? null : focusEmptyCard(ctx, d),
     card({ variant: 'glow', title: 'Build a focus routine' },
       h('p', { class: 'hint', style: { lineHeight: '1.6', margin: '0 0 12px' } },
@@ -71,7 +71,7 @@ function focusEmptyCard(ctx: ViewContext, d: DashboardData): HTMLElement {
         'See how close every map is on ', inlineLink('Maps', { onClick: () => ctx.navigate('maps') }), '.'),
     );
   }
-  return card({ title: 'Work on these' }, h('div', { class: 'empty empty--good' }, 'Nothing is net-losing right now — nice. 🎯'));
+  return card({ title: 'Work on these' }, h('div', { class: 'empty empty--good' }, 'Nothing is losing more than it wins right now — nice. 🎯'));
 }
 
 /** One dimension's card — omitted entirely when it has no net-losing entries, so an empty dimension doesn't waste a section on nothing. */
@@ -98,7 +98,7 @@ function focusRow(ctx: ViewContext, e: FocusEntry, maxNet: number): HTMLElement 
         trendPill(e),
       ),
       h('div', { style: { display: 'flex', gap: '12px', alignItems: 'baseline' } },
-        h('span', { class: 'is-loss mono', style: { fontSize: '13px' } }, `${signed(-e.net)} net`),
+        h('span', { class: 'is-loss mono', style: { fontSize: '13px' } }, net(-e.net)),
         // Net SR (C2) beside net wins — display only, the ranking stays raw
         // net (sample-aware deficit, H1); a 3-loss map at −60% and one at
         // −45% otherwise look identical on this row.
@@ -106,7 +106,7 @@ function focusRow(ctx: ViewContext, e: FocusEntry, maxNet: number): HTMLElement 
           ? h('span', { class: `mono ${e.srNet >= 0 ? 'is-win' : 'is-loss'}`, style: { fontSize: '11px' } }, `${signed(Math.round(e.srNet))}%`)
           : null,
         h('span', { class: 'mono', style: { color: wrColor(e.winrate) } }, pct(e.winrate)),
-        h('span', { class: 'u-dim', style: { fontSize: '11px' } }, `${e.games}g`),
+        h('span', { class: 'u-dim', style: { fontSize: '11px' } }, games(e.games)),
         e.progress || e.inPool === false ? null : practiceTargetButton(ctx, e.dimension, e.key),
       ),
     ),

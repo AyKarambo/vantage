@@ -25,7 +25,7 @@ import { QUEUE_OPTIONS, queueSessionNote, queueStickiness } from '../components/
 import { matchInTargetScope, parseMeasuredRule } from '../../../src/core/targets';
 import { classifyGameType } from '../../../src/core/matchFilter';
 import { dayKey, groupByDay, type DayGroup } from '../../../src/core/analytics';
-import { formatPlayedTime, prettyDay, relTime, roleLabel } from '../format';
+import { formatPlayedTime, games, prettyDay, relTime, roleLabel } from '../format';
 import { badge, button, card, chip, confirmButton, emptyState, resultPill, select } from '../components/primitives';
 import { targetGradeRow, mentalFlagsRow, quickGradeChip, type BoolFlagKey } from '../components/reviewControls';
 import { srDeltaInput, srModeToggle, rankEntry, placementPicker, suggestedSrDelta, type SrMode } from '../components/srControls';
@@ -345,7 +345,7 @@ const NO_READ_AGES: Array<{ label: string; minAgeDays: number }> = [
  * channel wiring shipped ahead of this button; this is what finally calls it.
  */
 function noReadAction(ctx: ViewContext): HTMLElement {
-  const btn = button('Mark older as no-read', {
+  const btn = button('Skip older games', {
     variant: 'ghost',
     title: 'Bulk-clear old tracked games from this inbox without grading them',
     onClick: () => openNoReadPopover(btn, ctx),
@@ -373,7 +373,7 @@ function openNoReadPopover(anchor: HTMLElement, ctx: ViewContext): void {
     const body = h('div', { class: 'stack', style: { gap: '10px', minWidth: '220px' } });
     const paint = (): void => {
       render(body,
-        h('div', { class: 'u-muted', style: { fontSize: '11px' } }, 'Mark older games as no-read'),
+        h('div', { class: 'u-muted', style: { fontSize: '11px' } }, 'Skip reviewing older games'),
         h('div', { class: 'stack', style: { gap: '4px' } },
           ...NO_READ_AGES.map((a) => chip(a.label, a.minAgeDays === minAgeDays, () => {
             minAgeDays = a.minAgeDays;
@@ -381,7 +381,7 @@ function openNoReadPopover(anchor: HTMLElement, ctx: ViewContext): void {
           }))),
         h('div', { class: 'hint' },
           count === null ? 'Counting…' : `This will clear ${count} game${count === 1 ? '' : 's'} from your inbox.`),
-        button('Mark as no-read', {
+        button('Skip these games', {
           variant: 'danger',
           disabled: count === null || count === 0,
           onClick: () => {
@@ -412,7 +412,7 @@ async function applyNoRead(ctx: ViewContext, minAgeDays: number): Promise<void> 
     return;
   }
   toast(
-    `Marked ${matchIds.length} game${matchIds.length === 1 ? '' : 's'} as no-read.`,
+    `Skipped ${games(matchIds.length)} — they stay in your history.`,
     {
       ttl: 12_000,
       action: {
@@ -448,9 +448,9 @@ function daySection(g: DayGroup<MatchRow>, itemByMatchId: Map<string, ReviewItem
   ];
 }
 
-/** A day header (R3): record + game count, a click anywhere to expand/collapse, and a "Mark as no-read" action for that day alone. */
+/** A day header (R3): record + game count, a click anywhere to expand/collapse, and a "Skip day" action for that day alone. */
 function reviewDayHeader(g: DayGroup<MatchRow>, open: boolean): HTMLElement {
-  const noRead = button('Mark as no-read', {
+  const noRead = button('Skip day', {
     variant: 'ghost',
     title: `Clear all ${g.items.length} of ${prettyDay(g.label)}'s games from the inbox without grading them`,
   });
@@ -489,7 +489,7 @@ async function markDayNoRead(g: DayGroup<MatchRow>): Promise<void> {
   }
   await store.refresh();
   toast(
-    `Marked ${matchIds.length} game${matchIds.length === 1 ? '' : 's'} as no-read — ${prettyDay(g.label)}`,
+    `Skipped ${games(matchIds.length)} — ${prettyDay(g.label)}`,
     {
       ttl: 12_000,
       action: {
@@ -935,7 +935,7 @@ function expanded(
 
   const el = card({ variant: 'raised', class: 'review-card' },
     h('div', { class: 'review-card-head' },
-      h('span', { class: 'badge badge--auto' }, '⚡ auto'),
+      h('span', { class: 'badge badge--auto' }, '⚡ tracked'),
       resultPill(m.result),
       h('span', { style: { fontSize: '13.5px', fontWeight: '600' } }, m.map),
       h('span', { class: 'u-dim', style: { fontSize: '12px' } },

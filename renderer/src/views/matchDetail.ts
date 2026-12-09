@@ -897,7 +897,7 @@ function buildMatchEditor(
       const ts = isManual ? playedAt : d.timestamp;
       const when = isToday(ts) ? time(ts) : `${dateLong(ts)} · ${time(ts)}`;
       render(timeBadgeHost,
-        badge(`${d.source === 'gep' ? '⚡ auto' : '◎ manual'} · ${when}`, d.source === 'gep' ? 'auto' : 'manual'),
+        badge(`${d.source === 'gep' ? '⚡ tracked' : '◎ logged by hand'} · ${when}`, d.source === 'gep' ? 'auto' : 'manual'),
         d.factsEditedAt != null ? editedPill() : null,
       );
     };

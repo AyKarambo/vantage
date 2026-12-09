@@ -86,7 +86,7 @@ describe('coachHeadline', () => {
     });
     const headline = coachHeadline(d);
     expect(headline.source).toBe('focus');
-    expect(headline.text).toBe('Support is costing you 8 net losses over 40 games this range.');
+    expect(headline.text).toBe('Support is costing you — 8 more losses in 40 games this range.');
   });
 
   it('ignores a role deficit under the sample floor', () => {

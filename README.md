@@ -10,7 +10,7 @@ cloud-synced folder or with **Settings → Data → Export backup**.
 
 The visual design follows the **Vantage — Aurora** direction: a near-black canvas,
 an aurora-purple accent, Geist / Geist Mono type, and a data model that separates
-**⚡ auto-detected** signals (result · map · hero) from **◎ manual** ones (tilt ·
+**⚡ tracked** signals (result · map · hero) from **◎ logged-by-hand** ones (tilt ·
 comms · toxicity · leavers · your improvement target).
 
 ## Screens
@@ -181,7 +181,7 @@ account's per-role lines beneath it.
   match is **editable** from here — both hand-logged and auto-tracked matches, down to
   their game facts (result, map, role, heroes) and their manual layer (mental flags,
   leaver-team, SR %, target grades). Correcting a game fact the feed got wrong on an
-  auto-tracked match keeps its ⚡ auto provenance and tags it **edited**. The row's
+  auto-tracked match keeps its ⚡ tracked provenance and tags it **edited**. The row's
   **⋯ menu** carries the same actions without opening the row first: **Open match**, an
   ungraded game's own **Grade on Review** straight into its Review card, **Edit match…**,
   and Delete — a two-click confirm that names the match. When the feed invents a game
@@ -202,7 +202,7 @@ account's per-role lines beneath it.
   matches at/after your anchor, and **reconstructed backward** (best-effort) for older
   ones, so a past game no longer just echoes today's rank.
   The editor no longer trails the log card either (L5): the same sticky header (title, a
-  read-only map · role label, the `⚡ auto`/`◎ manual · <when>` badge plus the **edited**
+  read-only map · role label, the `⚡ tracked`/`◎ logged by hand · <when>` badge plus the **edited**
   pill, and a real ✕ close), `Enter`/`Ctrl+Enter` to save (no "save & next" here, so
   `Ctrl+Enter` just saves too rather than doing nothing), and `↑`/`↓` + `H`/`P`/`M` to
   grade whichever target row is focused — all built from the exact same shared pieces the
@@ -353,7 +353,7 @@ account's per-role lines beneath it.
   results, or your play? — gated on 8 rated games each side before it says so, a plain
   "N-point gap, needs 8 per side" below that instead (F6) — also click-through to that day's
   matches). Per-hero and per-map
-  average self-ratings also appear as **RTG** columns on the Heroes and Maps tables. Two more
+  average self-ratings also appear as **Rating** columns on the Heroes and Maps tables. Two more
   splits answer questions the data already had but nothing showed (H9): **Close games** (win rate on a one-round margin vs a
   two-or-more-round blowout, Control/Clash/Flashpoint only — a clutch/mental read distinct from
   fundamentals), and **Game length** (Short/Typical/Long, tercile boundaries computed per mode
@@ -433,7 +433,7 @@ account's per-role lines beneath it.
   always-visible inbox of ungraded games, independent of the global filters, **grouped by day**
   ("Yesterday · 2 games · 1-1") — today's games stay open by default, older days collapse to a
   one-line header you expand when you're ready for them, and each header carries its own
-  **Mark as no-read**. Rows and cards name the **account** the game was played on, and the
+  **Skip day**. Rows and cards name the **account** the game was played on, and the
   skill-rating section says which track its ±% moves — useful the moment you're tracking more
   than one account. The subtitle turns into a live "**7 of 12 graded this session**" counter the
   moment you start working through a backlog. Each collapsed row carries **inline quick-grade
@@ -445,7 +445,7 @@ account's per-role lines beneath it.
   skip, `T`/`X` toggle Tilt/Toxic mates). A game that never should have been tracked can be
   **deleted** straight from its grading card instead of graded — distinct from the "Not a real
   match" dismiss above it, which drops a *held* match that never entered history. A deep
-  backlog doesn't have to be graded one card at a time: **Mark older as no-read** bulk-clears
+  backlog doesn't have to be graded one card at a time: **Skip older games** bulk-clears
   everything past an age cutoff (1 day / 7 days / all of it) with a live preview of how many
   that will affect, and a 12-second **Undo**. The sidebar's Review count is scoped to the last
   7 days — not the lifetime backlog, which would only ever grow — with the full total in its

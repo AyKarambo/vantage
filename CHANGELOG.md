@@ -72,6 +72,11 @@ Releases before 0.32.0 predate this file. Their notes are auto-generated per PR 
 
 ### Changed
 
+- **Plain words instead of shorthand.** "−16 net" now reads "16 more losses", game counts say "44 games"
+  instead of "44g", the Heroes columns are spelled out (Elims, Deaths, Damage, Rating … instead of E/10, D/10,
+  DMG/10, RTG), and the ⚡/◎ badges say what they mean: **measured** or **rated by you** on targets, **tracked**
+  or **logged by hand** on matches. Review’s “Mark as no-read” is now **Skip**, the Overview streak tile says
+  “won your last game” instead of “ride it”, and an estimated rank names the full rank underneath.
 - **Notion sync is hidden.** The Notion screen, its tray items and the onboarding step are gone, and
   Vantage no longer connects to Notion at startup. Your data stays in the data folder; for an off-machine
   copy, point it at OneDrive or Dropbox (Settings → Data storage) or use **Export backup**.
@@ -85,6 +90,8 @@ Releases before 0.32.0 predate this file. Their notes are auto-generated per PR 
 
 ### Fixed
 
+- **The Players list shows every player again.** In a normal-sized window the table was cut off after about a
+  dozen rows, and the rest, plus the “All 20 shown” note, couldn’t be scrolled to. It now scrolls inside its card.
 - **No more "Not a real match?" for the Practice Range.** Practice Range, tutorial, vs. AI, Hero Mastery,
   deathmatch and arcade games no longer land in Review asking for a result. Live still shows them while you
   play.
