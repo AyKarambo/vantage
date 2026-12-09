@@ -1712,7 +1712,7 @@ table.factor-table td.num {
 .sidebar-foot {
   flex: 0 0 auto;
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-template-columns: minmax(0, 1fr);
   gap: 2px;
   margin-top: 8px;
   padding-top: 8px;
@@ -1763,8 +1763,36 @@ table.factor-table td.num {
   font-size: 10px;
   line-height: 1.2;
 }
-.sidebar.is-collapsed .sidebar-foot {
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+/* The Settings & help button (UX board 01): one entry, so the error dot
+   from Logs sits on it, right-aligned like the Review badge. */
+.sidebar-more {
+  position: relative;
+}
+.sidebar-more .nav-live-dot {
+  margin-left: auto;
+}
+/* On the rail it keeps its words under the icon, like every nav item. */
+.sidebar.is-collapsed .sidebar-more {
+  flex-direction: column;
+  justify-content: center;
+  gap: 3px;
+  padding: 7px 0 6px;
+  border-left: 0;
+}
+.sidebar.is-collapsed .sidebar-more .nav-label {
+  display: block;
+  font-size: 10px;
+  line-height: 1.2;
+  text-align: center;
+}
+.sidebar.is-collapsed .sidebar-more .nav-live-dot {
+  position: absolute;
+  top: 5px;
+  right: 12px;
+}
+.acct-menu-item.more-menu-item {
+  grid-template-columns: 22px minmax(0, 1fr) auto;
+  align-items: center;
 }
 .sidebar.is-collapsed .nav-foot-item .nav-label {
   display: none;
@@ -1772,7 +1800,8 @@ table.factor-table td.num {
 /* A very low window (the 960×640 minimum at 130 % text) has no room for a word
    under each icon — six icons still fit without scrolling, and each keeps its title. */
 @media (max-height: 600px) {
-  .sidebar.is-collapsed .sidebar-nav .nav-label {
+  .sidebar.is-collapsed .sidebar-nav .nav-label,
+  .sidebar.is-collapsed .sidebar-more .nav-label {
     display: none;
   }
   .sidebar.is-collapsed .sidebar-nav .nav-item {

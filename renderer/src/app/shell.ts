@@ -892,13 +892,13 @@ export class App {
       for (const v of entry.views) this.navButtons.set(v, btn);
       return btn;
     });
-    const footButtons = SIDEBAR_FOOTER.map((id) => {
-      const item = NAV_ITEMS.get(id)!;
-      const label = id === 'faq' ? 'Help' : item.label;
-      const btn = navButton('nav-foot-item', label, item.icon, screenTitle({ ...item, label }), () => store.setView(id));
-      this.navButtons.set(id, btn);
-      return btn;
-    });
+    // One menu instead of four loose icons (UX board 01): Settings, Help,
+    // Logs and About live behind a single labelled button, which lights up
+    // while any of them is open and carries the Logs error dot.
+    const footBtn = navButton('nav-item sidebar-more', 'Settings & help', settingsIcon,
+      'Settings, Help, Logs, About', () => this.openMoreMenu(footBtn));
+    footBtn.setAttribute('aria-haspopup', 'menu');
+    for (const id of SIDEBAR_FOOTER) this.navButtons.set(id, footBtn);
     render(
       this.sidebarHost,
       this.accountChip,
@@ -909,7 +909,7 @@ export class App {
       h('nav', { class: 'sidebar-nav' }, ...mainButtons),
       this.sessionCardEl,
       // Last on purpose: always in view below the session card, never under it.
-      h('nav', { class: 'sidebar-foot', 'aria-label': 'App' }, ...footButtons),
+      h('nav', { class: 'sidebar-foot', 'aria-label': 'App' }, footBtn),
     );
     this.applyCollapsed();
     this.sidebarBuilt = true;
@@ -1025,6 +1025,7 @@ export class App {
     if (!btn) return;
     const existing = btn.querySelector('.nav-live-dot');
     const title = `${stats.errors} error${stats.errors === 1 ? '' : 's'} logged this session`;
+    this.logErrors = stats.errors;
     if (stats.errors > 0 && existing) {
       existing.setAttribute('title', title);
     } else if (stats.errors > 0) {
@@ -1058,6 +1059,35 @@ export class App {
     } else {
       existing?.remove();
     }
+  }
+
+  /** Errors logged this session — the Logs entry of the Settings & help menu names the count. */
+  private logErrors = 0;
+
+  /** The sidebar's Settings & help menu (UX board 01). */
+  private openMoreMenu(anchor: HTMLElement): void {
+    const active = store.get().view;
+    openPopover(anchor, (close) => {
+      const item = (id: ViewId, label: string, hint: string | null): HTMLElement => {
+        const nav = NAV_ITEMS.get(id)!;
+        return h('button', {
+          class: `acct-menu-item more-menu-item${active === id ? ' is-active' : ''}`,
+          role: 'menuitem',
+          on: { click: () => { close(); store.setView(id); } },
+        },
+          h('span', { class: 'nav-icon' }, typeof nav.icon === 'string' ? nav.icon : nav.icon()),
+          h('span', { class: 'acct-menu-name' }, label),
+          hint ? h('span', { class: 'acct-menu-rank u-dim' }, hint) : null,
+        );
+      };
+      const errors = this.logErrors;
+      return h('div', { class: 'acct-menu', role: 'menu' },
+        item('settings', 'Settings', 'accounts, coaching, appearance'),
+        item('faq', 'Help', 'how Vantage works'),
+        item('logs', 'Logs', errors ? `${errors} error${errors === 1 ? '' : 's'} this session` : null),
+        item('about', 'About', 'version, report a bug'),
+      );
+    });
   }
 
   /** The top-left chip's account switcher: scope the dashboard to an account (or all), or jump to account management. */

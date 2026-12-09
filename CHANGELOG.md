@@ -86,6 +86,9 @@ Releases before 0.32.0 predate this file. Their notes are auto-generated per PR 
 
 - **Settings › Accounts is one row per account.** Each row shows the name, games and ranks; **Details ›** opens a
   panel with Manage ranks, Rename, and — in a red area at the bottom — Forget name (with Undo) or Delete.
+- **One "Settings & help" button instead of four icons.** The bottom of the sidebar now has a single labelled
+  button that opens Settings, Help, Logs and About, each with a one-line hint. It lights up while one of them is open
+  and carries the Logs error dot.
 - **Loading looks like what's coming.** The hero panel, a match, player history, the Players list and Settings ›
   Accounts show grey placeholder lines while they load instead of a bare "Loading…". "Show older games", the
   previous/next day buttons and "Skip these games" now say why when they're greyed out.
