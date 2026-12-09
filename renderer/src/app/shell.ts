@@ -150,7 +150,7 @@ const NAV: Array<{ group: string; items: NavItem[] }> = [
       // Digits are pinned per screen (see NavItem.key), so this list can be
       // reordered or added to without moving anyone's muscle memory. Players
       // takes Ctrl+0 — the tenth key — rather than displacing Maps..Trends.
-      { id: 'overview', label: 'Overview', icon: overviewIcon, key: 1 },
+      { id: 'overview', label: 'Home', icon: overviewIcon, key: 1 },
       { id: 'live', label: 'Live', icon: liveIcon, key: 2 },
     ],
   },
@@ -197,6 +197,28 @@ const NAV: Array<{ group: string; items: NavItem[] }> = [
   },
 ];
 
+/**
+ * Screens that share one sidebar entry and switch with tabs at the top of the
+ * page (UX board 01): the sidebar names a handful of places instead of every
+ * screen, so a newcomer doesn't have to learn what Focus, Targets, Mental and
+ * Readiness each are before finding their way around. `NAV` above stays the
+ * registry of every screen — the palette and the Ctrl+digit keys still list
+ * them one by one.
+ */
+interface NavSection { label: string; icon: () => Node; views: ViewId[] }
+const SECTIONS: NavSection[] = [
+  { label: 'Improve', icon: focusIcon, views: ['focus', 'targets', 'mental', 'readiness'] },
+  { label: 'Stats', icon: trendsIcon, views: ['heroes', 'maps', 'trends', 'players'] },
+];
+
+/** The sidebar, top to bottom: the places you go every day … */
+const SIDEBAR_MAIN: Array<ViewId | NavSection> = ['overview', 'live', 'review', 'matches', ...SECTIONS];
+/** … and, in a compact row at the bottom that nothing covers, the ones you rarely need. */
+const SIDEBAR_FOOTER: ViewId[] = ['settings', 'faq', 'logs', 'about'];
+
+const NAV_ITEMS = new Map(NAV.flatMap((g) => g.items).map((i) => [i.id, i]));
+const sectionOf = (view: ViewId): NavSection | undefined => SECTIONS.find((s) => s.views.includes(view));
+
 export class App {
   private readonly sidebarHost = h('aside', { class: 'sidebar' });
   // Persistent sidebar nodes. The sidebar is built once and then mutated in
@@ -225,7 +247,10 @@ export class App {
     h('div', { class: 'row-main' }, this.accountNameEl, this.accountSubEl),
     h('span', { class: 'u-dim', style: { fontSize: '11px' } }, '▾'),
   );
+  /** Each screen's sidebar button — a section's screens all map to its one entry. */
   private readonly navButtons = new Map<ViewId, HTMLButtonElement>();
+  /** The screen each section last showed, so its sidebar entry returns there. */
+  private readonly lastInSection = new Map<NavSection, ViewId>();
   private readonly sessionBody = h('div');
   private readonly sessionCardEl = h('div', { class: 'sidebar-session' },
     h('div', { class: 'nav-group' }, 'Current session'),
@@ -499,6 +524,33 @@ export class App {
 
   /** The routed view, or — for a Pro screen without access — its lock page / demo preview. */
   private renderView(state: AppState): HTMLElement {
+    const el = this.renderScreen(state);
+    const section = sectionOf(DETAIL_PARENT[state.view as keyof typeof DETAIL_PARENT] ?? state.view);
+    if (section) el.prepend(this.sectionTabs(section, state));
+    return el;
+  }
+
+  /** The tab strip above a section's screens — the sidebar names the section, these the screens in it. */
+  private sectionTabs(section: NavSection, state: AppState): HTMLElement {
+    const active = DETAIL_PARENT[state.view as keyof typeof DETAIL_PARENT] ?? state.view;
+    const access = state.data?.pro;
+    return h('div', { class: 'section-tabs', role: 'tablist', 'aria-label': section.label },
+      ...section.views.map((v) => {
+        const item = NAV_ITEMS.get(v)!;
+        return h('button', {
+          class: `section-tab${v === active ? ' is-active' : ''}`,
+          role: 'tab',
+          'aria-selected': v === active ? 'true' : 'false',
+          title: item.key !== undefined ? `${item.label} · ${comboLabel(`ctrl+${item.key}`)}` : item.label,
+          on: { click: () => store.setView(v) },
+        },
+          item.label,
+          access && showsProBadge(v, access) ? h('span', { class: 'nav-badge nav-badge--pro' }, 'PRO') : null,
+        );
+      }));
+  }
+
+  private renderScreen(state: AppState): HTMLElement {
     const ctx = this.context();
     const pro = proViewOf(state.view);
     const locked = isLockedView(state.view, ctx.data.pro);
@@ -531,6 +583,8 @@ export class App {
   /** The "PRO" badge on the Pro screens' nav items, mutated in place like the Review badge. */
   private updateProBadges(access: ProAccess | undefined): void {
     for (const [id, btn] of this.navButtons) {
+      // A section's entry stands for several screens — its tabs carry the PRO marks.
+      if (btn.dataset.section) continue;
       const show = !!access && showsProBadge(id, access);
       const existing = btn.querySelector<HTMLElement>('.nav-badge--pro');
       if (show && !existing) btn.append(h('span', { class: 'nav-badge nav-badge--pro', title: 'Part of Vantage Pro' }, 'PRO'));
@@ -777,7 +831,10 @@ export class App {
     // DETAIL_PARENT rather than a second hand-written branch chain, so the
     // parenting is expressed exactly once (it also drives relaunch restore).
     const activeNav: ViewId = DETAIL_PARENT[state.view as keyof typeof DETAIL_PARENT] ?? state.view;
-    for (const [id, btn] of this.navButtons) btn.classList.toggle('is-active', id === activeNav);
+    const activeBtn = this.navButtons.get(activeNav);
+    for (const btn of new Set(this.navButtons.values())) btn.classList.toggle('is-active', btn === activeBtn);
+    const section = sectionOf(activeNav);
+    if (section) this.lastInSection.set(section, activeNav);
     this.updateReviewBadge(pendingReviews, d?.pendingReviews ?? 0, d?.isSample ?? false);
     this.updateProBadges(d?.pro);
 
@@ -801,32 +858,47 @@ export class App {
     // app's own 1300×840 spec size the nav is already taller than the space it
     // has, so the session card was being pushed straight down over the status
     // bar. Every nav item added since made that worse, and would again.
-    const navChildren: Array<Node> = [];
-    for (const section of NAV) {
-      navChildren.push(h('div', { class: 'nav-group' }, section.group));
-      for (const item of section.items) {
-        const btn = h('button', {
-          class: 'nav-item',
-          // Always set, not only while collapsed: the rail hides the label, and
-          // a title that appears and disappears with the rail is a title nobody
-          // learns to expect. Names the Ctrl+digit too (K6) — collapsed, the
-          // rail shows nothing else that could teach it, so hovering used to be
-          // the only way to learn which icon Trends even was, let alone its
-          // shortcut.
-          title: item.key !== undefined ? `${item.label} · ${comboLabel(`ctrl+${item.key}`)}` : item.label,
-          on: { click: () => store.setView(item.id) },
-        },
-          // icon is a text glyph or an SVG-node factory — a fresh instance per
-          // call, since the same factory also builds the palette's copy (K6).
-          h('span', { class: 'nav-icon' }, typeof item.icon === 'string' ? item.icon : item.icon()),
-          // Wrapped rather than a bare text node so the rail can hide the words
-          // without hiding the icon beside them.
-          h('span', { class: 'nav-label' }, item.label),
-        );
+    const navButton = (cls: string, label: string, icon: string | (() => Node), title: string, onClick: () => void): HTMLButtonElement =>
+      h('button', {
+        class: cls,
+        // Always set, not only while collapsed: the rail shrinks the label, and
+        // a title that appears and disappears with the rail is a title nobody
+        // learns to expect. Names the Ctrl+digit too (K6).
+        title,
+        on: { click: onClick },
+      },
+        // icon is a text glyph or an SVG-node factory — a fresh instance per
+        // call, since the same factory also builds the palette's copy (K6).
+        h('span', { class: 'nav-icon' }, typeof icon === 'string' ? icon : icon()),
+        // Wrapped rather than a bare text node so the rail can restyle the
+        // words without touching the icon beside them.
+        h('span', { class: 'nav-label' }, label),
+      );
+    const screenTitle = (item: NavItem): string =>
+      item.key !== undefined ? `${item.label} · ${comboLabel(`ctrl+${item.key}`)}` : item.label;
+
+    const mainButtons = SIDEBAR_MAIN.map((entry) => {
+      if (typeof entry === 'string') {
+        const item = NAV_ITEMS.get(entry)!;
+        const btn = navButton('nav-item', item.label, item.icon, screenTitle(item), () => store.setView(item.id));
         this.navButtons.set(item.id, btn);
-        navChildren.push(btn);
+        return btn;
       }
-    }
+      // A section opens wherever you last were inside it.
+      const btn = navButton('nav-item', entry.label, entry.icon,
+        `${entry.label} — ${entry.views.map((v) => NAV_ITEMS.get(v)!.label).join(', ')}`,
+        () => store.setView(this.lastInSection.get(entry) ?? entry.views[0]));
+      btn.dataset.section = entry.label;
+      for (const v of entry.views) this.navButtons.set(v, btn);
+      return btn;
+    });
+    const footButtons = SIDEBAR_FOOTER.map((id) => {
+      const item = NAV_ITEMS.get(id)!;
+      const label = id === 'faq' ? 'Help' : item.label;
+      const btn = navButton('nav-foot-item', label, item.icon, screenTitle({ ...item, label }), () => store.setView(id));
+      this.navButtons.set(id, btn);
+      return btn;
+    });
     render(
       this.sidebarHost,
       this.accountChip,
@@ -834,9 +906,10 @@ export class App {
       // harder-to-miss target than a small corner glyph, and it reads as the
       // seam between "who I am" and "where I'm going" that it actually is.
       this.collapseToggle,
-      h('nav', { class: 'sidebar-nav' }, ...navChildren),
-      // Last on purpose: the session card is the bottom-most thing in the sidebar.
+      h('nav', { class: 'sidebar-nav' }, ...mainButtons),
       this.sessionCardEl,
+      // Last on purpose: always in view below the session card, never under it.
+      h('nav', { class: 'sidebar-foot', 'aria-label': 'App' }, ...footButtons),
     );
     this.applyCollapsed();
     this.sidebarBuilt = true;

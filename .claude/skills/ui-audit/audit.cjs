@@ -84,14 +84,18 @@ async function closeOverlays(win) {
 }
 
 /** Every state to audit: each nav view, each of its head tabs, plus key overlays. */
+const NAV_SEL = '.sidebar-nav .nav-item, .sidebar-foot .nav-foot-item';
 async function states(win) {
-  const navs = await js(win, `[...document.querySelectorAll('.nav-item')].map(n => n.textContent.trim().replace(/\\s*\\d+$/, ''))`);
-  const list = [];
-  navs.forEach((name, i) => {
-    if (ONLY && !ONLY.includes(name.toLowerCase())) return;
-    list.push({ name: name.toLowerCase(), go: `document.querySelectorAll('.nav-item')[${i}].click()` });
-  });
-  return list;
+  const navs = await js(win, `[...document.querySelectorAll('${NAV_SEL}')].map(n => (n.querySelector('.nav-label') ?? n).textContent.trim())`);
+  return navs.map((name, i) => ({ name: name.toLowerCase(), go: `document.querySelectorAll('${NAV_SEL}')[${i}].click()` }));
+}
+
+/** The screens behind one sidebar entry: each section tab (Improve › Focus …), or the entry itself. */
+async function screensOf(win, entry) {
+  const tabs = await js(win, `[...document.querySelectorAll('.section-tab')].map(b => b.firstChild.textContent.trim())`);
+  return tabs.length
+    ? tabs.map((t, i) => ({ name: slug(t), go: `document.querySelectorAll('.section-tab')[${i}].click()` }))
+    : [{ name: entry.name, go: null }];
 }
 
 async function auditState(win, size, name) {
@@ -115,9 +119,13 @@ async function runSize(win, size) {
   win.webContents.setZoomFactor(size.zoom);
   await settle(win);
   const all = [];
-  for (const s of await states(win)) {
-    await closeOverlays(win);
-    await js(win, `${s.go}; true`);
+  for (const entry of await states(win)) {
+   await closeOverlays(win);
+   await js(win, `${entry.go}; true`);
+   await settle(win);
+   for (const s of await screensOf(win, entry)) {
+    if (ONLY && !ONLY.includes(s.name)) continue;
+    if (s.go) await js(win, `${s.go}; true`);
     all.push(...(await auditState(win, size, s.name)));
     // Head tabs (segmented controls in the view header) are separate screens.
     const tabs = await js(win, `[...document.querySelectorAll('.view-head .segmented-opt')].map(b => b.textContent.trim())`);
@@ -127,6 +135,7 @@ async function runSize(win, size) {
     }
     // Some head tabs are modes (Matches › Training) — put them back.
     if (tabs.length > 1) await js(win, `document.querySelectorAll('.view-head .segmented-opt')[0].click(); true`);
+   }
   }
   // Overlays: Log match, command palette, first match detail.
   const overlays = [
