@@ -120,7 +120,9 @@ export function heroes(ctx: ViewContext): HTMLElement {
       value: layout,
       onChange: (v) => { prefs.set('heroesLayout', v); store.rerender(); },
     }),
-    layout === 'table' ? columnsButton(columns, hiddenCols) : null,
+    // Always there (disabled on cards) so switching layout never shifts the
+    // switch you just clicked out from under the pointer.
+    columnsButton(columns, hiddenCols, layout === 'table'),
     h('span', { class: 'u-dim', style: { fontSize: '11px' } }, 'min. games'),
     ...MIN_GAMES_STEPS.map((n) =>
       chip(`${n}+`, minGames === n, () => {
@@ -312,8 +314,8 @@ function heroCard(ctx: ViewContext, r: HeroSummary): HTMLElement {
 }
 
 /** The full table's "Columns" menu — switch off what you never read; Hero always stays. */
-function columnsButton(columns: Array<Column<HeroSummary>>, hiddenCols: Set<string>): HTMLElement {
-  const btn = button('Columns', { variant: 'ghost' });
+function columnsButton(columns: Array<Column<HeroSummary>>, hiddenCols: Set<string>, enabled: boolean): HTMLElement {
+  const btn = button('Columns', { variant: 'ghost', disabled: !enabled, title: enabled ? undefined : 'Choose columns in the Full table' });
   btn.addEventListener('click', () => {
     openPopover(btn, () => h('div', { class: 'stack', style: { gap: '6px', minWidth: '180px' } },
       h('div', { class: 'field-label' }, 'Show columns'),
