@@ -1894,3 +1894,75 @@ table.factor-table td.num {
   line-height: 1.5;
   margin-top: 6px;
 }
+
+/* Heroes (UX board 06): verdict cards by default, the full table one switch away. */
+.hero-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 12px;
+}
+.hero-card {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  text-align: left;
+  padding: 14px 16px;
+  border-radius: var(--radius, 12px);
+  border: 1px solid var(--border);
+  background: var(--card);
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+  transition: border-color var(--dur) var(--ease), background var(--dur) var(--ease);
+}
+.hero-card:hover,
+.hero-card:focus-visible {
+  border-color: var(--accent-soft-2, var(--accent));
+}
+.hero-card-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.hero-card-name {
+  font-size: 15px;
+  font-weight: 600;
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.hero-card-stats {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+}
+.hero-card-wr {
+  font-size: 24px;
+  font-weight: 700;
+}
+.hero-card-verdict {
+  font-size: 12.5px;
+  line-height: 1.45;
+  color: var(--text-2, var(--muted));
+}
+/* Full table: the hero name stays put while the stats scroll sideways. */
+.heroes-table table.data th:first-child,
+.heroes-table table.data td:first-child {
+  position: sticky;
+  left: 0;
+  z-index: 1;
+  background: var(--card);
+}
+.heroes-table table.data th:first-child {
+  z-index: 2;
+}
+.columns-opt {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  min-height: 26px;
+  cursor: pointer;
+}

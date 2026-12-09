@@ -1,12 +1,18 @@
-/** Heroes — the exact per-hero table, with a click-through drill-down drawer. */
+/**
+ * Heroes — verdict cards by default (UX board 06): winrate, games and one
+ * sentence per hero, sorted by what helps most; the exact per-hero table
+ * (sticky name column, a "Columns" menu) one switch away. Both open the
+ * same drill-down drawer.
+ */
 import { h, render } from '../dom';
 import type { HeroDetail, HeroSummary } from '../../../src/shared/contract';
 import { bridge } from '../bridge';
-import { duration, fmt, fmt1, games, int, pct, roleLabel, signed } from '../format';
+import { duration, fmt, fmt1, games, int, net, pct, roleLabel, signed, winrateVerdict } from '../format';
 import { PALETTE, wrColor } from '../theme';
 import { prefs } from '../prefs';
 import { store } from '../store';
-import { card, chip, emptyState, resultPill, statBox } from '../components/primitives';
+import { button, card, chip, emptyState, resultPill, segmented, statBox } from '../components/primitives';
+import { openPopover } from '../components/popover';
 import { roleIcon } from '../components/roleIcon';
 import { dataTable, type Column } from '../components/table';
 import { infoTip } from '../components/infoTip';
@@ -93,6 +99,10 @@ export function heroes(ctx: ViewContext): HTMLElement {
     },
   ];
 
+  const layout = prefs.get('heroesLayout') ?? 'cards';
+  const hiddenCols = new Set(prefs.get('heroHiddenColumns') ?? []);
+  const shownColumns = columns.filter((c) => c.key === 'hero' || !hiddenCols.has(c.key));
+
   const minGames = prefs.get('minGames') ?? 1;
   // A cross-link (the Overview Heroes card, O3) must always land, even on a
   // hero below the persisted floor — scoped to just this visit, same
@@ -104,7 +114,13 @@ export function heroes(ctx: ViewContext): HTMLElement {
   const hidden = ctx.data.heroStats.length - rows.length;
   const hint = worstHeroHint(ctx);
 
-  const minGamesChips = h('div', { style: { display: 'flex', gap: '6px', alignItems: 'center' } },
+  const minGamesChips = h('div', { style: { display: 'flex', gap: '6px', alignItems: 'center', flexWrap: 'wrap' } },
+    segmented({
+      options: [{ value: 'cards', label: 'Cards' }, { value: 'table', label: 'Full table' }],
+      value: layout,
+      onChange: (v) => { prefs.set('heroesLayout', v); store.rerender(); },
+    }),
+    layout === 'table' ? columnsButton(columns, hiddenCols) : null,
     h('span', { class: 'u-dim', style: { fontSize: '11px' } }, 'min. games'),
     ...MIN_GAMES_STEPS.map((n) =>
       chip(`${n}+`, minGames === n, () => {
@@ -122,14 +138,16 @@ export function heroes(ctx: ViewContext): HTMLElement {
     ),
   );
 
-  const view = h('div', { class: 'view view--fill view--wide' },
-    viewHead('Heroes',
-      `Exact stats, per 10 minutes played · click a hero to drill down${hidden > 0 ? ` · ${hidden} low-sample hidden` : ''}`,
-      minGamesChips),
+  const subtitle = layout === 'cards'
+    ? `What helps you most comes first · click a hero to drill down${hidden > 0 ? ` · ${hidden} low-sample hidden` : ''}`
+    : `Exact stats, per 10 minutes played · click a hero to drill down${hidden > 0 ? ` · ${hidden} low-sample hidden` : ''}`;
+  const view = h('div', { class: layout === 'cards' ? 'view view--wide' : 'view view--fill view--wide' },
+    viewHead('Heroes', subtitle, minGamesChips),
     hint ? h('div', { class: 'hint', style: { margin: '0 0 8px' } }, hint) : null,
-    card({ class: 'card--flush', style: { padding: '4px 10px 10px' } },
+    layout === 'cards' && rows.length ? heroCards(ctx, rows) : null,
+    layout === 'cards' && rows.length ? null : card({ class: 'card--flush heroes-table', style: { padding: '4px 10px 10px' } },
       dataTable({
-        columns,
+        columns: shownColumns,
         rows,
         initialSort: { key: 'games', dir: -1 },
         persistSortAs: 'heroSort',
@@ -158,7 +176,7 @@ export function heroes(ctx: ViewContext): HTMLElement {
   );
   if (highlight) {
     setTimeout(() => {
-      const target = [...view.querySelectorAll('table.data tbody tr td:first-child')]
+      const target = [...view.querySelectorAll('table.data tbody tr td:first-child, .hero-card-name')]
         .find((el) => el.textContent?.trim() === highlight);
       if (target instanceof HTMLElement) {
         target.scrollIntoView({ block: 'center' });
@@ -255,6 +273,62 @@ function formStrip(s: HeroSummary | null): HTMLElement | null {
       ? h('span', { class: 'u-dim mono', style: { fontSize: '11px' } }, `${signed(s.form.deltaPp)}pp vs range`)
       : null,
   );
+}
+
+/** Under this many credited games a card says "too few games" instead of a verdict. */
+const CARD_MIN_GAMES = 3;
+
+/**
+ * The card grid: each hero's winrate, games and a one-sentence verdict,
+ * sorted by what helps most (wins minus losses), too-small samples last.
+ */
+function heroCards(ctx: ViewContext, rows: HeroSummary[]): HTMLElement {
+  const sorted = [...rows].sort((a, b) =>
+    Number(b.games >= CARD_MIN_GAMES) - Number(a.games >= CARD_MIN_GAMES) || (b.wins - b.losses) - (a.wins - a.losses));
+  return h('div', { class: 'hero-cards' }, ...sorted.map((r) => heroCard(ctx, r)));
+}
+
+function heroCard(ctx: ViewContext, r: HeroSummary): HTMLElement {
+  const enough = r.games >= CARD_MIN_GAMES;
+  const verdict = enough
+    ? `${winrateVerdict(r.winrate)} — ${net(Math.round(r.wins - r.losses))}`
+    : 'Too few games to tell yet';
+  return h('button', {
+    class: 'hero-card',
+    title: `Open the ${r.hero} drawer`,
+    on: { click: () => openHeroDrawer(ctx, r.hero) },
+  },
+    h('div', { class: 'hero-card-head' },
+      h('span', { class: 'tag tag--role' }, roleIcon(r.role)),
+      h('span', { class: 'hero-card-name' }, r.hero),
+      trendArrow(r.trend),
+    ),
+    h('div', { class: 'hero-card-stats' },
+      h('span', { class: 'hero-card-wr mono', style: { color: enough ? wrColor(r.winrate) : 'var(--muted)' } }, pct(r.winrate)),
+      h('span', { class: 'u-dim' }, games(r.games)),
+    ),
+    h('div', { class: 'hero-card-verdict' }, verdict),
+  );
+}
+
+/** The full table's "Columns" menu — switch off what you never read; Hero always stays. */
+function columnsButton(columns: Array<Column<HeroSummary>>, hiddenCols: Set<string>): HTMLElement {
+  const btn = button('Columns', { variant: 'ghost' });
+  btn.addEventListener('click', () => {
+    openPopover(btn, () => h('div', { class: 'stack', style: { gap: '6px', minWidth: '180px' } },
+      h('div', { class: 'field-label' }, 'Show columns'),
+      ...columns.filter((c) => c.key !== 'hero').map((c) => {
+        const box = h('input', { type: 'checkbox' }) as HTMLInputElement;
+        box.checked = !hiddenCols.has(c.key);
+        box.addEventListener('change', () => {
+          if (box.checked) hiddenCols.delete(c.key); else hiddenCols.add(c.key);
+          prefs.set('heroHiddenColumns', [...hiddenCols]);
+        });
+        return h('label', { class: 'columns-opt' }, box, typeof c.label === 'string' ? c.label : 'Rating');
+      }),
+    ), { onClose: () => store.rerender() });
+  });
+  return btn;
 }
 
 /**

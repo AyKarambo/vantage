@@ -274,7 +274,11 @@ account's per-role lines beneath it.
   a Focus row, a hero drawer's By-map rows, the palette) always lands on the map it points at now,
   even if it's below the current floor or outside the current mode filter — that filter state is
   never silently changed, just set aside for the one map you just asked to see.
-- **Heroes** — the exact per-hero table (stats **per 10 minutes played**, with games and wins
+- **Heroes** — opens on **cards**: each hero's winrate, games and a one-sentence verdict
+  ("Winning more than you lose — 6 more wins"; "Too few games to tell yet" under 3 games), sorted
+  by what helps you most. **Full table** (the switch beside min. games, remembered) is the exact
+  per-hero table with the hero name pinned while the stats scroll sideways and a **Columns** menu
+  to switch off what you never read (stats **per 10 minutes played**, with games and wins
   credited to each hero by its share of the match time, the way the in-game career profile
   does it — see *Played time* below), with a **W-L** column, a sortable **Net** column
   (losses − wins, so sorting by what's actually costing you games is one click), a **±SR**
