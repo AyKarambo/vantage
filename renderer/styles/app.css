@@ -1801,3 +1801,51 @@ table.factor-table td.num {
   color: var(--text-hi);
   max-width: 760px;
 }
+
+/* Focus (UX board 08): the three costliest things as cards, then a quiet list. */
+.focus-top {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 12px;
+}
+.focus-card {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+}
+.focus-card-kicker {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.focus-card-place {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: var(--accent-soft-2);
+  color: var(--accent-text);
+  font-weight: 700;
+  letter-spacing: 0;
+}
+.focus-card-name {
+  font-size: 18px;
+  font-weight: 600;
+}
+.focus-card-name .row-name {
+  font-size: 18px !important;
+}
+.focus-card-cost {
+  font-size: 14px;
+}
+.focus-card-step {
+  line-height: 1.5;
+  flex: 1;
+}

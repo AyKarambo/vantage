@@ -117,6 +117,21 @@ export function focusEntries(games: GameRecord[], opts: FocusEntriesOptions = {}
  * `net` (which DOES scale with sample size) is what keeps a real, well-evidenced
  * deficit ranked above a same-net entry that's really just a coin-flip sample.
  */
+/**
+ * One ranking across all three dimensions (UX board 08): Focus leads with the
+ * few things that cost the most, whether that's a role, a hero or a map — the
+ * same order as within a dimension (in-pool first, then the sample-aware
+ * deficit below).
+ */
+export function rankFocusAcross(entries: readonly FocusEntry[]): FocusEntry[] {
+  return [...entries].sort((a, b) => {
+    const aPool = a.inPool !== false;
+    const bPool = b.inPool !== false;
+    if (aPool !== bPool) return aPool ? -1 : 1;
+    return sampleAwareDeficit(b) - sampleAwareDeficit(a);
+  });
+}
+
 function sampleAwareDeficit(e: FocusItem): number {
   const decidedGames = decided(e);
   if (decidedGames === 0) return 0;

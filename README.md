@@ -289,10 +289,13 @@ account's per-role lines beneath it.
   icon, a **＋ target** action pre-filled to the hero, and a scope line stating which
   filters the numbers follow, per-map winrate (each map opening that map's own games on
   Matches), and recent games that open straight into that match's detail page.
-- **Focus** — the "what to work on" hub: your net-losing **roles, heroes and maps**, each in
-  its own short section ranked by a sample-aware deficit — so a real, well-evidenced weakness
-  outranks a same-sized but noisy small sample. Every row carries a trend readout
-  (improving/declining, with the point delta), the net SR swing beside the net wins when
+- **Focus** — the "what to work on" hub: your net-losing **roles, heroes and maps** in one
+  list ranked by a sample-aware deficit — so a real, well-evidenced weakness outranks a
+  same-sized but noisy small sample. The **three costliest** lead as cards, each with a concrete
+  next step for its kind (a role: see which heroes and maps drag it down; a hero: warm up and
+  watch a replay; a map: run it in a custom game) and a full-size **Track as target**; the rest
+  follow as a quiet "Also costing you" list. Every entry carries a trend readout
+  (improving/declining, with the point delta in whole points), the net SR swing beside the net wins when
   you've logged one, and — once you track it as a target — the winrate movement since you
   flagged it; a map row also shows its top heroes' own W-L and an "Out of pool" tag if it's
   outside the current competitive rotation. A hero row opens that
