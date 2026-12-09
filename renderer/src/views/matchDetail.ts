@@ -1149,7 +1149,7 @@ function buildMatchEditor(
     const actions = h('div', {
       style: {
         display: 'flex', gap: '10px', alignItems: 'center', padding: '14px 18px',
-        borderTop: '1px solid var(--border)', position: 'sticky', bottom: '0', background: 'var(--card)',
+        borderTop: '1px solid var(--border)', position: 'sticky', bottom: '0', background: 'var(--card)', zIndex: '2',
       },
     }, footerContent);
 

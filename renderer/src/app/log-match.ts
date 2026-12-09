@@ -522,7 +522,7 @@ function buildForm(
     state.playedAt = Math.min(ms, Date.now());
     paintTime();
   });
-  const playedChipsHost = h('div');
+  const playedChipsHost = h('div', { class: 'played-chips' });
   const paintPlayedChips = (active: string): void => {
     render(playedChipsHost, choiceSegment(
       [...PLAYED_OFFSETS.map((o) => o.label), PLAYED_OTHER_LABEL], active, (v) => {
@@ -808,7 +808,7 @@ function buildForm(
   const actions = h('div', {
     style: {
       display: 'flex', gap: '10px', padding: '14px 20px', borderTop: '1px solid var(--border)',
-      position: 'sticky', bottom: '0', background: 'var(--card)',
+      position: 'sticky', bottom: '0', background: 'var(--card)', zIndex: '2',
     },
   }, footerContent);
 
