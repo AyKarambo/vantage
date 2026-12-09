@@ -84,6 +84,8 @@ Releases before 0.32.0 predate this file. Their notes are auto-generated per PR 
 
 ### Changed
 
+- **Review starts with this week.** The count says "1 new game to review", games older than a week wait
+  behind one row, and the keyboard keys are on the buttons instead of a line of shorthand.
 - **Heroes opens on cards.** Winrate, games and a one-line verdict per hero, best first. **Full table**
   keeps every stat, now with the hero name pinned while you scroll sideways and a **Columns** menu.
 - **Readiness says one thing.** A score ring with the verdict and what to do; "Confidence: medium" is now

@@ -46,6 +46,7 @@ import { deleteMatch } from '../matchActions';
 import { maybeConfirmPlacementRank } from '../app/placementComplete';
 import { maybeOfferPlacements } from '../app/placementOffer';
 import { srEntryMode } from '../../../src/core/placements';
+import { RECENT_REVIEW_WINDOW_MS } from '../../../src/core/dashboardData';
 import { scopeBadge, scopeLabel } from './targets/shared';
 import { viewHead, type ViewContext } from './view';
 import { gradableTargets, practiceOn } from '../proData';
@@ -100,18 +101,29 @@ export function review(ctx: ViewContext): HTMLElement {
   lastParamMatchId = ctx.params.matchId;
 
   const active = gradableTargets(d);
-  const pending = d.reviewInbox.filter((m) => !gradedThisSession.has(m.matchId));
+  const allPending = d.reviewInbox.filter((m) => !gradedThisSession.has(m.matchId));
+  // This week first (UX board 04): games older than the badge's 7-day window
+  // wait behind one row instead of making the inbox look endless. A deep link
+  // to an older match, or nothing newer left, shows them anyway.
+  const cutoff = Date.now() - RECENT_REVIEW_WINDOW_MS;
+  const recent = allPending.filter((m) => m.timestamp >= cutoff);
+  const older = allPending.filter((m) => m.timestamp < cutoff);
+  const wantsOlder = (ctx.params.matchId && older.some((m) => m.matchId === ctx.params.matchId))
+    || (forceOpenMatchId != null && older.some((m) => m.matchId === forceOpenMatchId));
+  if (wantsOlder || !recent.length) showOlder = true;
+  const pending = showOlder ? allPending : recent;
   // The subtitle states the TRUE, uncapped backlog (R1) — `pending.length` is
   // capped at reviewInbox's 150 rows, which would silently understate a
   // deeper backlog. `d.pendingReviews` isn't itself session-adjusted, so the
   // same graded-this-session correction `pending` already applied is redone
   // against it here.
-  const totalPending = Math.max(0, d.pendingReviews - (d.reviewInbox.length - pending.length));
+  const totalPending = Math.max(0, d.pendingReviews - (d.reviewInbox.length - allPending.length));
+  const recentPending = Math.max(0, d.pendingReviewsRecent - (d.reviewInbox.length - allPending.length));
   // No-outcome matches held for manual completion — filtered by the session set
   // so a just-resolved row disappears immediately, before the refetch lands.
   const needsResult = (d.pendingMatches ?? []).filter((m) => !resolvedThisSession.has(m.matchId));
 
-  const head = viewHead('Review', subtitle(totalPending, needsResult.length, d.isSample),
+  const head = viewHead('Review', subtitle(recentPending, totalPending, needsResult.length, d.isSample),
     pending.length ? noReadAction(ctx) : undefined);
   const needsResultSection = needsResult.length ? needsResultCard(needsResult) : null;
   // Grading a demo game is practice only — nothing is actually saved (F3) — so
@@ -178,12 +190,33 @@ export function review(ctx: ViewContext): HTMLElement {
     d.pro.full ? activeStrip(active) : null,
     needsResultSection,
     h('div', { class: 'stack', style: { gap: '10px' } },
-      ...dayGroups.flatMap((g) => daySection(g, itemByMatchId))),
+      ...dayGroups.flatMap((g) => daySection(g, itemByMatchId)),
+      !showOlder && older.length ? olderRow(older.length) : null),
   );
 }
 
+/** Whether the games older than a week are on screen — survives re-renders like {@link expandedDays}. */
+let showOlder = false;
+
+/** The one row standing in for every game older than a week. */
+function olderRow(n: number): HTMLElement {
+  return h('button', {
+    class: 'review-older',
+    on: { click: () => { showOlder = true; store.rerender(); } },
+  },
+    h('span', null, `${games(n)} from more than a week ago`),
+    h('span', { class: 'u-dim' }, 'they don’t count toward today · Show them →'),
+  );
+}
+
+/** A button with its keyboard key shown on it, instead of in a line of prose. */
+function withKey(btn: HTMLElement, key: string): HTMLElement {
+  btn.append(h('span', { class: 'kbd kbd--inline' }, key));
+  return btn;
+}
+
 /** The Review head subtitle — a live session counter once grading has started, else the plain backlog count. */
-function subtitle(gradeCount: number, needsResultCount: number, isSample: boolean): string {
+function subtitle(recentCount: number, gradeCount: number, needsResultCount: number, isSample: boolean): string {
   const parts: string[] = [];
   if (needsResultCount) parts.push(`${needsResultCount} match${needsResultCount === 1 ? '' : 'es'} to confirm or dismiss`);
   // Session progress (R3): once something's been graded this session, "3 of
@@ -192,10 +225,12 @@ function subtitle(gradeCount: number, needsResultCount: number, isSample: boolea
   const gradedThisSessionCount = gradedThisSession.size;
   if (gradedThisSessionCount) {
     parts.push(`${gradedThisSessionCount} of ${gradeCount + gradedThisSessionCount} graded this session`);
+  } else if (recentCount) {
+    // This week's games (UX board 04) — "1 new game", not the lifetime backlog.
+    // "demo" (F3) because grading them here never actually saves.
+    parts.push(`${recentCount} new ${isSample ? 'demo ' : ''}game${recentCount === 1 ? '' : 's'} to review`);
   } else if (gradeCount) {
-    // "demo games" (F3), not "tracked games" — grading them here never
-    // actually saves, so the count shouldn't read like a real backlog either.
-    parts.push(`${gradeCount} ${isSample ? 'demo' : 'tracked'} game${gradeCount === 1 ? '' : 's'} need your read`);
+    parts.push(`${gradeCount} older ${isSample ? 'demo ' : ''}game${gradeCount === 1 ? '' : 's'} left to review`);
   }
   return parts.length
     ? `${parts.join(' · ')} — grade your targets and flag how it felt`
@@ -975,10 +1010,9 @@ function expanded(
       ...(isComp ? [{ key: 'sr' as const, label: run ? 'Predicted rank' : 'Skill rating', el: section(`◎ ${run ? 'Predicted rank' : 'Skill rating'} · ${m.account}`, srSection()) }] : []),
     ]),
     h('div', { style: { display: 'flex', gap: '10px', marginTop: '15px', alignItems: 'center' } },
-      button('Save & next', { variant: 'primary', onClick: doSave }),
-      button('Skip', { variant: 'ghost', onClick: onSkip }),
-      h('span', { class: 'u-dim', style: { fontSize: '10.5px', marginLeft: 'auto' } },
-        'keys: H P M grade · S save · N skip · T tilt · X toxic'),
+      withKey(button('Save & next', { variant: 'primary', onClick: doSave }), 'S'),
+      withKey(button('Skip', { variant: 'ghost', onClick: onSkip }), 'N'),
+      h('span', { style: { marginLeft: 'auto' } }),
       // Deliberately NOT labelled "Not a real match" — the pending rows above
       // carry that label for a match that never entered history, and this one
       // destroys a recorded game. Same words on one screen for two very

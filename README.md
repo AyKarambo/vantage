@@ -440,7 +440,11 @@ account's per-role lines beneath it.
   patch looks like a decline too). Optional opt-in tray reminder at launch; extends
   (doesn't replace) the Mental break reminder. It's the one screen that ignores the filter bar
   and account switcher entirely — readiness is about the person, not a slice of their history.
-- **Review** — grade your active **self-rated** (◎) targets (Hit / Partial / Missed), flag
+- **Review** — leads with **this week's** games ("1 new game to review"); anything older than
+  7 days waits behind a single "N games from more than a week ago — Show them" row instead of
+  making the inbox look endless (nothing is skipped or deleted). The keyboard keys sit on the
+  buttons themselves (Hit **H**, Partial **P**, Missed **M**, Save & next **S**, Skip **N**).
+  Grade your active **self-rated** (◎) targets (Hit / Partial / Missed), flag
   how each tracked game felt, rate your own **performance** on a 0-100 slider, and
   record who you **queued with** (Solo, your own-team teammates from that match's roster with
   friends starred, or any name typed in); **measured
