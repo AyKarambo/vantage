@@ -98,6 +98,35 @@ async function screensOf(win, entry) {
     : [{ name: entry.name, go: null }];
 }
 
+/**
+ * Where the things that must NOT move between sibling tabs sit: the section tab
+ * strip, the page title, and the content column's top edge. Switching Improve ›
+ * Focus → Targets → … must leave all of them in place — a strip that slides or
+ * a title that hops makes you lose your place (user report, Dec 2026).
+ */
+const ANCHORS = `(() => {
+  const r = (sel) => { const e = document.querySelector(sel); if (!e) return null; const b = e.getBoundingClientRect();
+    return { left: Math.round(b.left), top: Math.round(b.top), width: Math.round(b.width) }; };
+  return { 'tab strip': r('.section-tabs'), 'page title': r('.view-title'), 'content area': r('.view') };
+})()`;
+
+/** Every anchor that moved by more than 1px against the first tab's — one 'layout-shift' finding each. */
+function shiftFindings(base, now, size, from, to) {
+  const out = [];
+  for (const [what, a] of Object.entries(base)) {
+    const b = now[what];
+    if (!a || !b) continue;
+    // A title's box width follows its header actions — only its position counts.
+    const keys = what === 'page title' ? ['left', 'top'] : ['left', 'top', 'width'];
+    const moved = keys.filter((k) => Math.abs(a[k] - b[k]) > 1);
+    if (moved.length) {
+      out.push({ kind: 'layout-shift', size: size.key, state: to, el: what,
+        detail: `moves switching ${from} → ${to}: ${moved.map((k) => `${k} ${a[k]}→${b[k]}px`).join(', ')}` });
+    }
+  }
+  return out;
+}
+
 async function auditState(win, size, name) {
   await settle(win);
   // A toast from an earlier state (e.g. a mode switch) would sit on every shot.
@@ -123,9 +152,18 @@ async function runSize(win, size) {
    await closeOverlays(win);
    await js(win, `${entry.go}; true`);
    await settle(win);
+   let base = null;
+   let baseName = '';
    for (const s of await screensOf(win, entry)) {
     if (ONLY && !ONLY.includes(s.name)) continue;
     if (s.go) await js(win, `${s.go}; true`);
+    await settle(win);
+    // Sibling tabs must keep the strip, title and content edge in place.
+    if (s.go) {
+      const now = await js(win, ANCHORS);
+      if (base) all.push(...shiftFindings(base, now, size, baseName, s.name));
+      else { base = now; baseName = s.name; }
+    }
     all.push(...(await auditState(win, size, s.name)));
     // Head tabs (segmented controls in the view header) are separate screens.
     const tabs = await js(win, `[...document.querySelectorAll('.view-head .segmented-opt')].map(b => b.textContent.trim())`);

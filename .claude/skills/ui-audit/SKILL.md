@@ -1,6 +1,6 @@
 ---
 name: ui-audit
-description: Audit Vantage's UI before any UI change ships and whenever asked to review UI/UX. Two halves, both mandatory - (1) an automated layout sweep of every screen at every supported window size and text zoom (clipping, cut-off text, overflow, overlap, tiny text, small hit targets, unlabeled icons), and (2) a usability pass against the bar set by Apple's and Google's own apps - intuitive for someone with no prior knowledge - translated to a desktop app. Use for "check the UI", "is anything clipped", "UX review", "test on different screen sizes", and before opening a PR that touches renderer/ or styles/.
+description: Audit Vantage's UI before any UI change ships and whenever asked to review UI/UX. Two halves, both mandatory - (1) an automated layout sweep of every screen at every supported window size and text zoom (clipping, cut-off text, overflow, overlap, tiny text, small hit targets, unlabeled icons, and tab strips / titles that jump when switching sibling tabs), and (2) a usability pass against the bar set by Apple's and Google's own apps - intuitive for someone with no prior knowledge - translated to a desktop app. Use for "check the UI", "is anything clipped", "UX review", "test on different screen sizes", and before opening a PR that touches renderer/ or styles/.
 ---
 
 # UI audit — layout sweep + usability bar
@@ -47,6 +47,7 @@ either half has open findings it introduced.
    | `truncated-no-tooltip` | ellipsis with no `title`/`aria-label` — full text unreachable | **fix** (add `title`) |
    | `tiny-text` | font < 11px | fix unless it's a chart tick |
    | `small-target` | button/link < 24px | fix; aim for 32px+ (44px for primary actions) |
+   | `layout-shift` | switching sibling section tabs (Improve › Focus → Targets …) moves the tab strip, the page title or the content edge | **fix** — a UI that hops under the cursor loses the user's place. Include a wide size (e.g. `1920x1080@1`) so per-screen max-widths show up |
    | `icon-without-label` | icon-only control with no accessible name | **fix** |
 
    What the checks deliberately ignore (so the report stays signal): `.sr-only`

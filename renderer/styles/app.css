@@ -2051,3 +2051,18 @@ table.factor-table td.num {
 .statusbar button {
   min-height: 24px;
 }
+
+/* Tabs that don't move (user report): switching Improve › Focus → Targets → …
+   used to slide the tab strip sideways (Targets is a narrow page), hop it up
+   15px (Readiness swaps the filter bar for a shorter note) and nudge it when
+   the scrollbar came or went. Every screen inside a section shares one width,
+   the filter row keeps one height, and the scrollbar's gutter is always kept. */
+.view:has(> .section-tabs) {
+  max-width: 1600px;
+}
+.content {
+  scrollbar-gutter: stable;
+}
+.filter-bar {
+  min-height: 34px;
+}

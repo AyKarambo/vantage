@@ -121,6 +121,12 @@ Releases before 0.32.0 predate this file. Their notes are auto-generated per PR 
 
 ### Fixed
 
+- **Switching tabs no longer moves the page.** In Improve and Stats the tab strip and title stay put: Targets
+  no longer slides sideways, Readiness no longer hops up, and the scrollbar coming and going no longer nudges
+  anything.
+- **Pins don't rearrange the form while you fill it in.** Pinning a field in Log match or Review now takes effect
+  the next time the card opens; a short note says so instead of the field jumping away.
+- **The ✕ on side panels no longer sits on top of the panel's own button** (e.g. a hero's "+ target").
 - **The Players list shows every player again.** In a normal-sized window the table was cut off after about a
   dozen rows, and the rest, plus the “All 20 shown” note, couldn’t be scrolled to. It now scrolls inside its card.
 - **No more "Not a real match?" for the Practice Range.** Practice Range, tutorial, vs. AI, Hero Mastery,
