@@ -84,6 +84,9 @@ Releases before 0.32.0 predate this file. Their notes are auto-generated per PR 
 
 ### Changed
 
+- **Readiness says one thing.** A score ring with the verdict and what to do; "Confidence: medium" is now
+  "Rough estimate" plus the one step that firms it up. **Why 79?** opens a side panel with the signals,
+  what moves the score and every confidence check; training load, the trend and settings sit below.
 - **Focus starts at the top.** Roles, heroes and maps are one list now, sorted by what costs you the
   most; the three costliest lead as cards with a concrete next step and a full-size **Track as target**,
   the rest follow as "Also costing you". Trend deltas are whole points ("−33 pts", not "−33.3 pts").

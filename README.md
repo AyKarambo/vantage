@@ -397,8 +397,10 @@ account's per-role lines beneath it.
   never outweighs the evidence). Working on your **improvement targets** softens a results dip
   (deliberate practice makes you temporarily worse — that's normal) unless your tilt is clearly
   elevated; heroes you're still learning — fewer than 12 games **across all your accounts**,
-  since hero experience is yours, not the account's — are exempt entirely. The screen shows the verdict +
-  score, a **"what moves the score"** subscore breakdown — the live equation ("75 − 4 + 0 − 3 = 68"),
+  since hero experience is yours, not the account's — are exempt entirely. The screen leads with **one read**: a score ring,
+  the band, the headline and the rest recommendation, with a **Rough estimate** note naming the one
+  step that would firm it up while confidence isn't high. A **Why 79?** button opens a side panel
+  with the evidence — a **"what moves the score"** subscore breakdown — the live equation ("75 − 4 + 0 − 3 = 68"),
   diverging bars centred at 0, and each family's real (asymmetric) weight range — the top reasons
   (a signal's colour reads off the actual verdict, not its severity alone, so a genuinely-fired but
   score-offset load streak reads amber under a green band, not the same red a real "loaded" verdict
@@ -416,8 +418,8 @@ account's per-role lines beneath it.
   21 days, at least half of your last week's games have comparable live stats, there are enough
   decided games on one account to compare your winrate (20 this week, 30 before), and at least 70%
   of the week's read comes from your main account (rank-weighted, so an alt at your main's level
-  doesn't count as mixed). Total history size never counts, and the screen lists whichever checks
-  you're missing. A simultaneous
+  doesn't count as mixed). Total history size never counts, and the Why panel lists every check,
+  met or not. A simultaneous
   drop in output *and* deaths reads as playing scared, not as improvement (deaths only earn credit
   while output holds). A week-plus layoff reads as **Rusty** (ramp-back-up nudge,
   not an alarm); a thin weekly rhythm gets a consistency nudge **only on proven rank stagnation**
