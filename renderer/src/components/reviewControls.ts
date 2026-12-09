@@ -82,7 +82,8 @@ export function quickGradeChip(t: TargetSummary, onSet: (g: TargetGrade) => void
 
 /** A 3-way grade control that starts unselected, tinting the chosen grade. */
 function gradeControl(onChange: (g: TargetGrade) => void): { el: HTMLElement; set: (g: TargetGrade) => void } {
-  const btns = GRADES.map((o) => h('button', { class: 'segmented-opt' }, o.label));
+  // The key sits on the button itself (UX board 04), not in a line of prose under the card.
+  const btns = GRADES.map((o) => h('button', { class: 'segmented-opt' }, o.label, h('span', { class: 'kbd kbd--inline' }, o.label[0])));
   const apply = (i: number): void => {
     btns.forEach((b, j) => {
       const on = i === j;
