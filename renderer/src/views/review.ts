@@ -29,6 +29,7 @@ import { formatPlayedTime, games, prettyDay, relTime, roleLabel } from '../forma
 import { badge, button, card, chip, confirmButton, emptyState, resultPill, select } from '../components/primitives';
 import { targetGradeRow, mentalFlagsRow, quickGradeChip, type BoolFlagKey } from '../components/reviewControls';
 import { srDeltaInput, srModeToggle, rankEntry, placementPicker, suggestedSrDelta, type SrMode } from '../components/srControls';
+import { pinnableFields } from '../components/pinnableFields';
 import { performanceSlider } from '../components/performanceSlider';
 import { focusTargetChooser, type FocusChooser } from '../components/focusTargetChooser';
 import { breakChip } from '../components/breakChip';
@@ -949,28 +950,30 @@ function expanded(
         onClick: () => ctx.navigate('matchDetail', { matchId: m.matchId }),
       }),
     ),
-    !ctx.data.pro.full ? null : section(practice ? 'What did you work on this game?' : 'Your active targets', h('div', { class: 'stack', style: { gap: '11px' } },
-      ...(targetEls.length
-        ? targetEls
-        : [h('div', { class: 'hint' }, 'No active targets yet — add some on the Targets page to grade them here.')]),
-    )),
-    // Practice mode (#321) reads how you played before how it felt — the
-    // practice block and your own rating first, the feel flags after.
-    ...(practice
-      ? [
-          section('◎ How you played', performanceSlider(performance, (v) => { performance = v; })),
-          section('◎ How it felt', h('div', { class: 'stack', style: { gap: '10px' } }, flagsRow.el, brk!.el)),
-        ]
-      : [
-          section('◎ How it felt', flagsRow.el),
-          section('◎ How you played', performanceSlider(performance, (v) => { performance = v; })),
-        ]),
-    section('◎ Queued with', party.el),
-    // Competitive only — GEP can't report SR, so the player enters what the game
-    // showed. Blank = leave unchanged (mirrors the W/L/D backfill just above).
-    // The label names the account (R3) — with more than one tracked, "±%"
-    // alone doesn't say which track it moves.
-    isComp ? section(`◎ ${run ? 'Predicted rank' : 'Skill rating'} · ${m.account}`, srSection()) : null,
+    // The pinned fields (default: targets + skill rating) stay on the card;
+    // the rest wait behind "More details" — the same setting as Log match.
+    pinnableFields([
+      ...(ctx.data.pro.full ? [{ key: 'targets' as const, label: 'Targets', el: section(practice ? 'What did you work on this game?' : 'Your active targets', h('div', { class: 'stack', style: { gap: '11px' } },
+        ...(targetEls.length
+          ? targetEls
+          : [h('div', { class: 'hint' }, 'No active targets yet — add some on the Targets page to grade them here.')]),
+      )) }] : []),
+      // Practice mode (#321) reads how you played before how it felt.
+      ...(practice
+        ? [
+            { key: 'performance' as const, label: 'How you played', el: section('◎ How you played', performanceSlider(performance, (v) => { performance = v; })) },
+            { key: 'feel' as const, label: 'How it felt', el: section('◎ How it felt', h('div', { class: 'stack', style: { gap: '10px' } }, flagsRow.el, brk!.el)) },
+          ]
+        : [
+            { key: 'feel' as const, label: 'How it felt', el: section('◎ How it felt', flagsRow.el) },
+            { key: 'performance' as const, label: 'How you played', el: section('◎ How you played', performanceSlider(performance, (v) => { performance = v; })) },
+          ]),
+      { key: 'party', label: 'Queued with', el: section('◎ Queued with', party.el) },
+      // Competitive only — GEP can't report SR, so the player enters what the game
+      // showed. Blank = leave unchanged. The label names the account (R3) — with
+      // more than one tracked, "±%" alone doesn't say which track it moves.
+      ...(isComp ? [{ key: 'sr' as const, label: run ? 'Predicted rank' : 'Skill rating', el: section(`◎ ${run ? 'Predicted rank' : 'Skill rating'} · ${m.account}`, srSection()) }] : []),
+    ]),
     h('div', { style: { display: 'flex', gap: '10px', marginTop: '15px', alignItems: 'center' } },
       button('Save & next', { variant: 'primary', onClick: doSave }),
       button('Skip', { variant: 'ghost', onClick: onSkip }),

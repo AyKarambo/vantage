@@ -46,6 +46,21 @@ export const MATCH_COLUMNS_DEFAULT: MatchColumnsPref = {
   performance: 'hidden', measuredGrades: 'hidden', flags: 'hidden', party: 'hidden',
 };
 
+/** The optional Log match / Review fields a player can pin so they're always shown, not behind "More details". */
+export type LogFieldKey = 'sr' | 'targets' | 'feel' | 'performance' | 'party';
+
+/** Settings labels for {@link LogFieldKey}, in the order Settings lists them. */
+export const LOG_FIELD_LABELS: Record<LogFieldKey, string> = {
+  sr: 'Skill rating',
+  targets: 'Targets',
+  feel: 'How it felt (flags, comms)',
+  performance: 'How you played',
+  party: 'Queued with',
+};
+
+/** Pinned out of the box: the rank change and the targets — what most players fill in every game. */
+export const DEFAULT_PINNED_LOG_FIELDS: LogFieldKey[] = ['sr', 'targets'];
+
 /** Every persisted UI preference; add fields here, not new storage keys. */
 interface PrefsShape {
   /** Last active top-level view — restored on launch. */
@@ -116,6 +131,8 @@ interface PrefsShape {
    * `data-density` attribute at bundle load, same idiom as `winrateScheme`.
    */
   density: 'comfortable' | 'compact';
+  /** Log match / Review fields shown outside "More details" (default {@link DEFAULT_PINNED_LOG_FIELDS}). */
+  pinnedLogFields: LogFieldKey[];
 }
 
 const PREFIX = 'vantagePref.';
@@ -219,3 +236,16 @@ export const prefs = {
     }
   },
 };
+
+/** The pinned Log match / Review fields — unknown keys from an older or newer build are dropped. */
+export function pinnedLogFields(): Set<LogFieldKey> {
+  const stored = prefs.get('pinnedLogFields') ?? DEFAULT_PINNED_LOG_FIELDS;
+  return new Set(stored.filter((k): k is LogFieldKey => k in LOG_FIELD_LABELS));
+}
+
+/** Pin or unpin one field; shared by Settings and the pin button beside each field. */
+export function setLogFieldPinned(key: LogFieldKey, pinned: boolean): void {
+  const next = pinnedLogFields();
+  if (pinned) next.add(key); else next.delete(key);
+  prefs.set('pinnedLogFields', [...next]);
+}
