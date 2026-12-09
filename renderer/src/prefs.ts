@@ -69,6 +69,10 @@ interface PrefsShape {
   heroSort: HeroSortPref;
   /** Heroes table minimum-games filter. */
   minGames: number;
+  /** Heroes screen layout (UX board 06): verdict cards (default) or the full table. */
+  heroesLayout: 'cards' | 'table';
+  /** Heroes table columns switched off in the "Columns" menu. */
+  heroHiddenColumns: string[];
   /** Players table sort choice — its own key; the Heroes table's is unrelated. */
   playerSort: HeroSortPref;
   /** Players table minimum-shared-games filter. */

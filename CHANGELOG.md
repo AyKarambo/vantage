@@ -84,6 +84,8 @@ Releases before 0.32.0 predate this file. Their notes are auto-generated per PR 
 
 ### Changed
 
+- **Heroes opens on cards.** Winrate, games and a one-line verdict per hero, best first. **Full table**
+  keeps every stat, now with the hero name pinned while you scroll sideways and a **Columns** menu.
 - **Readiness says one thing.** A score ring with the verdict and what to do; "Confidence: medium" is now
   "Rough estimate" plus the one step that firms it up. **Why 79?** opens a side panel with the signals,
   what moves the score and every confidence check; training load, the trend and settings sit below.
