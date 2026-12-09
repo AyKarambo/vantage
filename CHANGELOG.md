@@ -84,6 +84,10 @@ Releases before 0.32.0 predate this file. Their notes are auto-generated per PR 
 
 ### Changed
 
+- **Settings has search and a category rail.** Type what you're after — everyday words work ("zoom" finds
+  Text size) — or pick a category on the left; Master Data and Developer are categories too. An account with
+  no games shows "—" (and in demo mode the card says demo games aren't counted), and **Forget name** explains
+  that it only removes the name.
 - **Review starts with this week.** The count says "1 new game to review", games older than a week wait
   behind one row, and the keyboard keys are on the buttons instead of a line of shorthand.
 - **Heroes opens on cards.** Winrate, games and a one-line verdict per hero, best first. **Full table**
