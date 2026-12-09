@@ -84,6 +84,9 @@ Releases before 0.32.0 predate this file. Their notes are auto-generated per PR 
 
 ### Changed
 
+- **Review asks one thing at a time.** The open card shows one section per step — what you worked on, then your
+  skill rating — with a progress bar and "next: …". Next (or Enter) moves on, Back goes back, and the last step
+  saves; everything else still waits behind More details there. S still saves straight away.
 - **Log match: Save says what's missing, and the role follows the hero.** Without a map, Save reads "Pick a map to save"
   and a click jumps to the map field instead of doing nothing. Hero search reaches every role; picking a hero from
   another role switches Role to it.

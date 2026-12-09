@@ -29,7 +29,7 @@ import { formatPlayedTime, games, prettyDay, relTime, roleLabel } from '../forma
 import { badge, button, card, chip, emptyState, resultPill, select } from '../components/primitives';
 import { targetGradeRow, mentalFlagsRow, quickGradeChip, type BoolFlagKey } from '../components/reviewControls';
 import { srDeltaInput, srModeToggle, rankEntry, placementPicker, suggestedSrDelta, type SrMode } from '../components/srControls';
-import { pinnableFields } from '../components/pinnableFields';
+import { steppedFields, type SteppedFields } from '../components/pinnableFields';
 import { performanceSlider } from '../components/performanceSlider';
 import { focusTargetChooser, type FocusChooser } from '../components/focusTargetChooser';
 import { breakChip } from '../components/breakChip';
@@ -65,6 +65,8 @@ let kbHook: {
   toggleFlag: (key: BoolFlagKey) => void;
   /** Practice mode (#321): toggle the n-th focus-target chip (keys 1–9). */
   toggleFocus?: (index: number) => void;
+  /** Enter: the next step of the card, or save on the last one (board 04). */
+  next: () => void;
 } | null = null;
 const kbActive = (): boolean =>
   store.get().view === 'review' && kbHook !== null && kbHook.el.isConnected;
@@ -74,6 +76,12 @@ registerShortcut({ combo: 'p', description: 'Grade focused target: Partial', gro
 registerShortcut({ combo: 'm', description: 'Grade focused target: Missed', group: 'Review', when: kbActive, run: () => kbHook?.grade('missed') });
 registerShortcut({ combo: 's', description: 'Save the open review & advance', group: 'Review', when: kbActive, run: () => kbHook?.save() });
 registerShortcut({ combo: 'n', description: 'Skip — leave for later, open the next game', group: 'Review', when: kbActive, run: () => kbHook?.skip() });
+registerShortcut({
+  combo: 'enter', description: 'Next step of the open review (saves on the last)', group: 'Review',
+  // A focused button already answers Enter itself.
+  when: () => kbActive() && !(document.activeElement instanceof HTMLButtonElement),
+  run: () => kbHook?.next(),
+});
 registerShortcut({ combo: 't', description: 'Toggle Tilt on the open game', group: 'Review', when: kbActive, run: () => kbHook?.toggleFlag('tilt') });
 registerShortcut({ combo: 'x', description: 'Toggle Toxic mates on the open game', group: 'Review', when: kbActive, run: () => kbHook?.toggleFlag('toxicMates') });
 // Practice mode (#321): 1–9 pick which target you worked on this game.
@@ -969,25 +977,19 @@ function expanded(
     m.durationMinutes != null ? formatPlayedTime(m.durationMinutes) : null,
   ].filter((s): s is string => s != null).join(' · ');
 
-  const el = card({ variant: 'raised', class: 'review-card' },
-    h('div', { class: 'review-card-head' },
-      h('span', { class: 'badge badge--auto' }, '⚡ tracked'),
-      resultPill(m.result),
-      h('span', { style: { fontSize: '13.5px', fontWeight: '600' } }, m.map),
-      h('span', { class: 'u-dim', style: { fontSize: '12px' } },
-        `· ${m.heroes[0] ?? '—'} · ${roleLabel(m.role)} · ${relTime(m.timestamp)} · ${m.account}${metaExtra ? ` · ${metaExtra}` : ''}`),
-      // Not a navigate-the-whole-row click (unlike a Matches row) — the card
-      // is full of its own controls, so only this explicit link leaves it.
-      inlineLink('Open match ›', {
-        class: 'review-open-match',
-        style: { marginLeft: 'auto', fontSize: '12px' },
-        title: 'Open this match’s full detail page — scoreboard, per-hero stats, player history',
-        onClick: () => ctx.navigate('matchDetail', { matchId: m.matchId }),
-      }),
-    ),
-    // The pinned fields (default: targets + skill rating) stay on the card;
-    // the rest wait behind "More details" — the same setting as Log match.
-    pinnableFields([
+  const primaryHost = h('span');
+  const backHost = h('span');
+  let steps: SteppedFields | null = null;
+  const advance = (): void => {
+    if (!steps?.next()) doSave();
+  };
+  const paintStepButtons = (): void => {
+    render(primaryHost, !steps || steps.isLast()
+      ? withKey(button('Save & next', { variant: 'primary', onClick: doSave }), 'S')
+      : withKey(button('Next', { variant: 'primary', onClick: advance }), '⏎'));
+    render(backHost, steps && !steps.isFirst() ? button('Back', { variant: 'ghost', onClick: () => steps?.back() }) : null);
+  };
+  steps = steppedFields([
       ...(ctx.data.pro.full ? [{ key: 'targets' as const, label: 'Targets', el: section(practice ? 'What did you work on this game?' : 'Your active targets', h('div', { class: 'stack', style: { gap: '11px' } },
         ...(targetEls.length
           ? targetEls
@@ -1008,9 +1010,32 @@ function expanded(
       // showed. Blank = leave unchanged. The label names the account (R3) — with
       // more than one tracked, "±%" alone doesn't say which track it moves.
       ...(isComp ? [{ key: 'sr' as const, label: run ? 'Predicted rank' : 'Skill rating', el: section(`◎ ${run ? 'Predicted rank' : 'Skill rating'} · ${m.account}`, srSection()) }] : []),
-    ]),
+  ], paintStepButtons);
+  paintStepButtons();
+
+  const el = card({ variant: 'raised', class: 'review-card' },
+    h('div', { class: 'review-card-head' },
+      h('span', { class: 'badge badge--auto' }, '⚡ tracked'),
+      resultPill(m.result),
+      h('span', { style: { fontSize: '13.5px', fontWeight: '600' } }, m.map),
+      h('span', { class: 'u-dim', style: { fontSize: '12px' } },
+        `· ${m.heroes[0] ?? '—'} · ${roleLabel(m.role)} · ${relTime(m.timestamp)} · ${m.account}${metaExtra ? ` · ${metaExtra}` : ''}`),
+      // Not a navigate-the-whole-row click (unlike a Matches row) — the card
+      // is full of its own controls, so only this explicit link leaves it.
+      inlineLink('Open match ›', {
+        class: 'review-open-match',
+        style: { marginLeft: 'auto', fontSize: '12px' },
+        title: 'Open this match’s full detail page — scoreboard, per-hero stats, player history',
+        onClick: () => ctx.navigate('matchDetail', { matchId: m.matchId }),
+      }),
+    ),
+    // One question at a time (board 04): each always-shown field (default:
+    // targets + skill rating) is a step; the rest wait behind "More details"
+    // on the last step — the same setting as Log match.
+    steps.el,
     h('div', { style: { display: 'flex', gap: '10px', marginTop: '15px', alignItems: 'center' } },
-      withKey(button('Save & next', { variant: 'primary', onClick: doSave }), 'S'),
+      primaryHost,
+      backHost,
       withKey(button('Skip', { variant: 'ghost', onClick: onSkip }), 'N'),
       h('span', { style: { marginLeft: 'auto' } }),
       // Deliberately NOT labelled "Not a real match" — the pending rows above
@@ -1044,6 +1069,7 @@ function expanded(
     },
     save: doSave,
     skip: onSkip,
+    next: advance,
     toggleFlag: flagsRow.toggleFlag,
     ...(chooser ? { toggleFocus: (i: number) => chooser.toggle(i) } : {}),
   };

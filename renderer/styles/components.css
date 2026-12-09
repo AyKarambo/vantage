@@ -2660,3 +2660,28 @@ table.data tbody tr:focus-visible {
 .log-save-note:empty {
   display: none;
 }
+/* Review's step flow (pinnableFields.ts › steppedFields, UX board 04). */
+.review-steps-head {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-top: 13px;
+}
+.review-steps-bar {
+  display: flex;
+  gap: 6px;
+}
+.review-steps-bar span {
+  flex: 1;
+  height: 4px;
+  border-radius: 4px;
+  background: var(--surface-3);
+  transition: background var(--dur) var(--ease);
+}
+.review-steps-bar span.is-done {
+  background: var(--accent);
+}
+.review-steps-label {
+  font-size: 12px;
+  color: var(--muted);
+}

@@ -78,3 +78,66 @@ export function pinnableFields(fields: PinnableField[], extra: HTMLElement[] = [
   paint();
   return root;
 }
+
+export interface SteppedFields {
+  el: HTMLElement;
+  /** Go to the next step; false when already on the last one. */
+  next: () => boolean;
+  back: () => void;
+  isLast: () => boolean;
+  isFirst: () => boolean;
+}
+
+/**
+ * Review's one-question-at-a-time flow (UX board 04): each always-shown field
+ * is a step of its own, with a progress bar on top; the last step also holds
+ * "More details" with everything else. Field elements are moved, never
+ * rebuilt, so answers survive going back and forth. `onStep` fires after
+ * every move so the caller can relabel its Next / Save button.
+ */
+export function steppedFields(fields: PinnableField[], onStep: () => void): SteppedFields {
+  const pinned = pinnedLogFields();
+  const shown = fields.filter((f) => pinned.has(f.key));
+  const rest = fields.filter((f) => !pinned.has(f.key));
+  const more = rest.length ? pinnableFields(rest) : null;
+  // No always-shown field at all → a single step: More details.
+  const steps: Array<{ label: string; el: HTMLElement }> = shown.length
+    ? shown.map((f) => ({ label: f.label, el: f.el }))
+    : [{ label: 'More details', el: more ?? h('div') }];
+  let at = 0;
+  const root = h('div', { class: 'review-steps' });
+  const paint = (): void => {
+    const step = steps[at]!;
+    const showMore = more && shown.length && at === steps.length - 1;
+    render(root,
+      steps.length > 1
+        ? h('div', { class: 'review-steps-head' },
+            h('div', { class: 'review-steps-bar', 'aria-hidden': 'true' },
+              ...steps.map((_, i) => h('span', { class: i <= at ? 'is-done' : '' }))),
+            h('div', { class: 'review-steps-label' },
+              `Step ${at + 1} of ${steps.length}`,
+              at < steps.length - 1 ? h('span', { class: 'u-dim' }, ` · next: ${steps[at + 1]!.label}`) : null))
+        : null,
+      step.el,
+      showMore ? more : null,
+    );
+    onStep();
+  };
+  paint();
+  return {
+    el: root,
+    next: () => {
+      if (at >= steps.length - 1) return false;
+      at++;
+      paint();
+      return true;
+    },
+    back: () => {
+      if (at === 0) return;
+      at--;
+      paint();
+    },
+    isLast: () => at === steps.length - 1,
+    isFirst: () => at === 0,
+  };
+}
