@@ -1,16 +1,17 @@
 /**
- * Focus — the "work on these" hub: net-losing maps, heroes AND roles (H1),
- * each in its own worst-first section, ranked by a sample-aware deficit so a
- * real, well-evidenced weakness outranks a same-sized but noisy small sample.
+ * Focus — the "work on these" hub: net-losing maps, heroes AND roles (H1) in
+ * one list (UX board 08), ranked by a sample-aware deficit so a real,
+ * well-evidenced weakness outranks a same-sized but noisy small sample; the
+ * top three as cards with a next step each.
  * Every row carries a trend verdict and, when an improvement target is
  * linked, the since-flagged progress. Overview teases → Focus prioritizes →
  * Maps/Trends stay the raw reference tables → Targets is the commitment.
  */
-import { h, applyStyle } from '../dom';
+import { h } from '../dom';
 import type { DashboardData, FocusEntry, FocusProgress } from '../../../src/shared/contract';
-import { MAP_MIN_GAMES } from '../../../src/core/analytics';
+import { MAP_MIN_GAMES, rankFocusAcross } from '../../../src/core/analytics';
 import { games, net, pct, roleLabel, signed } from '../format';
-import { PALETTE, wrColor } from '../theme';
+import { wrColor } from '../theme';
 import { button, card, emptyState, pill, unlockHint } from '../components/primitives';
 import { TREND_META } from '../components/trendArrow';
 import { inlineLink } from '../components/inlineLink';
@@ -20,23 +21,58 @@ import { viewHead, type ViewContext } from './view';
 
 export function focus(ctx: ViewContext): HTMLElement {
   const d = ctx.data;
-  const items = d.focusItems;
-  const roles = items.filter((e) => e.dimension === 'role');
-  const heroes = items.filter((e) => e.dimension === 'hero');
-  const maps = items.filter((e) => e.dimension === 'map');
+  // UX board 08: one ranking across roles, heroes and maps — the three that
+  // cost the most as cards with a next step each, the rest as a quiet list.
+  // Twelve equally loud rows read as "nothing here is more important".
+  const ranked = rankFocusAcross(d.focusItems);
+  const top = ranked.slice(0, 3);
+  const rest = ranked.slice(3);
 
   return h('div', { class: 'view' },
-    viewHead('Focus', 'The roles, heroes and maps that cost you the most points — work on these'),
-    focusSection(ctx, 'Roles', 'across your roles, most costly first', roles),
-    focusSection(ctx, 'Heroes', 'across your heroes, most costly first', heroes),
-    focusSection(ctx, 'Maps', 'across your maps, most costly first', maps),
-    items.length ? null : focusEmptyCard(ctx, d),
+    viewHead('Focus', 'What costs you the most right now — start at the top'),
+    top.length ? h('div', { class: 'focus-top' }, ...top.map((e, i) => focusCard(ctx, e, i + 1))) : null,
+    rest.length
+      ? card({ title: 'Also costing you', sub: 'roles, heroes and maps, most costly first' },
+          h('div', { class: 'stack', style: { gap: '12px' } }, ...rest.map((e) => focusRow(ctx, e))))
+      : null,
+    ranked.length ? null : focusEmptyCard(ctx, d),
     card({ variant: 'glow', title: 'Build a focus routine' },
       h('p', { class: 'hint', style: { lineHeight: '1.6', margin: '0 0 12px' } },
         'Practice your bottom three before ranked and review one replay each. Small, repeatable — that is how the deficit closes.'),
       // Targets are Vantage Pro (#337): the advice stays free, the jump into the builder doesn't.
       d.pro.full ? button('Start a routine →', { variant: 'primary', onClick: () => ctx.navigate('targets') }) : null,
     ),
+  );
+}
+
+const DIMENSION_LABEL: Record<FocusEntry['dimension'], string> = { role: 'Role', hero: 'Hero', map: 'Map' };
+
+/** What to actually do about it — one concrete next step per kind of weakness. */
+const NEXT_STEP: Record<FocusEntry['dimension'], string> = {
+  role: 'Look at which heroes and maps drag it down before you queue it again.',
+  hero: 'Warm up on it unranked and watch one replay of a loss.',
+  map: 'Run it in a custom game and check which hero struggles there.',
+};
+
+/** One of the top three: rank, what it costs, the trend, and a next step. */
+function focusCard(ctx: ViewContext, e: FocusEntry, place: number): HTMLElement {
+  const track = e.progress || e.inPool === false ? null : practiceTargetButton(ctx, e.dimension, e.key);
+  track?.classList.remove('btn--xs');
+  return card({ class: 'focus-card' },
+    h('div', { class: 'focus-card-kicker' },
+      h('span', { class: 'focus-card-place' }, String(place)),
+      DIMENSION_LABEL[e.dimension],
+      e.dimension === 'map' && e.mode ? ` · ${e.mode}` : '',
+      e.inPool === false ? ' · out of pool' : '',
+    ),
+    h('div', { class: 'focus-card-name' }, entryLink(ctx, e)),
+    h('div', { class: 'focus-card-cost' },
+      h('span', { class: 'is-loss' }, net(-e.net)),
+      h('span', { class: 'u-dim' }, ` · ${pct(e.winrate)} in ${games(e.games)}`)),
+    trendPill(e),
+    e.dimension === 'map' ? heroRecordLine(ctx, e) : null,
+    e.progress ? progressLine(e.progress) : h('div', { class: 'hint focus-card-step' }, NEXT_STEP[e.dimension]),
+    track,
   );
 }
 
@@ -74,21 +110,12 @@ function focusEmptyCard(ctx: ViewContext, d: DashboardData): HTMLElement {
   return card({ title: 'Work on these' }, h('div', { class: 'empty empty--good' }, 'Nothing is losing more than it wins right now — nice. 🎯'));
 }
 
-/** One dimension's card — omitted entirely when it has no net-losing entries, so an empty dimension doesn't waste a section on nothing. */
-function focusSection(ctx: ViewContext, title: string, sub: string, entries: FocusEntry[]): HTMLElement | null {
-  if (!entries.length) return null;
-  const maxNet = entries[0].net;
-  return card({ title, sub },
-    h('div', { class: 'stack', style: { gap: '14px' } }, ...entries.map((e) => focusRow(ctx, e, maxNet))));
-}
-
-function focusRow(ctx: ViewContext, e: FocusEntry, maxNet: number): HTMLElement {
-  const fill = h('span', { style: { display: 'block', height: '100%', background: PALETTE.loss, borderRadius: 'inherit' } });
-  applyStyle(fill, { width: `${Math.round((e.net / maxNet) * 100)}%` });
-
+/** A row of the "Also costing you" list. */
+function focusRow(ctx: ViewContext, e: FocusEntry): HTMLElement {
   return h('div', null,
-    h('div', { style: { display: 'flex', alignItems: 'baseline', justifyContent: 'space-between', gap: '10px', marginBottom: '6px' } },
+    h('div', { style: { display: 'flex', alignItems: 'baseline', justifyContent: 'space-between', gap: '10px' } },
       h('div', { style: { display: 'flex', gap: '8px', alignItems: 'baseline', minWidth: '0', flexWrap: 'wrap' } },
+        h('span', { class: 'u-dim', style: { fontSize: '11px', minWidth: '34px' } }, DIMENSION_LABEL[e.dimension]),
         entryLink(ctx, e),
         // H1: a map outside the current competitive pool still gets a row
         // (history stays visible) but is flagged rather than treated as a
@@ -99,9 +126,8 @@ function focusRow(ctx: ViewContext, e: FocusEntry, maxNet: number): HTMLElement 
       ),
       h('div', { style: { display: 'flex', gap: '12px', alignItems: 'baseline' } },
         h('span', { class: 'is-loss mono', style: { fontSize: '13px' } }, net(-e.net)),
-        // Net SR (C2) beside net wins — display only, the ranking stays raw
-        // net (sample-aware deficit, H1); a 3-loss map at −60% and one at
-        // −45% otherwise look identical on this row.
+        // Net SR (C2) beside net wins — display only, the ranking stays the
+        // sample-aware deficit (H1).
         e.srNet !== undefined
           ? h('span', { class: `mono ${e.srNet >= 0 ? 'is-win' : 'is-loss'}`, style: { fontSize: '11px' } }, `${signed(Math.round(e.srNet))}%`)
           : null,
@@ -110,10 +136,6 @@ function focusRow(ctx: ViewContext, e: FocusEntry, maxNet: number): HTMLElement 
         e.progress || e.inPool === false ? null : practiceTargetButton(ctx, e.dimension, e.key),
       ),
     ),
-    h('div', { class: 'track track--slim' }, fill),
-    // H2: the per-map record explains WHY, not just that — most of a map's
-    // losses often trace to one hero, and that used to be invisible here.
-    e.dimension === 'map' ? heroRecordLine(ctx, e) : null,
     e.progress ? progressLine(e.progress) : null,
   );
 }
@@ -181,7 +203,8 @@ function heroRecordLine(ctx: ViewContext, e: FocusEntry): HTMLElement | null {
 function trendPill(e: FocusEntry): HTMLElement | null {
   if (!e.trend) return null;
   const meta = TREND_META[e.trend];
-  const text = e.trendPts === undefined || e.trend === 'flat' ? meta.label : `${signed(e.trendPts)} pts lately`;
+  // Whole points (UX board 08): "−33.3 pts" on a handful of games claims a precision the sample doesn't have.
+  const text = e.trendPts === undefined || e.trend === 'flat' ? meta.label : `${signed(Math.round(e.trendPts))} pts lately`;
   return h('span', { class: 'mono', style: { color: meta.color, fontSize: '11px' } }, `${meta.arrow} ${text}`);
 }
 

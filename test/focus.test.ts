@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { focusEntries, focusTrend, mapTrends, rollingByGame, heroForm, linkFocusTargets, qualifiedMapCount, type GameRecord } from '../src/core/analytics';
+import { focusEntries, rankFocusAcross, focusTrend, mapTrends, rollingByGame, heroForm, linkFocusTargets, qualifiedMapCount, type GameRecord } from '../src/core/analytics';
 import { NOTION_IMPROVEMENT_TARGET_ID, type AuthoredTarget } from '../src/core/targets';
 import { computeDashboard } from '../src/core/dashboardData';
 import type { Result } from '../src/core/model';
@@ -618,5 +618,26 @@ describe('DashboardData.mapTrends detail', () => {
     const busan = d.mapTrends.find((t) => t.key === 'Busan');
     expect(busan?.timeline).toHaveLength(6);
     expect(busan?.bySeason.reduce((n, s) => n + s.games, 0)).toBe(6);
+  });
+});
+
+describe('rankFocusAcross — one list over roles, heroes and maps (UX board 08)', () => {
+  it('interleaves dimensions by deficit instead of grouping them', () => {
+    const games = [
+      ...run(8, ['Loss', 'Loss', 'Loss', 'Loss', 'Loss', 'Win', 'Win', 'Win'], { heroes: ['Ana'], role: 'support' }), // hero + role net 2
+      ...run(6, ['Loss'], { map: 'Busan', role: 'tank' }), // map net 6
+    ];
+    const ranked = rankFocusAcross(focusEntries(games));
+    expect(ranked[0]).toMatchObject({ dimension: 'map', key: 'Busan' });
+    expect(ranked.map((e) => e.dimension)).toContain('hero');
+  });
+
+  it('keeps out-of-pool maps below everything in the pool', () => {
+    const games = [
+      ...run(6, ['Loss'], { map: 'Hanamura' }),
+      ...run(3, ['Loss', 'Loss', 'Win'], { map: 'Numbani' }),
+    ];
+    const ranked = rankFocusAcross(focusEntries(games, { isMapActive: (m) => m !== 'Hanamura' }));
+    expect(ranked[ranked.length - 1].key).toBe('Hanamura');
   });
 });
