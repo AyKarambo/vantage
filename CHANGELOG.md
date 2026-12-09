@@ -84,6 +84,9 @@ Releases before 0.32.0 predate this file. Their notes are auto-generated per PR 
 
 ### Changed
 
+- **Focus starts at the top.** Roles, heroes and maps are one list now, sorted by what costs you the
+  most; the three costliest lead as cards with a concrete next step and a full-size **Track as target**,
+  the rest follow as "Also costing you". Trend deltas are whole points ("−33 pts", not "−33.3 pts").
 - **Plain words instead of shorthand.** "−16 net" now reads "16 more losses", game counts say "44 games"
   instead of "44g", the Heroes columns are spelled out (Elims, Deaths, Damage, Rating … instead of E/10, D/10,
   DMG/10, RTG), and the ⚡/◎ badges say what they mean: **measured** or **rated by you** on targets, **tracked**
