@@ -22,6 +22,7 @@ import { prefs } from '../prefs';
 import { wrColor } from '../theme';
 import { scopeCaption, viewHead, type ViewContext } from './view';
 import { decided, winrateOf } from '../../../src/core/analytics';
+import { skeletonLines } from '../components/skeleton';
 
 /** The minimum-games chip steps, mirroring the Heroes screen's idiom. */
 const MIN_GAMES_STEPS = [1, 2, 5, 10] as const;
@@ -161,7 +162,7 @@ export function players(ctx: ViewContext): HTMLElement {
   // shrink to the space left and scroll — as a plain block it took the table's
   // full height and the card's overflow:hidden cut off the last rows.
   const tableHost = h('div', { style: { display: 'flex', flexDirection: 'column', flex: '1 1 auto', minHeight: '0' } },
-    h('div', { class: 'hint' }, 'Loading players…'));
+    skeletonLines('Loading players', 8));
   const footNote = h('div', { class: 'hint', style: { marginTop: '8px' } });
   let sort = restoreSort();
   let minGames = minGamesPref();

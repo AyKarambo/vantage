@@ -2685,3 +2685,8 @@ table.data tbody tr:focus-visible {
   font-size: 12px;
   color: var(--muted);
 }
+/* An in-place loading placeholder (skeleton.ts › skeletonLines). */
+.skeleton--inline {
+  gap: 10px;
+  padding: 4px 0;
+}

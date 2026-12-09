@@ -51,6 +51,7 @@ either half has open findings it introduced.
    | `tiny-text` | font < 11px | fix unless it's a chart tick |
    | `small-target` | button/link < 24px | fix; aim for 32px+ (44px for primary actions) |
    | `layout-shift` | switching sibling section tabs (Improve › Focus → Targets …) moves the tab strip, the page title or the content edge | **fix** — a UI that hops under the cursor loses the user's place. Include a wide size (e.g. `1920x1080@1`) so per-screen max-widths show up |
+   | `disabled-no-reason` | a greyed-out button with no tooltip and no hint beside it | **fix** — say why (title, or a `.hint` next to it), or keep it clickable and explain on click (Log match Save) |
    | `jumped-under-cursor` | *(interaction pass, `AUDIT_INTERACT=1`)* after a click the control moved, or something else now sits under the pointer | **fix** unless the control just flipped its own label (Table ↔ Chart, Pause ↔ Follow) or removed itself (Dismiss) |
    | `scroll-jump` | *(interaction pass)* the page scrolled > 40px by itself after a click | **fix** unless it's deliberate navigation (a library card scrolling to the form it filled), or shorter content clamping the scroll at the page bottom |
    | `new-*` / `overlay-stuck` / `js-error` | *(interaction pass)* a click produced a new layout fault, opened something Escape can't close, or logged an error | **fix** |

@@ -48,6 +48,7 @@ import { gradableTargets } from '../proData';
 import { queueOfRole, trackOf, type Queue } from '../../../src/core/resolvers/role';
 import { heroRoleOfTrack, type HeroRole } from '../../../src/core/model';
 import { QUEUE_SHORT, queueStickiness } from '../components/queueChoice';
+import { skeletonLines } from '../components/skeleton';
 
 const QUEUE_OPTS = (Object.keys(QUEUE_SHORT) as Queue[]).map((value) => ({ value, label: QUEUE_SHORT[value] }));
 const HERO_ROLE_OPTS: Array<{ value: HeroRole; label: string }> = [
@@ -84,7 +85,7 @@ export function matchDetail(ctx: ViewContext): HTMLElement {
     render(host, backRow(ctx), card({}, h('div', { class: 'empty' }, 'No match selected.')));
     return host;
   }
-  render(host, backRow(ctx), card({}, h('div', { class: 'hint' }, 'Loading match…')));
+  render(host, backRow(ctx), card({}, skeletonLines('Loading match', 6)));
   bridge.matchDetail(matchId, ctx.data.filters).then((d) => {
     if (!d) {
       // Self-healing net for an out-of-band delete (the MCP server, another

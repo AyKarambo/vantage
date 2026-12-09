@@ -428,6 +428,7 @@ function openNoReadPopover(anchor: HTMLElement, ctx: ViewContext): void {
         button('Skip these games', {
           variant: 'danger',
           disabled: count === null || count === 0,
+          title: count === 0 ? 'No games that old in your inbox' : undefined,
           onClick: () => {
             close();
             void applyNoRead(ctx, minAgeDays);

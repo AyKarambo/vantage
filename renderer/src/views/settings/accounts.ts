@@ -13,6 +13,7 @@ import { TIERS } from '../../../../src/core/rank';
 import { ROLE_ORDER, accountRoleSummary, roleStatus } from '../../roleStatus';
 import { store } from '../../store';
 import type { ViewContext } from '../view';
+import { skeletonLines } from '../../components/skeleton';
 
 /** Full role names — the manage-ranks modal has room for "Open Queue" where the sidebar only has room for "Open Q". */
 const ROLE_NAME: Readonly<Record<Role, string>> = { tank: 'Tank', damage: 'Damage', support: 'Support', openQ: 'Open Queue', tank6: '6v6 Tank', damage6: '6v6 Damage', support6: '6v6 Support' };
@@ -48,7 +49,7 @@ interface RanksFlow {
  * modal behind each row's "Manage ranks…" button.
  */
 export function accountsCard(ctx: ViewContext): HTMLElement {
-  const body = h('div', { class: 'stack', style: { gap: '12px', marginTop: '4px' } }, h('div', { class: 'hint' }, 'Loading…'));
+  const body = h('div', { class: 'stack', style: { gap: '12px', marginTop: '4px' } }, skeletonLines('Loading accounts', 4));
   // Readiness already picks a main account (most played, recently active) and
   // down-weights alts against it — this card just SHOWS that pick rather than
   // computing its own (W2). Null when no account leads by the required margin.
@@ -297,7 +298,7 @@ function labelled(label: string, control: Node): HTMLElement {
 /** Exported (C4) so the match-detail Competitive progress card and the Overview Rank KPI's "Set your rank…" action can open the SAME modal a Settings account row does — no separate dialog to keep in sync. */
 export function openManageRanks(account: string, onChange: () => void): void {
   openModal((close) => {
-    const host = h('div', { class: 'rank-modal-rows' }, h('div', { class: 'hint' }, 'Loading…'));
+    const host = h('div', { class: 'rank-modal-rows' }, skeletonLines('Loading ranks', 3));
     let ranks: RankSummary[] = [];
     /** False until the first read lands — `ranks` is not yet an answer, only an empty default. */
     let loaded = false;
