@@ -558,7 +558,8 @@ account's per-role lines beneath it.
   Quick Log** (default 6). The optional fields — skill rating, targets, how it felt, how you played,
   queued with — follow one **Always show** setting shared with Review: pinned ones stay in view, the
   rest wait behind a **More details** button that names what's inside. Pin or unpin with the pin
-  beside each field or in **Settings › Quick Log** (default: skill rating and targets). Every logged
+  beside each field or in **Settings › Quick Log** (default: skill rating and targets) — a pin
+  click takes effect the next time the card opens, so nothing moves while you're filling it in. Every logged
   match is competitive, so there's no mode picker. Forgot to
   log during the session? The **Played** chips backfill a game — Just now / 30m / 1h / 2h, or
   **Other…** for a `datetime-local` picker (max now) that reaches a session logged the next morning

@@ -1,12 +1,17 @@
 /**
  * The optional half of Log match and Review: fields the player pinned stay in
  * view, the rest sit behind one "More details" button that names what's inside.
- * A pin beside each field moves it between the two on the spot (and remembers
- * it — the same setting Settings › Coaching › Quick Log edits), so whoever
- * always enters their skill rating never has to open anything for it.
+ * A pin beside each field remembers where it should go — the same setting
+ * Settings › Coaching › Quick Log edits — so whoever always enters their skill
+ * rating never has to open anything for it.
  *
- * The field elements are moved, never rebuilt, so anything typed survives a
- * pin toggle or opening and closing "More details".
+ * A pin click does NOT move the field on the spot: the layout is fixed for as
+ * long as this card is open and the pin only takes effect the next time it
+ * opens. Moving fields mid-entry made the form jump under the cursor and you
+ * lost your place. The pin's own state and a short note say what will happen.
+ *
+ * The field elements are moved, never rebuilt, so anything typed survives
+ * opening and closing "More details".
  */
 import { h, render } from '../dom';
 import { pinnedLogFields, setLogFieldPinned, type LogFieldKey } from '../prefs';
@@ -45,25 +50,34 @@ function pinGlyph(): SVGSVGElement {
 export function pinnableFields(fields: PinnableField[], extra: HTMLElement[] = []): HTMLElement {
   const root = h('div', { class: 'pinnable-fields' });
   let open = false;
+  // Where each field sits while this card is open — read once, never re-read.
+  const pinned = pinnedLogFields();
 
-  const wrap = (f: PinnableField, pinned: boolean): HTMLElement => {
-    const pin = h('button', {
-      class: `pin-btn${pinned ? ' is-on' : ''}`,
-      type: 'button',
-      title: pinned ? `Move “${f.label}” into More details` : `Always show “${f.label}”`,
-      'aria-label': pinned ? `Unpin ${f.label}` : `Always show ${f.label}`,
-      'aria-pressed': pinned ? 'true' : 'false',
-    }, pinGlyph());
+  const wrap = (f: PinnableField): HTMLElement => {
+    const note = h('span', { class: 'pin-note', 'aria-live': 'polite' });
+    let noteTimer = 0;
+    const pin = h('button', { class: 'pin-btn', type: 'button' }, pinGlyph());
+    const sync = (on: boolean): void => {
+      pin.classList.toggle('is-on', on);
+      pin.setAttribute('aria-pressed', on ? 'true' : 'false');
+      pin.title = on ? `Always shown — click to tuck “${f.label}” into More details` : `Click to always show “${f.label}”`;
+      pin.setAttribute('aria-label', on ? `Unpin ${f.label}` : `Always show ${f.label}`);
+    };
+    sync(pinned.has(f.key));
     pin.addEventListener('click', (e) => {
       e.stopPropagation();
-      setLogFieldPinned(f.key, !pinned);
-      paint();
+      const on = !pinnedLogFields().has(f.key);
+      setLogFieldPinned(f.key, on);
+      sync(on);
+      note.textContent = on ? 'Always shown from next time' : 'In More details from next time';
+      // It sits over the end of the field's label, so it only stays long enough to read.
+      clearTimeout(noteTimer);
+      noteTimer = window.setTimeout(() => { note.textContent = ''; }, 3000);
     });
-    return h('div', { class: 'pinnable' }, pin, f.el);
+    return h('div', { class: 'pinnable' }, h('div', { class: 'pin-corner' }, note, pin), f.el);
   };
 
   const paint = (): void => {
-    const pinned = pinnedLogFields();
     const shown = fields.filter((f) => pinned.has(f.key));
     const rest = fields.filter((f) => !pinned.has(f.key));
     const hiddenCount = rest.length + extra.length;
@@ -81,10 +95,10 @@ export function pinnableFields(fields: PinnableField[], extra: HTMLElement[] = [
       : null;
     toggle?.addEventListener('click', () => { open = !open; paint(); });
     render(root,
-      ...shown.map((f) => wrap(f, true)),
+      ...shown.map(wrap),
       toggle,
       open && hiddenCount
-        ? h('div', { class: 'more-details-body' }, ...rest.map((f) => wrap(f, false)), ...extra)
+        ? h('div', { class: 'more-details-body' }, ...rest.map(wrap), ...extra)
         : null,
     );
   };
