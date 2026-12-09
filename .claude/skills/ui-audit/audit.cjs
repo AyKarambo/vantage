@@ -13,7 +13,7 @@
 // Output: <outDir>/report.json (all findings) + <outDir>/<size>/<state>.png
 'use strict';
 
-const { app, BrowserWindow } = require('electron');
+const { app, BrowserWindow, dialog } = require('electron');
 const http = require('node:http');
 const fs = require('node:fs');
 const path = require('node:path');
@@ -249,6 +249,16 @@ async function runSize(win, size) {
   // viewport like the real app; CSS zoom would not.
   win.webContents.setZoomFactor(size.zoom);
   await settle(win);
+  // Off-screen, Windows doesn't honour the content size exactly (it handed back
+  // 1456×799 for 1440×760): measure the real viewport and correct once.
+  // Correct via the outer size — setContentSize re-adds the same error.
+  for (let i = 0; i < 4; i++) {
+    const [w, h] = await js(win, `[Math.round(innerWidth * ${size.zoom}), Math.round(innerHeight * ${size.zoom})]`);
+    if (Math.abs(w - size.width) <= 1 && Math.abs(h - size.height) <= 1) break;
+    const [ow, oh] = win.getSize();
+    win.setSize(ow - (w - size.width), oh - (h - size.height));
+    await settle(win);
+  }
   const all = [];
   for (const entry of await states(win)) {
    await closeOverlays(win);
@@ -325,7 +335,16 @@ async function waitReady(win) {
 async function main() {
   fs.mkdirSync(OUT, { recursive: true });
   const server = await startServer();
-  const win = new BrowserWindow({ width: 1300, height: 840, show: false, useContentSize: true, backgroundColor: '#0b0b0f', webPreferences: { backgroundThrottling: false } });
+  // Never disturb the user (they may be in a fullscreen game): the window can't
+  // take focus, has no taskbar entry and sits far outside every screen.
+  // (Electron's offscreen rendering would be cleaner but only paints blank
+  // frames in ow-electron 44.) Errors go to the console, never a native box.
+  dialog.showErrorBox = (title, body) => console.error(`${title}
+${body}`);
+  const win = new BrowserWindow({
+    x: -30000, y: -30000, width: 1300, height: 840, show: false, useContentSize: true,
+    focusable: false, skipTaskbar: true, backgroundColor: '#0b0b0f', webPreferences: { backgroundThrottling: false },
+  });
   await win.loadURL(`http://127.0.0.1:${PORT}/preview/preview.html`);
   await waitReady(win);
   win.__errors = [];
@@ -348,3 +367,4 @@ async function main() {
 
 app.disableHardwareAcceleration();
 app.whenReady().then(main).catch((err) => { console.error('ui audit failed:', err); app.exit(1); });
+process.on('uncaughtException', (err) => { console.error('ui audit failed:', err); app.exit(1); });
