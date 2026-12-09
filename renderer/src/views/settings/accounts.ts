@@ -2,7 +2,7 @@ import { h, render } from '../../dom';
 import type { AccountSummary, PlacementRunSummary, RankSummary, Role } from '../../../../src/shared/contract';
 import { bridge } from '../../bridge';
 import { button, card, confirmButton, pill, select } from '../../components/primitives';
-import { openModal } from '../../components/overlay';
+import { openDrawer, openModal } from '../../components/overlay';
 import { toast } from '../../components/toast';
 import { openPlacementComplete, maybeConfirmPlacementRank } from '../../app/placementComplete';
 import { openRankAdjustment } from '../../app/rankAdjustment';
@@ -106,96 +106,108 @@ export function accountsCard(ctx: ViewContext): HTMLElement {
         ? 'no captured BattleTag'
         : 'detected, unlabelled';
 
-    const view = (): void => {
-      // "Manage ranks…" first — the one action every account offers regardless
-      // of kind. Then per kind: configured accounts rename (Edit) + drop the
-      // label (Delete, keeps the matches); detected raw tags can be Labelled or
-      // have their data deleted; the Unknown bucket can only be deleted (no tag
-      // to label against). Every data-deleting action goes through the confirm.
-      const actions: Node[] = [
-        button('Manage ranks…', {
-          variant: 'soft',
-          title: 'Rank anchors and placement runs for every role on this account.',
-          onClick: () => openManageRanks(a.label, changed),
-        }),
-      ];
-      if (a.kind === 'configured') {
-        actions.push(button('Edit', { variant: 'ghost', onClick: edit }));
-        // Non-destructive — only the display name goes away, the matches stay
-        // and reappear under the raw BattleTag. "Delete" read as the same
-        // irreversible action the OTHER row kind's button is, so it's named
-        // for what it actually does instead (W2); that row keeps "Delete…"
-        // and the danger variant for the real, data-destroying path.
-        actions.push(button('Forget name', {
-          variant: 'ghost',
-          title: 'Keeps the matches — they show under the BattleTag again.',
-          onClick: () => void bridge.deleteAccount(a.battleTag).then(() => {
-            changed();
-            // Undo instead of confirm (UX board 10): putting the name back is one save.
-            toast(`Forgot the name “${a.label}”.`, {
-              action: { label: 'Undo', run: () => void bridge.saveAccount({ battleTag: a.battleTag, label: a.label }).then(changed) },
-            });
-          }),
-        }), infoTip('Removes only the name you gave this account. Its matches stay and show under the BattleTag again — nothing is deleted.', { label: 'What does Forget name do?' }));
-      } else {
-        if (a.kind === 'unlabeled') actions.push(button('Label', { variant: 'ghost', onClick: label }));
-        actions.push(button('Delete…', { variant: 'danger', onClick: () => confirmDestructiveDelete(a) }));
-      }
-      render(row,
-        h('div', { class: 'acct-grid-name-cell' },
-          h('div', { class: 'acct-grid-name-line' },
-            h('div', { class: 'acct-grid-name' }, a.label),
-            a.label === mainAccount
-              ? pill('main', 'accent', { title: 'Readiness treats this as your main — most played, recently active. Games on other accounts move that read less.' })
-              : null,
-          ),
-          h('div', { class: 'acct-grid-sub mono' }, subLine),
+    // One compact row per account (UX board 09); every action lives in the
+    // details panel the row opens, with the destructive ones at the bottom.
+    row.append(
+      h('div', { class: 'acct-grid-name-cell' },
+        h('div', { class: 'acct-grid-name-line' },
+          h('div', { class: 'acct-grid-name' }, a.label),
+          a.label === mainAccount
+            ? pill('main', 'accent', { title: 'Readiness treats this as your main — most played, recently active. Games on other accounts move that read less.' })
+            : null,
         ),
-        // "0" next to a status bar saying "140 games" read as a bug (UX board 09):
-        // demo games are never counted on your own accounts, so say that instead.
-        a.games
-          ? h('div', { class: 'acct-grid-games' }, String(a.games))
-          : h('div', { class: 'acct-grid-games u-dim', title: ctx.data.isSample ? 'Demo games aren’t counted on your own accounts.' : 'No games tracked on this account yet.' },
-              '—'),
-        h('div', { class: 'acct-role-summary' }, ...roleChips(a, ranks, placements)),
-        h('div', { class: 'acct-grid-actions' }, ...actions),
-      );
-    };
-    const edit = (): void => {
-      const bt = h('input', { class: 'vt-input', type: 'text', value: a.battleTag }) as HTMLInputElement;
-      const lb = h('input', { class: 'vt-input', type: 'text', value: a.label }) as HTMLInputElement;
-      render(row,
-        h('div', { class: 'acct-grid-form' },
-          labelled('BattleTag', bt), labelled('Display name', lb),
-          button('Save', { variant: 'primary', onClick: () => {
-            const battleTag = bt.value.trim(); if (!battleTag) return;
-            void bridge.saveAccount({ battleTag, label: lb.value.trim() || battleTag, previousBattleTag: a.battleTag }).then(reload);
-          } }),
-          button('Cancel', { variant: 'ghost', onClick: view }),
-        ),
-      );
-    };
-    // Labelling a detected raw-tag account: the BattleTag is fixed (it's the key
-    // its history rows adopt the label from) — only a display name is asked for.
-    const label = (): void => {
-      const lb = h('input', { class: 'vt-input', type: 'text', placeholder: 'Display name' }) as HTMLInputElement;
-      render(row,
-        h('div', { class: 'acct-grid-form' },
-          h('div', { class: 'acct-form-field' },
-            h('div', { class: 'field-label' }, 'BattleTag'),
-            h('div', { class: 'u-dim mono', style: { fontSize: '12px', padding: '6px 0' } }, a.battleTag),
-          ),
-          labelled('Display name', lb),
-          button('Save', { variant: 'primary', onClick: () => {
-            const name = lb.value.trim(); if (!name) return;
-            void bridge.saveAccount({ battleTag: a.battleTag, label: name }).then(reload);
-          } }),
-          button('Cancel', { variant: 'ghost', onClick: view }),
-        ),
-      );
-    };
-    view();
+        h('div', { class: 'acct-grid-sub mono' }, subLine),
+      ),
+      // "0" next to a status bar saying "140 games" read as a bug (UX board 09):
+      // demo games are never counted on your own accounts, so say that instead.
+      a.games
+        ? h('div', { class: 'acct-grid-games' }, String(a.games))
+        : h('div', { class: 'acct-grid-games u-dim', title: ctx.data.isSample ? 'Demo games aren’t counted on your own accounts.' : 'No games tracked on this account yet.' },
+            '—'),
+      h('div', { class: 'acct-role-summary' }, ...roleChips(a, ranks, placements)),
+      h('div', { class: 'acct-grid-actions' },
+        button('Details ›', { variant: 'ghost', title: `Ranks, name and data for ${a.label}`, onClick: () => openDetails(a, subLine) })),
+    );
     return row;
+  }
+
+  /**
+   * The account's details panel (UX board 09): who it is, its ranks, its name,
+   * and — last, in a red area — what removes things. Forget name keeps the
+   * matches and has Undo; Delete… destroys data and keeps its confirm.
+   */
+  function openDetails(a: AccountSummary, subLine: string): void {
+    openDrawer((close) => {
+      const body = h('div', { class: 'stack acct-details', style: { gap: '16px' } });
+      const nameHost = h('div', { class: 'stack', style: { gap: '8px' } });
+      const showName = (): void => {
+        render(nameHost,
+          h('div', { class: 'acct-details-kv' },
+            h('span', { class: 'u-dim' }, 'Display name'), h('span', null, a.label),
+            h('span', { class: 'u-dim' }, 'BattleTag'), h('span', { class: 'mono' }, a.kind === 'unknown' ? '—' : a.battleTag)),
+          a.kind === 'configured' ? button('Rename…', { variant: 'soft', onClick: editName }) : null,
+          a.kind === 'unlabeled' ? button('Give it a name…', { variant: 'soft', onClick: labelName }) : null,
+        );
+      };
+      const editName = (): void => {
+        const bt = h('input', { class: 'vt-input', type: 'text', value: a.battleTag }) as HTMLInputElement;
+        const lb = h('input', { class: 'vt-input', type: 'text', value: a.label }) as HTMLInputElement;
+        render(nameHost, labelled('BattleTag', bt), labelled('Display name', lb),
+          h('div', { style: { display: 'flex', gap: '8px' } },
+            button('Save', { variant: 'primary', onClick: () => {
+              const battleTag = bt.value.trim(); if (!battleTag) return;
+              void bridge.saveAccount({ battleTag, label: lb.value.trim() || battleTag, previousBattleTag: a.battleTag }).then(() => { close(); changed(); });
+            } }),
+            button('Cancel', { variant: 'ghost', onClick: showName })));
+      };
+      // A detected raw-tag account: the BattleTag is fixed (its history rows
+      // adopt the label from it) — only a display name is asked for.
+      const labelName = (): void => {
+        const lb = h('input', { class: 'vt-input', type: 'text', placeholder: 'Display name' }) as HTMLInputElement;
+        render(nameHost, labelled('Display name', lb),
+          h('div', { style: { display: 'flex', gap: '8px' } },
+            button('Save', { variant: 'primary', onClick: () => {
+              const name = lb.value.trim(); if (!name) return;
+              void bridge.saveAccount({ battleTag: a.battleTag, label: name }).then(() => { close(); changed(); });
+            } }),
+            button('Cancel', { variant: 'ghost', onClick: showName })));
+      };
+      showName();
+      const danger = a.kind === 'configured'
+        ? h('div', { class: 'stack', style: { gap: '6px' } },
+            button('Forget name', {
+              variant: 'danger',
+              onClick: () => void bridge.deleteAccount(a.battleTag).then(() => {
+                close();
+                changed();
+                // Undo instead of confirm (UX board 10): putting the name back is one save.
+                toast(`Forgot the name “${a.label}”.`, {
+                  action: { label: 'Undo', run: () => void bridge.saveAccount({ battleTag: a.battleTag, label: a.label }).then(changed) },
+                });
+              }),
+            }),
+            h('div', { class: 'hint' }, 'Removes only the name you gave it. Its matches stay and show under the BattleTag again — you can undo it.'))
+        : h('div', { class: 'stack', style: { gap: '6px' } },
+            button(`Delete ${a.games} ${a.games === 1 ? 'match' : 'matches'}…`, { variant: 'danger', onClick: () => { close(); confirmDestructiveDelete(a); } }),
+            h('div', { class: 'hint' }, 'Deletes every match on it and its rank anchors. This can’t be undone, so it asks first.'));
+      render(body,
+        h('div', null,
+          h('div', { class: 'acct-details-title' }, a.label),
+          h('div', { class: 'u-dim mono', style: { fontSize: '12px' } }, `${subLine} · ${a.games} game${a.games === 1 ? '' : 's'}`)),
+        section('Ranks', h('div', { class: 'stack', style: { gap: '8px' } },
+          h('div', { class: 'hint' }, 'Rank is tracked per role. Set where you are, fix an anchor, or manage placements.'),
+          button('Manage ranks…', { variant: 'soft', onClick: () => { close(); openManageRanks(a.label, changed); } }))),
+        section('Name', nameHost),
+        h('div', { class: 'acct-danger' },
+          h('div', { class: 'acct-danger-title' }, a.kind === 'configured' ? 'Remove' : 'Delete data'),
+          danger),
+      );
+      return body;
+    });
+  }
+
+  function section(title: string, content: Node): HTMLElement {
+    return h('div', { class: 'stack', style: { gap: '8px' } }, h('div', { class: 'field-label' }, title), content);
   }
 
   /**
