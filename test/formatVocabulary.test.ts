@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { games, gamesShort, net, pts, ratio, signed, RELATION_LABEL } from '../renderer/src/format';
+import { games, gamesShort, net, pts, ratio, signed, winrateVerdict, RELATION_LABEL } from '../renderer/src/format';
 import { clockText, formatPlayedTime, parsePlayedTime } from '../renderer/src/format';
 
 /**
@@ -32,6 +32,13 @@ describe('format.ts — one vocabulary (K7)', () => {
     expect(net(1)).toBe('1 more win');
     expect(net(-1)).toBe('1 more loss');
     expect(net(0)).toBe('even');
+  });
+
+  it('winrateVerdict() reads a winrate in words, with a band around 50 %', () => {
+    expect(winrateVerdict(0.5)).toBe('About even');
+    expect(winrateVerdict(0.52)).toBe('About even');
+    expect(winrateVerdict(0.53)).toBe('Winning more than you lose');
+    expect(winrateVerdict(0.47)).toBe('Losing more than you win');
   });
 
   it('pts() signs and labels a winrate-point delta', () => {

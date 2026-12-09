@@ -56,17 +56,18 @@ staying put. Opening the
 account switcher lists every account as an aligned row — ✓ · name · rank — with the active
 account's per-role lines beneath it.
 
-- **Overview** — greeting, a computed **coach headline** subtitle (whichever of rank movement,
-  a role deficit, or session fade reads strongest right now, with a **Why →** jump to the
-  screen that explains it), KPIs (winrate, games, rank, streak — the Rank tile marks a
-  winrate-derived guess as **"E3 est."** with a **Set rank** action instead of drawing it
-  like a measured number, and the Winrate delta states its own window, "▾ 16 pts · last 5
-  days"; Winrate and Games each also carry a period-over-period line against the window
-  immediately before this one, "vs 2026 Season 3: +3.2 pts" / "vs the previous 30 days: +12
-  games"; Games also shows draws when the range has any, "70W · 68L · 10D"). **Every KPI
-  drills down** now — Winrate → Trends, Games/Streak → Matches, Rank → Manage-ranks or
-  Settings → Accounts (O4) — and a **role strip** under them breaks the blended winrate down
-  per role, "Tank 43% · 56g", one click to filter to it (hidden with fewer than 2 roles). The
+- **Home** (the Overview) — greeting and date, then a **Today** card: the computed **coach
+  headline** (whichever of rank movement, a role deficit, or session fade reads strongest right now)
+  as one full sentence with a single **See why →** button to the screen that explains it. **Log
+  match** lives once, in the title bar, on every screen. A "new games to review" prompt counts this
+  week's games only, not the lifetime backlog. Three tiles each lead with a verdict: **Winrate**
+  ("About even" / "Winning more than you lose" / "Losing more than you win", with W-L-D and the game
+  count underneath; the trend and the period-over-period comparison are in its tooltip), **Rank**
+  (a winrate-derived guess reads "≈ E3" with "Emerald 3 · estimated from your winrate" and a **Set
+  rank** action) and **Streak** ("won your last game", "3 losses in a row — take a break"). **Every
+  tile drills down** — Winrate → Trends, Streak → Matches, Rank → Manage-ranks or Settings → Accounts
+  (O4) — and a **role strip** under them breaks the blended winrate down per role, "Tank 43% · 56
+  games", one click to filter to it (hidden with fewer than 2 roles). The
   flagship
   *winrate × volume* scatter — every map its own dot (coloured by winrate, sized by games,
   never grouped by game mode) with its own collision-free label, hover/Tab highlight and a log
