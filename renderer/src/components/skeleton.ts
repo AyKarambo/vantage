@@ -21,3 +21,15 @@ export function skeletonView(): HTMLElement {
     ),
   );
 }
+
+/**
+ * A placeholder in the shape of the content that is about to load (UX board
+ * 10) — a title bar and a few lines — instead of a bare "Loading…".
+ * `label` stays for screen readers.
+ */
+export function skeletonLines(label = 'Loading', lines = 3): HTMLElement {
+  return h('div', { class: 'skeleton skeleton--inline', role: 'status', 'aria-label': label },
+    block({ width: '40%', height: '18px' }),
+    ...Array.from({ length: lines }, (_, i) => block({ width: `${92 - i * 14}%`, height: '12px' })),
+  );
+}

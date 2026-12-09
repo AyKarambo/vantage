@@ -20,6 +20,7 @@ import { inlineLink } from '../components/inlineLink';
 import { openDrawer } from '../components/overlay';
 import { trendArrow } from '../components/trendArrow';
 import { scopeCaption, viewHead, type ViewContext } from './view';
+import { skeletonLines } from '../components/skeleton';
 
 const MIN_GAMES_STEPS = [1, 5, 10] as const;
 
@@ -193,7 +194,7 @@ export function heroes(ctx: ViewContext): HTMLElement {
 /** Open the hero drill-down drawer (also reachable from the command palette / cross-links). */
 export function openHeroDrawer(ctx: ViewContext, hero: string): void {
   openDrawer((close) => {
-    const body = h('div', null, h('div', { class: 'hint' }, 'Loading…'));
+    const body = h('div', null, skeletonLines('Loading hero', 6));
     bridge.heroDetail(hero, ctx.data.filters).then((d) => render(body, heroDetail(ctx, d, close)));
     return body;
   });

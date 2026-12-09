@@ -23,6 +23,7 @@ import { roleOfHero } from '../../../src/core/heroes';
 import { battleTagName } from '../../../src/core/model';
 import { backControl, viewHead, type ViewContext } from './view';
 import { decided } from '../../../src/core/analytics';
+import { skeletonLines } from '../components/skeleton';
 
 export function playerHistory(ctx: ViewContext): HTMLElement {
   const host = h('div', { class: 'view view--fill' });
@@ -31,7 +32,7 @@ export function playerHistory(ctx: ViewContext): HTMLElement {
     render(host, backRow(), card({}, emptyState('No player selected.')));
     return host;
   }
-  render(host, backRow(), card({}, h('div', { class: 'hint' }, 'Loading player history…')));
+  render(host, backRow(), card({}, skeletonLines('Loading player history', 6)));
   bridge.playerHistory(name).then((data) => {
     if (!data || !data.matches.length) {
       render(host, backRow(), card({}, emptyState(`No tracked matches with ${name} yet.`)));

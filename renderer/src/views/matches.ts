@@ -396,6 +396,7 @@ function showOlderRow(ctx: ViewContext, repaint: () => void): HTMLElement {
   const btn = button(loadingOlder ? 'Loading…' : 'Show older games', {
     variant: 'ghost', class: 'btn--block',
     disabled: loadingOlder || !Number.isFinite(oldest),
+    title: Number.isFinite(oldest) ? undefined : 'No games to page back from yet',
     onClick: () => {
       if (loadingOlder || !Number.isFinite(oldest)) return;
       loadingOlder = true;
@@ -504,7 +505,7 @@ function dayStepButton(label: string, target: string | null, ctx: ViewContext, h
   return button(label, {
     variant: 'ghost',
     disabled: !target,
-    title: target ? hint : undefined,
+    title: target ? hint : 'No other day with games in that direction',
     onClick: () => { if (target) ctx.navigate('matches', { day: target }); },
   });
 }

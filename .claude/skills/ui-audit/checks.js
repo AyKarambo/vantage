@@ -91,6 +91,13 @@
       if (r.width < 24 || r.height < 24) add('small-target', el, `${Math.round(r.width)}×${Math.round(r.height)}px (min 24, ideal 32+)`);
       if (!el.textContent.trim() && !el.getAttribute('aria-label') && !el.title && el.tagName !== 'SELECT' && el.tagName !== 'INPUT') add('icon-without-label', el, 'no visible text, aria-label or title');
     }
+    // A greyed-out button must say why (UX board 10): a tooltip, or a hint
+    // right next to it. "Loading…" labels explain themselves.
+    if (el.matches('button') && (el.disabled || el.getAttribute('aria-disabled') === 'true') && !el.title && !el.textContent.includes('…')) {
+      const box = el.closest('.toggle-row, .field, .log-save-wrap') ?? el.parentElement;
+      const nearHint = box && [...box.querySelectorAll('.hint, .log-save-note, [aria-live]')].some((n) => n.textContent.trim());
+      if (!nearHint) add('disabled-no-reason', el, 'greyed out with no tooltip or hint saying why');
+    }
   }
 
   // 6. Chart labels outside their SVG (SVGs clip by default).

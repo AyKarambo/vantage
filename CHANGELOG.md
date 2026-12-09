@@ -84,6 +84,9 @@ Releases before 0.32.0 predate this file. Their notes are auto-generated per PR 
 
 ### Changed
 
+- **Loading looks like what's coming.** The hero panel, a match, player history, the Players list and Settings ›
+  Accounts show grey placeholder lines while they load instead of a bare "Loading…". "Show older games", the
+  previous/next day buttons and "Skip these games" now say why when they're greyed out.
 - **Review asks one thing at a time.** The open card shows one section per step — what you worked on, then your
   skill rating — with a progress bar and "next: …". Next (or Enter) moves on, Back goes back, and the last step
   saves; everything else still waits behind More details there. S still saves straight away.
