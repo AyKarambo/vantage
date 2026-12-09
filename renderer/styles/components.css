@@ -199,6 +199,8 @@
 .btn.btn--xs {
   padding: 3px 8px;
   font-size: var(--fs-caption);
+  /* UX board 10: 24px is the smallest comfortable click target. */
+  min-height: 24px;
 }
 /* Destructive weight — the armed half of a confirmButton, and any control whose
    click can't be taken back. Solid fill so it reads differently from every
@@ -1087,8 +1089,9 @@ table.data tbody tr:focus-visible {
      13x13px glyph) is easy to miss, especially since it sits inside a
      sortable <th> and a miss lands on the header text instead and triggers
      a column sort, closing the tip before it's even seen. */
-  padding: 5px;
-  margin: -5px -5px -5px -1px;
+  /* 6px each side makes the 12px glyph a 24px target (UX board 10). */
+  padding: 6px;
+  margin: -6px -6px -6px -2px;
   font-size: 12px;
   line-height: 1;
   color: var(--dim-2);

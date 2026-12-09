@@ -84,6 +84,8 @@ Releases before 0.32.0 predate this file. Their notes are auto-generated per PR 
 
 ### Changed
 
+- **Easier to hit.** The ⓘ tips, small buttons like **Track as target** and the status bar's buttons are now at
+  least 24 px tall, so they're harder to miss.
 - **Settings has search and a category rail.** Type what you're after — everyday words work ("zoom" finds
   Text size) — or pick a category on the left; Master Data and Developer are categories too. An account with
   no games shows "—" (and in demo mode the card says demo games aren't counted), and **Forget name** explains
