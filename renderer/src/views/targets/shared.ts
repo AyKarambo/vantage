@@ -7,8 +7,7 @@
 import { h } from '../../dom';
 import type { TargetSummary } from '../../../../src/shared/contract';
 import { pct, roleLabel } from '../../format';
-import { button } from '../../components/primitives';
-import { openModal } from '../../components/overlay';
+import { toast } from '../../components/toast';
 import { roleIcon } from '../../components/roleIcon';
 import { bridge } from '../../bridge';
 import type { ViewContext } from '../view';
@@ -69,21 +68,26 @@ export function winSplit(label: string, frac: number, decided: number, barColor:
   );
 }
 
-/** Permanent delete stays behind a modal; `after` runs post-delete before the
- *  refresh (the detail page uses it to navigate back to the list). */
-export function confirmDelete(t: TargetSummary, ctx: ViewContext, after?: () => void): void {
-  openModal((close) =>
-    h('div', { style: { padding: '20px', display: 'flex', flexDirection: 'column', gap: '14px' } },
-      h('div', { style: { fontFamily: 'var(--font-head)', fontSize: '16px', fontWeight: '600' } }, `Delete "${t.name}"?`),
-      h('div', { class: 'hint', style: { lineHeight: '1.5' } },
-        'This permanently removes the target from your library and its stats stop counting. Grades already saved on match reviews stay stored but inert. Archive instead if you might want it back.'),
-      h('div', { style: { display: 'flex', gap: '10px' } },
-        button('Delete permanently', {
-          variant: 'danger',
-          onClick: () => void bridge.deleteTarget(t.id).then(() => { close(); after?.(); ctx.refresh(); }),
-        }),
-        button('Keep it', { variant: 'ghost', onClick: close }),
-      ),
-    ),
-  );
+/**
+ * Undo instead of confirm (UX board 10): the target is archived at once (out of
+ * the library, its stats stop counting) and only deleted for good once the
+ * toast runs out without an Undo. Undo un-archives it — unless it already was
+ * archived, then it just stays where it was. If the app closes inside that
+ * window the target simply stays archived: the safe side. `after` runs right
+ * after the archive (the detail page uses it to go back to the list).
+ */
+export function deleteTargetWithUndo(t: TargetSummary, ctx: ViewContext, after?: () => void): void {
+  const wasArchived = Boolean(t.archivedAt);
+  void bridge.setTargetArchived(t.id, true).then(() => {
+    after?.();
+    ctx.refresh();
+    toast(`Deleted “${t.name}”.`, {
+      ttl: 12_000,
+      action: {
+        label: 'Undo',
+        run: () => { if (!wasArchived) void bridge.setTargetArchived(t.id, false).then(() => ctx.refresh()); },
+      },
+      onExpire: () => void bridge.deleteTarget(t.id).then(() => ctx.refresh()),
+    });
+  });
 }

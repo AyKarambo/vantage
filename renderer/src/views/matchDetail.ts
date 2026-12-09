@@ -11,7 +11,7 @@ import { bridge } from '../bridge';
 import { executionScore } from '../../../src/core/practice/sessionMode';
 import { dateLong, fmt, fmt1, formatPlayedTime, pct, isToday, parsePlayedTime, prettyDay, rankLabel, relTime, roleLabel, signed, time, toDatetimeLocal, RELATION_LABEL } from '../format';
 import { rankParts } from '../../../src/core/rankDisplay';
-import { badge, button, card, confirmButton, pill, RESULT_LETTER, RESULT_STATE, segmented, select, statBar, statBox } from '../components/primitives';
+import { badge, button, card, pill, RESULT_LETTER, RESULT_STATE, segmented, select, statBar, statBox } from '../components/primitives';
 import { openModal } from '../components/overlay';
 import { discardGuard } from '../components/discardGuard';
 import { enableRovingGroups } from '../components/rovingFocus';
@@ -241,14 +241,14 @@ function header(d: MatchDetail, ctx: ViewContext): HTMLElement {
               onClick: () => ctx.navigate('review', { matchId: d.matchId }),
             })
           : null,
-        confirmButton({
-          label: 'Delete match',
-          confirmLabel: "Delete permanently — can't be undone",
+        // Undo instead of confirm (UX board 10): the delete toast's Undo
+        // restores the real record, so a second "are you sure?" click only
+        // slowed down the common case.
+        button('Delete match', {
           variant: 'ghost',
-          title: 'Remove this match from your history',
-          confirmTitle: `Permanently deletes your ${d.map} ${d.result.toLowerCase()} — this can't be undone`,
-          onConfirm: (reset) => {
-            void deleteMatch(d, reset).then((deleted) => {
+          title: `Remove your ${d.map} ${d.result.toLowerCase()} from your history — you can undo it from the message that follows`,
+          onClick: () => {
+            void deleteMatch(d, () => {}).then((deleted) => {
               // Only leave the page on an actual delete — a failed/no-op
               // attempt (see deleteMatch) already told the player why via
               // its own toast, and this page is still perfectly valid.

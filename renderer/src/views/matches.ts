@@ -7,7 +7,7 @@ import { matchInTargetScope } from '../../../src/core/targets';
 import { formatPlayedTime, pct, prettyDay, rankLabel, relTime, roleLabel, signed, time } from '../format';
 import { shortRankLabelOf } from '../../../src/core/rankDisplay';
 import { roleIcon } from '../components/roleIcon';
-import { button, card, chip, confirmButton, emptyState, pill, RESULT_LETTER, RESULT_STATE, segmented, toggleRow, type PillState } from '../components/primitives';
+import { button, card, chip, emptyState, pill, RESULT_LETTER, RESULT_STATE, segmented, toggleRow, type PillState } from '../components/primitives';
 import { gradeLeadCell, gradeSplitBar, performanceMeter } from '../components/gradeGlyphs';
 import { openPopover } from '../components/popover';
 import { clickableRow } from '../components/clickableRow';
@@ -859,16 +859,14 @@ function openRowMenu(anchor: HTMLElement, m: MatchRow, ctx: ViewContext, sitting
             onClick: () => { close(); reclassify(sittingIds, training ? 'stats' : 'training'); },
           })
         : null,
-      confirmButton({
-        label: 'Delete match',
-        confirmLabel: "Delete permanently — can't be undone",
+      // Undo instead of confirm (UX board 10) — the delete toast's Undo restores it.
+      button('Delete match', {
         variant: 'ghost',
         class: 'btn--block',
-        title: 'Remove this match from your history',
-        confirmTitle: `Permanently deletes your ${m.map} ${m.result.toLowerCase()} from ${relTime(m.timestamp)} ago`,
-        onConfirm: (reset) => {
+        title: `Remove your ${m.map} ${m.result.toLowerCase()} from ${relTime(m.timestamp)} ago — you can undo it`,
+        onClick: () => {
           close();
-          void deleteMatch(m, reset);
+          void deleteMatch(m, () => {});
         },
       }),
     ));

@@ -26,7 +26,7 @@ import { matchInTargetScope, parseMeasuredRule } from '../../../src/core/targets
 import { classifyGameType } from '../../../src/core/matchFilter';
 import { dayKey, groupByDay, type DayGroup } from '../../../src/core/analytics';
 import { formatPlayedTime, games, prettyDay, relTime, roleLabel } from '../format';
-import { badge, button, card, chip, confirmButton, emptyState, resultPill, select } from '../components/primitives';
+import { badge, button, card, chip, emptyState, resultPill, select } from '../components/primitives';
 import { targetGradeRow, mentalFlagsRow, quickGradeChip, type BoolFlagKey } from '../components/reviewControls';
 import { srDeltaInput, srModeToggle, rankEntry, placementPicker, suggestedSrDelta, type SrMode } from '../components/srControls';
 import { pinnableFields } from '../components/pinnableFields';
@@ -1017,18 +1017,16 @@ function expanded(
       // carry that label for a match that never entered history, and this one
       // destroys a recorded game. Same words on one screen for two very
       // different blast radii would teach the wrong reflex.
-      confirmButton({
-        label: 'Delete match',
-        confirmLabel: 'Delete permanently?',
+      // Undo instead of confirm (UX board 10) — the delete toast's Undo restores it.
+      button('Delete match', {
         variant: 'ghost',
-        title: 'Delete this match from your history',
-        confirmTitle: `Permanently deletes your ${m.map} ${m.result.toLowerCase()} — this can't be undone`,
-        onConfirm: (reset) => {
+        title: `Delete your ${m.map} ${m.result.toLowerCase()} from your history — you can undo it`,
+        onClick: () => {
           // Only drop the keyboard hook if it still points at THIS card. It is
           // module-level and last-writer-wins, so a second expanded card would
           // otherwise lose H/P/M/S when this one is deleted.
           if (kbHook?.el === el) kbHook = null;
-          void deleteMatch(m, reset);
+          void deleteMatch(m, () => {});
         },
       }),
     ),

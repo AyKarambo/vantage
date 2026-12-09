@@ -19,7 +19,7 @@ import { toast } from '../../components/toast';
 import { bridge } from '../../bridge';
 import { targetsReadOnly } from '../../proAccess';
 import { backControl, type ViewContext } from '../view';
-import { winSplit, confirmDelete, scopeBadge } from './shared';
+import { winSplit, deleteTargetWithUndo, scopeBadge } from './shared';
 
 export function targetDetail(ctx: ViewContext): HTMLElement {
   const t = ctx.data.targets.find((x) => x.id === ctx.params.targetId);
@@ -155,6 +155,6 @@ function actionsRow(t: TargetSummary, ctx: ViewContext): HTMLElement {
         });
       }),
     }),
-    button('Delete', { variant: 'ghost', onClick: () => confirmDelete(t, ctx, () => ctx.navigate('targets')) }),
+    button('Delete', { variant: 'ghost', onClick: () => deleteTargetWithUndo(t, ctx, () => ctx.navigate('targets')) }),
   );
 }
