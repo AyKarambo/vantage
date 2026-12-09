@@ -19,7 +19,9 @@ export function dialogHeader(opts: DialogHeaderOpts): HTMLElement {
   return h('div', {
     style: {
       display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '16px 20px',
-      borderBottom: '1px solid var(--border)', position: 'sticky', top: '0', background: 'var(--card)', zIndex: '1',
+      borderBottom: '1px solid var(--border)', position: 'sticky', top: '0', background: 'var(--card)',
+      // Above in-form layers (the performance slider's thumb is z-index 1) so they scroll under it.
+      zIndex: '2',
     },
   },
     h('div', { style: { fontFamily: 'var(--font-head)', fontSize: '16px', fontWeight: '600' } }, opts.title),

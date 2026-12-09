@@ -124,8 +124,10 @@ Releases before 0.32.0 predate this file. Their notes are auto-generated per PR 
 - **Switching tabs no longer moves the page.** In Improve and Stats the tab strip and title stay put: Targets
   no longer slides sideways, Readiness no longer hops up, and the scrollbar coming and going no longer nudges
   anything.
-- **Pins don't rearrange the form while you fill it in.** Pinning a field in Log match or Review now takes effect
-  the next time the card opens; a short note says so instead of the field jumping away.
+- **No more pin icons in Log match and Review.** Which fields show without opening **More details** is now
+  chosen in words at the end of More details — one chip per field — and applies the next time the card opens,
+  so nothing moves while you fill it in. The Played options no longer cut off ("Just n…"), "Not rated" stays on
+  one line, and the performance slider's knob no longer shows through the dialog's header and footer.
 - **The ✕ on side panels no longer sits on top of the panel's own button** (e.g. a hero's "+ target").
 - **The Players list shows every player again.** In a normal-sized window the table was cut off after about a
   dozen rows, and the rest, plus the “All 20 shown” note, couldn’t be scrolled to. It now scrolls inside its card.

@@ -165,6 +165,12 @@ async function runSize(win, size) {
       else { base = now; baseName = s.name; }
     }
     all.push(...(await auditState(win, size, s.name)));
+    // Collapsed sections hide half a screen: open every "More details" (Review's
+    // card) and audit that state too — the Played chips clipped in there unseen.
+    if (await js(win, `!!document.querySelector('.more-details:not(.is-open)')`)) {
+      await js(win, `document.querySelectorAll('.more-details:not(.is-open)').forEach(b => b.click()); true`);
+      all.push(...(await auditState(win, size, `${s.name}--more-details`)));
+    }
     // Head tabs (segmented controls in the view header) are separate screens.
     const tabs = await js(win, `[...document.querySelectorAll('.view-head .segmented-opt')].map(b => b.textContent.trim())`);
     for (let t = 1; t < tabs.length; t++) {
@@ -186,7 +192,12 @@ async function runSize(win, size) {
     await closeOverlays(win);
     await js(win, `${code}; true`);
     if (name === 'onboarding') await waitReady(win);
+    else await wait(1500); // Log match opens asynchronously
     all.push(...(await auditState(win, size, name)));
+    if (await js(win, `!!document.querySelector('.more-details:not(.is-open)')`)) {
+      await js(win, `document.querySelectorAll('.more-details:not(.is-open)').forEach(b => b.click()); true`);
+      all.push(...(await auditState(win, size, `${name}--more-details`)));
+    }
   }
   await closeOverlays(win);
   return all;
