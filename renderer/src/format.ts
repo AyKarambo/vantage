@@ -78,6 +78,13 @@ export const duration = (minutes: number): string => {
 export const net = (n: number): string =>
   n === 0 ? 'even' : `${int(Math.abs(n))} more ${n > 0 ? 'win' : 'loss'}${Math.abs(n) === 1 ? '' : n > 0 ? 's' : 'es'}`;
 
+/**
+ * A plain-words verdict on a winrate (UX board 02) — Home's tile leads with
+ * what the number means; a few points either side of 50 % is "about even".
+ */
+export const winrateVerdict = (winrate: number): string =>
+  winrate >= 0.53 ? 'Winning more than you lose' : winrate <= 0.47 ? 'Losing more than you win' : 'About even';
+
 /** pts(18) → "+18 pts"; pts(-24) → "−24 pts" — a winrate-point delta (Mental's cost cards, target lift). */
 export const pts = (n: number): string => `${signed(n)} pts`;
 

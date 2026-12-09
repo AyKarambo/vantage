@@ -1,4 +1,8 @@
-# Changelo- - **Six places instead of seventeen menu entries.** The sidebar now reads Home, Live, Review, Matches,
+# Changelo- - **Home leads with one thing.** A **Today** card says the day's most important read in a sentence
+  with one **See why** button. **Log match** is only in the title bar now, the review prompt counts this
+  week's new games instead of the whole backlog, and the Winrate tile says what the number means
+  ("About even") with your W-L underneath — the separate Games tile is folded into it.
+- **Six places instead of seventeen menu entries.** The sidebar now reads Home, Live, Review, Matches,
   Improve and Stats. Improve holds Focus, Targets, Mental and Readiness; Stats holds Heroes, Maps, Trends
   and Players — switch between them with the tabs at the top of the page. Settings, Help, Logs and About
   moved to a row at the bottom that the session card no longer covers, and the narrow sidebar keeps a

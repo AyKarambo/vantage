@@ -5,7 +5,7 @@ import { dayKey, dayPartAt, MAP_MIN_GAMES, splitUnknownMap, decided } from '../.
 import { COST_MIN_SAMPLE } from '../../../src/core/mentalAnalytics';
 import { READINESS_TUNING } from '../../../src/core/readiness';
 import { isStale } from '../../../src/core/staleness';
-import { dateLong, games, greeting, int, net, pct, rankLabel, relTime, roleLabel, shortMapName, signed, streakText } from '../format';
+import { dateLong, games, greeting, int, net, pct, rankLabel, relTime, roleLabel, shortMapName, signed, streakText, winrateVerdict } from '../format';
 import { placementParts, rankParts } from '../../../src/core/rankDisplay';
 import { PALETTE, wrColor, wrHsl } from '../theme';
 import { scatterChart, sparkline, type ScatterPoint } from '../charts/plots';
@@ -39,15 +39,14 @@ export function overview(ctx: ViewContext): HTMLElement {
     paintLivePill(livePillHost, p, ctx);
   });
 
-  const head = viewHead(
-    `${greeting()}, ${d.greetingName}`,
-    headlineSub(ctx),
-    [livePillHost, button('Log match', { variant: 'primary', onClick: ctx.openLogMatch })],
-  );
+  // "Log match" lives once, in the title bar, on every screen (UX board 02) —
+  // a second copy here only raised the question of which one to press.
+  const head = viewHead(`${greeting()}, ${d.greetingName}`, dateLong(), [livePillHost]);
 
   // `view--overview` scopes the Overview's type scale (--fs-*, see app.css).
   return h('div', { class: 'view view--overview' },
     head,
+    todayCard(ctx),
     checkInStrip(ctx),
     nextUpStrip(ctx),
     hiddenHistoryBanner(ctx),
@@ -123,8 +122,11 @@ function nextUpStrip(ctx: ViewContext): HTMLElement | null {
     const n = d.pendingMatches.length;
     items.push(nextUpItem(`${n} match${n === 1 ? '' : 'es'} need${n === 1 ? 's' : ''} a result`, () => ctx.navigate('review')));
   }
-  if (d.pendingReviews > 0) {
-    items.push(nextUpItem(`${d.pendingReviews} game${d.pendingReviews === 1 ? '' : 's'} to review`, () => ctx.navigate('review')));
+  // This week's games only (R1, UX board 02): a lifetime backlog of 142 reads
+  // like an overflowing inbox and puts people off reviewing at all.
+  if (d.pendingReviewsRecent > 0) {
+    const n = d.pendingReviewsRecent;
+    items.push(nextUpItem(`${n} new game${n === 1 ? '' : 's'} to review`, () => ctx.navigate('review')));
   }
   const awaiting = d.placements.find((p) => p.awaitingRank);
   if (awaiting) {
@@ -170,20 +172,18 @@ function paintLivePill(host: HTMLElement, p: LiveMatchPayload | null, ctx: ViewC
 }
 
 /**
- * The Overview subtitle (O1): the strongest computed coaching read in place
- * of the same "you're 51% — here's where the points are hiding" line every
- * day regardless of what's actually going on. A "Why →" jump follows it
- * straight to the screen that explains the number, when there is one.
+ * The "Today" card (O1, UX board 02): the strongest computed coaching read as
+ * one full sentence at the top of Home, with exactly one action — "See why →"
+ * to the screen that explains it, when there is one. It used to be a line of
+ * subtitle competing with eight other blocks for attention.
  */
-function headlineSub(ctx: ViewContext): Node {
+function todayCard(ctx: ViewContext): HTMLElement {
   const headline = coachHeadline(ctx.data);
-  const text = `${dateLong()} · ${headline.text}`;
-  if (!headline.source) return document.createTextNode(text);
-  const source = headline.source;
-  const params = headline.params;
-  return h('span', {},
-    `${text} `,
-    inlineLink('Why →', { onClick: () => ctx.navigate(source, params) }),
+  const { source, params } = headline;
+  return card({ variant: 'glow', class: 'today-card' },
+    h('div', { class: 'today-card-label' }, 'Today'),
+    h('div', { class: 'today-card-text' }, headline.text),
+    source ? button('See why →', { variant: 'primary', onClick: () => ctx.navigate(source, params) }) : null,
   );
 }
 
@@ -344,23 +344,23 @@ function kpiRow(ctx: ViewContext): HTMLElement {
   // navigation" line predated the app-wide back-stack drill-down model the
   // scatter dot and every other cross-link already follow, and was stale
   // rather than protective.
+  // UX board 02: three tiles that each lead with a verdict, not four bare
+  // numbers — Winrate absorbs the old Games tile (its W-L-D is the sub-line),
+  // and the period comparisons stay one hover away in the tooltip.
+  const trendText = trendDelta != null
+    ? `${trendDelta >= 0 ? '▴' : '▾'} ${Math.round(Math.abs(trendDelta))} pts over the last 5 ${bucketWord}`
+    : undefined;
+  const record = `${d.overall.wins}W · ${d.overall.losses}L${d.overall.draws > 0 ? ` · ${d.overall.draws}D` : ''} · ${games(d.overall.games)}`;
   return h('div', { class: 'kpi-row' },
     kpiCard({
       label: 'Winrate',
       value: d.overall.games ? pct(d.overall.winrate) : '–',
-      delta: trendDelta != null
-        ? { text: `${trendDelta >= 0 ? '▴' : '▾'} ${Math.round(Math.abs(trendDelta))} pts · last 5 ${bucketWord}`, dir: trendDelta >= 0 ? 'up' : 'down' }
+      delta: d.overall.games
+        ? { text: winrateVerdict(d.overall.winrate), dir: d.overall.winrate >= 0.53 ? 'up' : d.overall.winrate <= 0.47 ? 'down' : undefined }
         : undefined,
-      title: trendDelta != null ? `Mean winrate of your last 5 ${bucketWord} vs the range average` : undefined,
-      sub: winrateSub,
+      title: [trendText, winrateSub, gamesSub].filter(Boolean).join(' · ') || undefined,
+      sub: d.overall.games ? record : undefined,
       onClick: () => ctx.navigate('trends'),
-    }),
-    kpiCard({
-      label: 'Games', value: int(d.overall.games),
-      // The draws that WinLoss already carries were silently missing here.
-      delta: { text: `${d.overall.wins}W · ${d.overall.losses}L${d.overall.draws > 0 ? ` · ${d.overall.draws}D` : ''}` },
-      sub: gamesSub,
-      onClick: () => ctx.navigate('matches'),
     }),
     rankKpi(ctx),
     kpiCard({
