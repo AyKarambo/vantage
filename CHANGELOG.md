@@ -1,4 +1,9 @@
-# Changelo- **Choose what Log match and Review always show.** Skill rating and targets stay in view by default;
+# Changelo- - **Six places instead of seventeen menu entries.** The sidebar now reads Home, Live, Review, Matches,
+  Improve and Stats. Improve holds Focus, Targets, Mental and Readiness; Stats holds Heroes, Maps, Trends
+  and Players — switch between them with the tabs at the top of the page. Settings, Help, Logs and About
+  moved to a row at the bottom that the session card no longer covers, and the narrow sidebar keeps a
+  small label under each icon. Every screen keeps its Ctrl+number shortcut.
+**Choose what Log match and Review always show.** Skill rating and targets stay in view by default;
   the rest (how it felt, how you played, queued with) waits behind a **More details** button that says
   what's inside. Click the pin beside a field to keep it in view, or set it in **Settings › Quick Log**.
 g

@@ -32,19 +32,27 @@ whichever of SR change, best map, and targets-hit rate the sitting actually has,
 these N games →" link when any are still ungraded, and a "View games →" link; dismissing it
 collapses to a one-line reopen instead of hiding it until tomorrow.
 
+The navigation names six **places** rather than every screen: **Home** (the Overview),
+**Live**, **Review**, **Matches**, **Improve** and **Stats**. Improve holds Focus, Targets, Mental and
+Readiness; Stats holds Heroes, Maps, Trends and Players — each switched with the tab strip at the
+top of the page, and the sidebar entry returns to whichever tab you last had open. **Settings**,
+**Help**, **Logs** and **About** sit in a compact row at the very bottom, below the session card,
+so nothing ever covers them. Every screen keeps its own `Ctrl+<digit>` and its own row in the
+command palette.
+
 Nav items carry a real inline-SVG icon each — a distinct silhouette per screen (K6, e.g. a
 crosshair for Focus, a battery for Readiness, a map pin for Maps) — replacing 15 Unicode text
 glyphs that used to fall through to an inconsistent system symbol font, nine of them geometric
 shapes from a small alphabet and five of those circles differing only by fill. Every nav
 button's tooltip names its `Ctrl+<digit>` shortcut too, and the same icon set shows on the
 command palette's own Screen rows (below), so a screen is recognizable there at a glance
-instead of by label text alone. The sidebar **collapses to an icon-only rail** (the `« Collapse`
+instead of by label text alone. The sidebar **collapses to a narrow rail** (the `« Collapse`
 bar directly under the account chip, or **Ctrl B**), which sticks between launches — useful on a
-small screen, or whenever you want the chrome out of the way. Collapsed, each icon keeps its
-name (and shortcut) as a tooltip, the toggle shrinks to just the `»` glyph, and the Review count
-shows as a dot. The **Current session**
-card is the bottom-most thing in the sidebar; if the navigation ever does run out of room it
-scrolls, with the account switcher and session card staying put either side of it. Opening the
+small screen, or whenever you want the chrome out of the way. Collapsed, each place keeps a small
+label under its icon (on a very low window just the icon) and its name and shortcut as a tooltip, the toggle shrinks to just the `»` glyph, and the Review count
+shows as a dot. If the navigation ever does run
+out of room it scrolls, with the account switcher above and the session card and app row below
+staying put. Opening the
 account switcher lists every account as an aligned row — ✓ · name · rank — with the active
 account's per-role lines beneath it.
 
@@ -1186,7 +1194,7 @@ confirms it.
 Every build — including releases — writes a structured log to `%APPDATA%/Vantage/logs/`
 (`vantage.log`, rotating at 2 MB × 5 files): app lifecycle, GEP attach/detach, match-pipeline
 milestones, Notion sync results, and uncaught errors from both processes. Notion tokens are
-redacted before anything is written. The **Logs** screen (sidebar → App) live-tails the last
+redacted before anything is written. The **Logs** screen (sidebar footer) live-tails the last
 1000 entries with level filtering, a **scope filter** (gep/main/notion/pipeline/renderer), a
 **text search** across the full formatted line (including `key=value` fields), a UTC/local-time
 timestamp toggle, and **Copy visible** / **Save debug log…** for whatever's currently filtered.
