@@ -2,7 +2,7 @@
 import { h, render } from '../dom';
 import type { HeroDetail, HeroSummary } from '../../../src/shared/contract';
 import { bridge } from '../bridge';
-import { duration, fmt, fmt1, int, pct, roleLabel, signed } from '../format';
+import { duration, fmt, fmt1, games, int, pct, roleLabel, signed } from '../format';
 import { PALETTE, wrColor } from '../theme';
 import { prefs } from '../prefs';
 import { store } from '../store';
@@ -41,16 +41,16 @@ export function heroes(ctx: ViewContext): HTMLElement {
     // Net (C3): losses − wins, so "sort by what costs me most" is one click
     // — same sign convention Focus's own net-loss ranking uses.
     { key: 'net', label: 'Net', get: (r) => r.losses - r.wins, render: (r) => signed(r.losses - r.wins) },
-    { key: 'winrate', label: 'WR', get: (r) => r.winrate, render: (r) => h('span', { style: { color: wrColor(r.winrate) } }, pct(r.winrate)) },
+    { key: 'winrate', label: 'Win %', get: (r) => r.winrate, render: (r) => h('span', { style: { color: wrColor(r.winrate) } }, pct(r.winrate)) },
     // ±SR (C2): a rounded credited-games count can't say whether a hero's
     // losses cost 5% or 50% — the data was already on disk, just never shown.
-    { key: 'sr', label: '±SR', get: (r) => r.srNet ?? null, render: (r) => (r.srNet === undefined ? '–' : `${signed(Math.round(r.srNet))}%`) },
+    { key: 'sr', label: 'Rank', get: (r) => r.srNet ?? null, render: (r) => (r.srNet === undefined ? '–' : `${signed(Math.round(r.srNet))}%`) },
     // Δ WR (C3): vs. the same hero's line in the previous comparison window —
     // only shown when one exists ("All time" has nothing before it). Greyed
     // (not hidden) below a 5-game floor on either side so a real number never
     // silently vanishes, it just reads as "don't trust this yet".
     ...(ctx.data.previous ? [{
-      key: 'deltaWr', label: 'Δ WR',
+      key: 'deltaWr', label: 'Change',
       get: (r: HeroSummary) => r.deltaWinrate ?? null,
       render: (r: HeroSummary) => {
         if (r.deltaWinrate === undefined) return '–';
@@ -73,20 +73,20 @@ export function heroes(ctx: ViewContext): HTMLElement {
     // render: dataTable no longer rounds a raw numeric cell for you (K1) — a
     // per-10 rate genuinely has decimals (fmt1, H5), same convention the
     // drawer's KDA and the match detail per-hero card already follow.
-    { key: 'elims', label: 'E/10', get: (r) => r.per10?.eliminations ?? null, render: (r) => fmt1(r.per10?.eliminations) },
-    { key: 'deaths', label: 'D/10', get: (r) => r.per10?.deaths ?? null, render: (r) => fmt1(r.per10?.deaths) },
-    { key: 'assists', label: 'A/10', get: (r) => r.per10?.assists ?? null, render: (r) => fmt1(r.per10?.assists) },
-    { key: 'damage', label: 'DMG/10', get: (r) => r.per10?.damage ?? null, render: (r) => fmt(r.per10?.damage) },
-    { key: 'healing', label: 'HEAL/10', get: (r) => r.per10?.healing ?? null, render: (r) => fmt(r.per10?.healing) },
-    { key: 'mitigation', label: 'MIT/10', get: (r) => r.per10?.mitigation ?? null, render: (r) => fmt(r.per10?.mitigation) },
+    { key: 'elims', label: 'Elims', get: (r) => r.per10?.eliminations ?? null, render: (r) => fmt1(r.per10?.eliminations) },
+    { key: 'deaths', label: 'Deaths', get: (r) => r.per10?.deaths ?? null, render: (r) => fmt1(r.per10?.deaths) },
+    { key: 'assists', label: 'Assists', get: (r) => r.per10?.assists ?? null, render: (r) => fmt1(r.per10?.assists) },
+    { key: 'damage', label: 'Damage', get: (r) => r.per10?.damage ?? null, render: (r) => fmt(r.per10?.damage) },
+    { key: 'healing', label: 'Heals', get: (r) => r.per10?.healing ?? null, render: (r) => fmt(r.per10?.healing) },
+    { key: 'mitigation', label: 'Blocked', get: (r) => r.per10?.mitigation ?? null, render: (r) => fmt(r.per10?.mitigation) },
     {
       key: 'rating',
       // K8: 'RTG' alone was a bare abbreviation nobody could hover to
       // explain — a native `title` on a <th> is invisible to keyboard users
       // and gets clipped by the frameless window edge anyway.
-      label: h('span', null, 'RTG', infoTip(
+      label: h('span', null, 'Rating', infoTip(
         'Your average self-rating (the 0–100 slider on Log Match / Review) on games with this hero, in the current range.',
-        { label: 'What is RTG?' },
+        { label: 'What is Rating?' },
       )),
       get: (r) => ratingByHero.get(r.hero) ?? null,
       render: (r) => fmt(ratingByHero.get(r.hero)),
@@ -269,8 +269,8 @@ function worstHeroHint(ctx: ViewContext): string | undefined {
     .sort((a, b) => (b.losses - b.wins) - (a.losses - a.wins))[0];
   if (!worst) return undefined;
   const role = worst.role ? ctx.data.byRole.find((g) => g.key === worst.role) : undefined;
-  const roleText = role ? ` · ${roleLabel(role.key)} overall ${pct(role.winrate)} (${int(role.games)}g)` : '';
-  return `Most games lost on ${worst.hero} (${pct(worst.winrate)}, ${int(worst.games)}g)${roleText}`;
+  const roleText = role ? ` · ${roleLabel(role.key)} overall ${pct(role.winrate)} over ${games(role.games)}` : '';
+  return `Most games lost on ${worst.hero} (${pct(worst.winrate)} over ${games(worst.games)})${roleText}`;
 }
 
 /** Quick-create a practice target scoped to this hero (C3) — same pre-fill idiom as Focus's own "＋ target" (H1), reused here so the builder opens already scoped instead of just named. */

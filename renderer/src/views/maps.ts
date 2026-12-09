@@ -101,13 +101,13 @@ export function maps(ctx: ViewContext): HTMLElement {
       columns: [
         { key: 'map', label: 'Map' },
         { key: 'mode', label: 'Mode' },
-        { key: 'winrate', label: 'WR', render: (v) => pct(v as number) },
+        { key: 'winrate', label: 'Winrate', render: (v) => pct(v as number) },
         { key: 'net', label: 'Net', render: (v) => signed(v as number) },
         // Net SR (C2) beside net wins — a 3-loss map that cost −60% is a more
         // urgent fix than one that cost −45%, and the data was already on disk.
         { key: 'sr', label: '±SR', render: (v) => (v == null ? '—' : `${signed(Math.round(v as number))}%`) },
         { key: 'games', label: 'Games' },
-        { key: 'rating', label: 'RTG', render: (v) => fmt(v as number | null) }, // matches Heroes' casing (K7)
+        { key: 'rating', label: 'Rating', render: (v) => fmt(v as number | null) }, // matches Heroes' wording (K7)
       ],
       // Raw values, not pre-formatted strings (K1) — `render` above formats
       // them; `get` (chartCard.ts) sorts the same raw number, so WR/Net/Rtg

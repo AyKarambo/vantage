@@ -58,7 +58,7 @@ function progress(ctx: ViewContext): Node[] {
       sub: `${byWeek ? 'by week' : 'by day'} · bold line = 7-${byWeek ? 'week' : 'day'} rolling average`,
       columns: [
         { key: 'label', label: byWeek ? 'Week' : 'Day' },
-        { key: 'winrate', label: 'WR', render: (v) => pct(v as number) },
+        { key: 'winrate', label: 'Winrate', render: (v) => pct(v as number) },
         { key: 'games', label: 'Games' },
         { key: 'rolling', label: byWeek ? '7w avg' : '7d avg', render: (v) => pct(v as number) },
       ],

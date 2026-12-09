@@ -21,7 +21,7 @@
 import { h } from '../dom';
 
 export interface InfoTipOpts {
-  /** Accessible name for the button itself, e.g. "What is RTG?". */
+  /** Accessible name for the button itself, e.g. "What is Rating?". */
   label: string;
   /** Optional bold first line above the body — a short heading for longer explanations. */
   title?: string;

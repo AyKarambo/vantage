@@ -5,7 +5,7 @@ import { dayKey, dayPartAt, MAP_MIN_GAMES, splitUnknownMap, decided } from '../.
 import { COST_MIN_SAMPLE } from '../../../src/core/mentalAnalytics';
 import { READINESS_TUNING } from '../../../src/core/readiness';
 import { isStale } from '../../../src/core/staleness';
-import { dateLong, greeting, int, pct, relTime, roleLabel, shortMapName, signed, streakText } from '../format';
+import { dateLong, games, greeting, int, net, pct, rankLabel, relTime, roleLabel, shortMapName, signed, streakText } from '../format';
 import { placementParts, rankParts } from '../../../src/core/rankDisplay';
 import { PALETTE, wrColor, wrHsl } from '../theme';
 import { scatterChart, sparkline, type ScatterPoint } from '../charts/plots';
@@ -102,7 +102,7 @@ function roleStrip(ctx: ViewContext): HTMLElement | null {
     chip('All', d.filters.role === 'all', () => ctx.setFilter({ role: 'all' })),
     ...roles.map((role) => {
       const g = byRole.get(role);
-      const label = g ? `${roleLabel(role)} ${pct(g.winrate)} · ${g.games}g` : roleLabel(role);
+      const label = g ? `${roleLabel(role)} ${pct(g.winrate)} · ${games(g.games)}` : roleLabel(role);
       return chip(label, d.filters.role === role, () => ctx.setFilter({ role }));
     }),
   );
@@ -257,7 +257,7 @@ function recapCard(ctx: ViewContext): HTMLElement | null {
   const drawExpanded = (): void => {
     const dismiss = (): void => { prefs.set('recapShown', key); drawCollapsed(); };
     const boxes = [
-      statBox(h('span', { class: r.net >= 0 ? 'is-win' : 'is-loss' }, `${r.wins}–${r.losses}`), `${signed(r.net)} net`),
+      statBox(h('span', { class: r.net >= 0 ? 'is-win' : 'is-loss' }, `${r.wins}–${r.losses}`), net(r.net)),
       statBox(pct(r.winrate), 'winrate'),
       ...(r.srDelta !== undefined ? [statBox(`${signed(Math.round(r.srDelta))}%`, 'SR change')] : []),
       ...(r.bestMap ? [statBox(shortMapName(r.bestMap), 'best map')] : []),
@@ -272,7 +272,7 @@ function recapCard(ctx: ViewContext): HTMLElement | null {
       h('div', { style: { display: 'grid', gridTemplateColumns: `repeat(${boxes.length}, 1fr)`, gap: '10px', marginTop: '4px' } }, ...boxes),
       h('div', { style: { display: 'flex', gap: '8px', marginTop: '12px' } },
         r.ungradedMatchIds.length
-          ? button(`Review these ${r.ungradedMatchIds.length} game${r.ungradedMatchIds.length === 1 ? '' : 's'} →`, { variant: 'soft', onClick: () => ctx.navigate('review') })
+          ? button(`Review ${games(r.ungradedMatchIds.length)} →`, { variant: 'soft', onClick: () => ctx.navigate('review') })
           : null,
         button('View games →', { variant: 'ghost', onClick: openMatches }),
       ),
@@ -308,10 +308,10 @@ function recapLine(r: SessionDebrief): string {
  */
 function streakDelta(d: DashboardData): { text: string; dir?: 'up' | 'down' } {
   const s = d.streak;
-  if (s.type === 'W') return { text: 'ride it', dir: 'up' };
+  if (s.type === 'W') return { text: s.count === 1 ? 'won your last game' : `${s.count} wins in a row — keep going`, dir: 'up' };
   if (s.type === 'L') {
     const threshold = d.breakReminder.enabled ? d.breakReminder.afterLosses : 3;
-    if (s.count >= threshold) return { text: 'reset it', dir: 'down' };
+    if (s.count >= threshold) return { text: `${s.count} losses in a row — take a break`, dir: 'down' };
   }
   // Defensive against an empty-string role (seen from the filter bar in some
   // states) as well as the normal 'all' — either way, no suffix is the honest
@@ -456,8 +456,8 @@ function rankKpi(ctx: ViewContext): HTMLElement {
   const targetAccount = d.filters.account !== 'all' ? d.filters.account : d.options.accounts[0];
   return kpiCard({
     label: 'Rank',
-    value: `${est.rankLabel} est.`,
-    delta: { text: 'from winrate — no rank set' },
+    value: `≈ ${est.rankLabel}`,
+    delta: { text: `${rankLabel(d.progression.tier, d.progression.division)} · estimated from your winrate` },
     ...(targetAccount
       ? { action: { label: 'Set rank', run: () => openManageRanks(targetAccount, () => ctx.refresh()) } }
       : {}),
@@ -513,7 +513,7 @@ function scatterCalloutsEmpty(d: DashboardData): HTMLElement {
         { have: bestMapGames, need: MAP_MIN_GAMES, label: 'games on your most-played map' },
       ]));
   }
-  return h('div', { class: 'empty empty--good', style: { paddingTop: '10px' } }, 'No net-losing maps — clean season. 🎯');
+  return h('div', { class: 'empty empty--good', style: { paddingTop: '10px' } }, 'No map is losing more than it wins — clean season. 🎯');
 }
 
 function scatterCard(ctx: ViewContext): HTMLElement {
@@ -543,7 +543,7 @@ function scatterCard(ctx: ViewContext): HTMLElement {
                 ? h('span', { class: 'tag', title: 'Not in the current competitive map pool' }, 'Out of pool')
                 : null),
             h('div', { class: 'row-meta', style: { display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' } },
-              `${m.games} games · net ${signed(m.wins - m.losses)}`,
+              `${games(m.games)} · ${net(m.wins - m.losses)}`,
               // O4: the same "＋ target" quick-create Focus gives every row —
               // the Overview tease used to make you go to Focus just to act on it.
               practiceTargetButton(ctx, 'map', m.key),

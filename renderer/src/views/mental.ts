@@ -47,7 +47,7 @@ function practiceLayout(ctx: ViewContext): HTMLElement {
       h('summary', null, title, ' ', h('span', { class: 'hint' }, hint)),
       h('div', { class: 'stack', style: { gap: '14px' } }, ...body));
   return h('div', { class: 'view' },
-    viewHead('Mental', 'How well you practised — and what gets in the way · ◎ manual',
+    viewHead('Mental', 'How well you practised — and what gets in the way · ◎ = rated by you',
       button(`Practice focus · ${mode === 'auto' ? 'Auto' : 'On'}`, {
         variant: 'ghost',
         title: 'Practice focus leads Mental and Review with your targets — change it in Settings › Coaching',
@@ -75,7 +75,7 @@ function practiceLayout(ctx: ViewContext): HTMLElement {
 /** Stats mode — today's Mental, plus the self-rating card and a one-line nudge toward targets. */
 function statsLayout(ctx: ViewContext): HTMLElement {
   return h('div', { class: 'view' },
-    viewHead('Mental', 'The signals the game never reports — logged by you, ◎ manual'),
+    viewHead('Mental', 'The signals the game never reports — rated by you (◎)'),
     practiceBanner(ctx),
     // Pair the two compact cards (State, Trends) in the top row and the two
     // taller ones (costs, session) below, each at its natural height
@@ -115,7 +115,7 @@ function practiceBanner(ctx: ViewContext): HTMLElement | null {
 /** Calm / Tilted composites plus the break-reminder editor — shared by both layouts. */
 function stateCard(ctx: ViewContext): HTMLElement {
   const m = ctx.data.mental;
-  return card({ title: 'State', sub: 'two independent 0–100 reads, not a split', actions: badge('◎ manual', 'manual') },
+  return card({ title: 'State', sub: 'two independent 0–100 reads, not a split', actions: badge('◎ rated by you', 'manual') },
     h('div', { class: 'stack', style: { gap: '11px', marginTop: '4px' } },
       statBar({
         label: 'Calm', frac: m.calm / 100, color: PALETTE.win, valueText: `${m.calm}%`,

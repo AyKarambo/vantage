@@ -25,7 +25,7 @@
 import type { DashboardData, FocusEntry } from '../../src/shared/contract';
 import { sessionFade, decided } from '../../src/core/analytics';
 import { RANK_MOVEMENT_NEUTRAL_THRESHOLD } from '../../src/core/rankDisplay';
-import { roleLabel } from './format';
+import { games, net, roleLabel } from './format';
 import type { ViewId, ViewParams } from './store';
 
 /** A role/map deficit needs at least this many games before it's a headline-worthy claim, not noise. */
@@ -74,7 +74,7 @@ function roleDeficitHeadline(d: DashboardData): CoachHeadline | undefined {
     .sort((a, b) => b.net - a.net)[0];
   if (!worst) return undefined;
   return {
-    text: `${roleLabel(worst.key)} is costing you ${worst.net} net losses over ${worst.games} games this range.`,
+    text: `${roleLabel(worst.key)} is costing you — ${net(-worst.net)} in ${games(worst.games)} this range.`,
     source: 'focus',
   };
 }

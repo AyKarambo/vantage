@@ -26,10 +26,12 @@ describe('format.ts — one vocabulary (K7)', () => {
     expect(gamesShort(1)).toBe('1g');
   });
 
-  it('net() signs and labels a win/loss differential', () => {
-    expect(net(3)).toBe('+3 net');
-    expect(net(-4)).toBe('−4 net');
-    expect(net(0)).toBe('0 net');
+  it('net() says a win/loss differential in plain words', () => {
+    expect(net(3)).toBe('3 more wins');
+    expect(net(-4)).toBe('4 more losses');
+    expect(net(1)).toBe('1 more win');
+    expect(net(-1)).toBe('1 more loss');
+    expect(net(0)).toBe('even');
   });
 
   it('pts() signs and labels a winrate-point delta', () => {
