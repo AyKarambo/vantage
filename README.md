@@ -193,9 +193,9 @@ account's per-role lines beneath it.
   auto-tracked match keeps its ⚡ tracked provenance and tags it **edited**. The row's
   **⋯ menu** carries the same actions without opening the row first: **Open match**, an
   ungraded game's own **Grade on Review** straight into its Review card, **Edit match…**,
-  and Delete — a two-click confirm that names the match. When the feed invents a game
+  and Delete — one click, no "are you sure?". When the feed invents a game
   outright — a phantom match, a custom misread as tracked play — that's what clears it:
-  it's gone from history and every stat recomputes without it. The confirmation offers
+  it's gone from history and every stat recomputes without it. The message that follows offers
   **Undo**, which restores the real record (same id, same ⚡ provenance, same grades)
   rather than re-logging a copy; that window closes when the message does, and doesn't
   survive a restart. The detail page's own head carries **Edit match**, **Grade on

@@ -13,7 +13,7 @@ import { badge, button, card, chip, pill, type PillState } from '../../component
 import { bridge } from '../../bridge';
 import { targetsReadOnly } from '../../proAccess';
 import type { ViewContext } from '../view';
-import { confirmDelete, scopeBadge } from './shared';
+import { deleteTargetWithUndo, scopeBadge } from './shared';
 
 export function libraryCard(ctx: ViewContext): HTMLElement {
   const live = ctx.data.targets.filter((t) => !t.archivedAt);
@@ -114,7 +114,7 @@ function archivedSection(list: TargetSummary[], ctx: ViewContext): HTMLElement {
           variant: 'ghost',
           onClick: () => void bridge.setTargetArchived(t.id, false).then(() => ctx.refresh()),
         }),
-        button('Delete', { variant: 'ghost', onClick: () => confirmDelete(t, ctx) }),
+        button('Delete', { variant: 'ghost', onClick: () => deleteTargetWithUndo(t, ctx) }),
       ),
     ),
   );

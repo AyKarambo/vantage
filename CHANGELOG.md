@@ -84,6 +84,9 @@ Releases before 0.32.0 predate this file. Their notes are auto-generated per PR 
 
 ### Changed
 
+- **Undo instead of "are you sure?".** Deleting a match or a target and Forget name act right away and
+  show a message with **Undo**; a target is only deleted for good once that message is gone. Deleting an
+  account's matches and resetting placements keep their confirm — those can't be brought back.
 - **Easier to hit.** The ⓘ tips, small buttons like **Track as target** and the status bar's buttons are now at
   least 24 px tall, so they're harder to miss.
 - **Settings has search and a category rail.** Type what you're after — everyday words work ("zoom" finds

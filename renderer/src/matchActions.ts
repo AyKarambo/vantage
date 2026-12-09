@@ -71,8 +71,8 @@ export async function deleteMatch(m: DeletableMatch, reset: () => void): Promise
       : `Deleted your ${m.map} match.`,
     {
       // Longer than the default: this is the only window in which a delete can
-      // be taken back, and the confirm that precedes it means the user is
-      // already reading carefully. Hovering the toast pauses the countdown.
+      // be taken back — and with no confirm in front of it any more (UX board
+      // 10), it is THE safety net. Hovering the toast pauses the countdown.
       ttl: 12_000,
       action: { label: 'Undo', run: () => void undoDelete(m) },
     },

@@ -3,6 +3,7 @@ import type { AccountSummary, PlacementRunSummary, RankSummary, Role } from '../
 import { bridge } from '../../bridge';
 import { button, card, confirmButton, pill, select } from '../../components/primitives';
 import { openModal } from '../../components/overlay';
+import { toast } from '../../components/toast';
 import { openPlacementComplete, maybeConfirmPlacementRank } from '../../app/placementComplete';
 import { openRankAdjustment } from '../../app/rankAdjustment';
 import { inlineLink } from '../../components/inlineLink';
@@ -127,7 +128,13 @@ export function accountsCard(ctx: ViewContext): HTMLElement {
         actions.push(button('Forget name', {
           variant: 'ghost',
           title: 'Keeps the matches — they show under the BattleTag again.',
-          onClick: () => void bridge.deleteAccount(a.battleTag).then(changed),
+          onClick: () => void bridge.deleteAccount(a.battleTag).then(() => {
+            changed();
+            // Undo instead of confirm (UX board 10): putting the name back is one save.
+            toast(`Forgot the name “${a.label}”.`, {
+              action: { label: 'Undo', run: () => void bridge.saveAccount({ battleTag: a.battleTag, label: a.label }).then(changed) },
+            });
+          }),
         }), infoTip('Removes only the name you gave this account. Its matches stay and show under the BattleTag again — nothing is deleted.', { label: 'What does Forget name do?' }));
       } else {
         if (a.kind === 'unlabeled') actions.push(button('Label', { variant: 'ghost', onClick: label }));
