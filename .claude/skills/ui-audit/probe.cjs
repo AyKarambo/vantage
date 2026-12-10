@@ -62,12 +62,12 @@ async function main() {
   const js = (code) => win.webContents.executeJavaScript(code, true);
   const settle = async () => { await js('new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)))'); await wait(250); };
   const load = async () => {
-    await win.loadURL(`http://127.0.0.1:${PORT}/preview/preview.html`);
+    await win.loadURL(`http://127.0.0.1:${PORT}/preview/preview.html${process.env.PROBE_QUERY ? "?" + process.env.PROBE_QUERY : ""}`);
     for (let t = 0; t < 60 && !(await js(`!!document.querySelector('.nav-item')`).catch(() => false)); t++) await wait(150);
     await win.webContents.insertCSS(FILL_CSS);
     await settle();
   };
-  await win.loadURL(`http://127.0.0.1:${PORT}/preview/preview.html`);
+  await win.loadURL(`http://127.0.0.1:${PORT}/preview/preview.html${process.env.PROBE_QUERY ? "?" + process.env.PROBE_QUERY : ""}`);
   await js(`localStorage.setItem('vantageOnboarded', '1'); true`);
   await load();
   win.showInactive();

@@ -945,10 +945,40 @@
 .recap-tile--accent {
   border-color: rgba(124, 108, 245, 0.4);
 }
+/* A target to grade: its name on top, three big answers below (UX board 04). */
 .review-target {
   display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 8px;
+}
+.grade-answers {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+.grade-answer {
+  display: inline-flex;
   align-items: center;
-  gap: 12px;
+  justify-content: center;
+  gap: 8px;
+  min-height: 40px;
+  padding: 8px 12px;
+  border: 1px solid var(--border-2);
+  border-radius: var(--r-md);
+  background: var(--surface-2);
+  color: var(--text);
+  font: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 120ms var(--ease), border-color 120ms var(--ease);
+}
+.grade-answer:hover {
+  border-color: var(--accent);
+}
+.grade-answer.is-active {
+  border-color: currentColor;
 }
 .review-flags {
   display: flex;
@@ -2094,4 +2124,11 @@ table.factor-table td.num {
 }
 .filter-bar {
   min-height: 34px;
+}
+/* A key hint on a filled button takes the button's own text colour — grey on
+   purple was nearly invisible (Review's Next ⏎). */
+.btn--primary .kbd {
+  color: inherit;
+  background: rgba(255, 255, 255, 0.16);
+  border-color: rgba(255, 255, 255, 0.32);
 }
