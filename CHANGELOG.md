@@ -135,6 +135,8 @@ Releases before 0.32.0 predate this file. Their notes are auto-generated per PR 
 
 ### Fixed
 
+- **Review's Next button stays put.** Moving to the next question no longer slides the button down, so a quick
+  second click can't land on something else.
 - **Heroes: switching to Full table no longer moves the switch.** The Columns button is always there (greyed out on
   cards), so Cards / Full table stays put under the pointer.
 - **Switching tabs no longer moves the page.** In Improve and Stats the tab strip and title stay put: Targets

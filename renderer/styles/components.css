@@ -2720,3 +2720,14 @@ table.data tbody tr:focus-visible {
   text-transform: uppercase;
   color: var(--loss-text, #dca3a8);
 }
+/* Review steps share one cell: the stack is as tall as the tallest step. */
+.review-steps-stack {
+  display: grid;
+}
+.review-step {
+  grid-area: 1 / 1;
+  min-width: 0;
+}
+.review-step.is-off {
+  visibility: hidden;
+}

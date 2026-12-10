@@ -160,7 +160,7 @@ async function auditState(win, size, name) {
  */
 const SKIP_LABEL = /delete|remove|forget|skip|reset|cancel|clear|sign|subscri|re-?check|export|import|folder|move|undo|demo|turn (on|off)|log ?out|restart|quit|copy|report|label|add account|save|recount|finish|confirm|notion|update|install|open logs|diagnostic|close|✕|×/i;
 const CONTROLS = `[...document.querySelectorAll('.content .view button, .content .view [role=tab]')]
-  .filter((b) => { const r = b.getBoundingClientRect(); return r.width > 2 && r.height > 2 && !b.disabled && !b.closest('.section-tabs, .settings-rail'); })`;
+  .filter((b) => { const r = b.getBoundingClientRect(); return r.width > 2 && r.height > 2 && !b.disabled && !b.closest('.section-tabs, .settings-rail, [inert]') && getComputedStyle(b).visibility !== 'hidden'; })`;
 const OVERLAY_SEL = '.overlay, .popover-backdrop, .modal-card, .drawer-panel, .palette';
 
 async function interactScreen(win, size, entry, s, errors) {
@@ -187,7 +187,7 @@ async function interactScreen(win, size, entry, s, errors) {
       el.scrollIntoView({ block: 'center' });
       const r = el.getBoundingClientRect();
       window.__vt = el;
-      return { x: r.x + r.width / 2, y: r.y + r.height / 2, top: r.top, left: r.left,
+      return { x: r.x + r.width / 2, y: r.y + r.height / 2, top: r.top, left: r.left, cls: el.className,
         scroll: document.querySelector('.content')?.scrollTop ?? 0, title: document.querySelector('.view-title')?.textContent ?? '' };
     })()`);
     if (!before) continue;
@@ -203,7 +203,12 @@ async function interactScreen(win, size, entry, s, errors) {
         scroll: document.querySelector('.content')?.scrollTop ?? 0, title: document.querySelector('.view-title')?.textContent ?? '',
         overlay: !!document.querySelector('${OVERLAY_SEL}'),
         atText: atCtl ? atCtl.textContent.trim().replace(/\\s+/g, ' ').slice(0, 60) : null,
-        atSame: !!(at && (at === el || el.contains(at) || at.contains(el))) };
+        atSame: !!(at && (at === el || el.contains(at) || at.contains(el))),
+        // A toggle re-rendered with its other label ("+ another" ⇄ "One") in
+        // the same spot is the same control to the user, not a jump.
+        atRelabelled: !!(atCtl && atCtl.className === ${JSON.stringify(before.cls)}
+          && Math.abs(atCtl.getBoundingClientRect().top - ${before.top}) <= 4
+          && Math.abs(atCtl.getBoundingClientRect().left - ${before.left}) <= 4) };
     })()`);
     for (const e of errors) add('js-error', label, e);
     if (after.overlay) {
@@ -224,7 +229,7 @@ async function interactScreen(win, size, entry, s, errors) {
     if (after.connected && (Math.abs(after.top - before.top) > 4 || Math.abs(after.left - before.left) > 4) && Math.abs(after.scroll - before.scroll) <= 40) {
       add('jumped-under-cursor', label, `the control moved ${Math.round(after.left - before.left)}px across, ${Math.round(after.top - before.top)}px down`);
       problems.push(1);
-    } else if (!after.connected && !after.atSame && after.atText && after.atText !== label.slice(0, 60)) {
+    } else if (!after.connected && !after.atSame && !after.atRelabelled && after.atText && after.atText !== label.slice(0, 60)) {
       add('jumped-under-cursor', label, `after the click "${after.atText}" sits under the pointer instead`);
       problems.push(1);
     }
