@@ -138,7 +138,7 @@ function subscoreTile(label: string, sub: ReadinessSubscore, bounds: { min: numb
     ),
     h('div', { class: 'hint', style: { marginTop: '4px', fontSize: '11px' } },
       !sub.available ? (note ?? 'no usable data yet') : note ?? ''),
-    h('div', { class: 'u-dim', style: { fontSize: '10px', marginTop: '2px' } }, `${fmtBound(min)} … ${fmtBound(max)}`),
+    h('div', { class: 'u-dim', style: { fontSize: '11px', marginTop: '2px' } }, `${fmtBound(min)} … ${fmtBound(max)}`),
   );
 }
 

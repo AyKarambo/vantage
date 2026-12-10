@@ -201,7 +201,7 @@ export function calendarHeatmap(days: CalendarDay[], onPick?: (date: string) => 
         opacity: d.games ? String(0.4 + Math.min(d.games, 6) / 6 * 0.6) : '1',
         ...(clickable ? { cursor: 'pointer' } : {}),
       },
-      ...(clickable ? { role: 'button', on: { click: () => onPick!(d.date) } } : {}),
+      ...(clickable ? { role: 'button', 'aria-label': `Show the games of ${d.date}`, on: { click: () => onPick!(d.date) } } : {}),
     });
     tips.attach(cell, d.games ? `${d.date} · ${d.games}g · ${pct(d.winrate ?? 0)}` : `${d.date} · no games`);
     grid.append(cell);

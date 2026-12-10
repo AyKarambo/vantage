@@ -84,6 +84,9 @@ Releases before 0.32.0 predate this file. Their notes are auto-generated per PR 
 
 ### Changed
 
+- **Easier to read and to hit.** No text in the app is smaller than 11 px any more (badges, row details,
+  shortcut keys, sidebar labels). Small buttons, the ⓘ tips, the row ⋯ menu and the status-bar links have
+  larger click areas (28 px), and switches are easier to hit without looking any different.
 - **Settings › Accounts is one row per account.** Each row shows the name, games and ranks; **Details ›** opens a
   panel with Manage ranks, Rename, and — in a red area at the bottom — Forget name (with Undo) or Delete.
 - **One "Settings & help" button instead of four icons.** The bottom of the sidebar now has a single labelled

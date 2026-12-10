@@ -143,7 +143,7 @@ function mapFormCard(ctx: ViewContext, trends: MapFormEntry[]): HTMLElement {
       title: `${t.key}: ${pct(t.earlier)} winrate in your first ${earlierGames} games, ${pct(t.recent)} in your last ${t.games - earlierGames}${thin ? ' — small sample' : ''}. Click for details.`,
       ...clickableRow(() => { openMapForm = isOpen ? undefined : t.key; store.rerender(); }),
     },
-      h('span', { class: 'u-dim', style: { fontSize: '10px', width: '8px' } }, isOpen ? '▾' : '▸'),
+      h('span', { class: 'u-dim', style: { fontSize: '11px', width: '8px' } }, isOpen ? '▾' : '▸'),
       h('span', { class: 'row-main', style: { fontSize: '12.5px', flex: '1', fontWeight: isOpen ? '600' : '400' } }, t.key),
       h('span', { class: 'u-dim mono', style: { fontSize: '11px' } }, `${t.games}g`),
       h('span', { class: 'mono', style: { fontSize: '12px', width: '96px', textAlign: 'right' } },

@@ -199,8 +199,8 @@
 .btn.btn--xs {
   padding: 3px 8px;
   font-size: var(--fs-caption);
-  /* UX board 10: 24px is the smallest comfortable click target. */
-  min-height: 24px;
+  /* UX board 10: comfortably above the 24px minimum click target. */
+  min-height: 28px;
 }
 /* Destructive weight — the armed half of a confirmButton, and any control whose
    click can't be taken back. Solid fill so it reads differently from every
@@ -227,7 +227,7 @@
   display: inline-flex;
   align-items: center;
   gap: 5px;
-  font-size: 10.5px;
+  font-size: 11px;
   font-weight: 700;
   padding: 2px 8px;
   border-radius: var(--r-sm);
@@ -297,7 +297,8 @@
   color: var(--text);
 }
 .toggle-track {
-  padding: 0;
+  /* A taller hit area than the 18px switch it draws (24px minimum target). */
+  padding: 3px 0;
   border: none;
   background: none;
   cursor: pointer;
@@ -374,7 +375,7 @@
 /* Badge --------------------------------------------------------------------- */
 .badge {
   font-family: var(--font-mono);
-  font-size: 10px;
+  font-size: 11px;
   font-weight: 500;
   padding: 2px 8px;
   border-radius: 5px;
@@ -686,7 +687,7 @@
   text-overflow: ellipsis;
 }
 .row-meta {
-  font-size: 10.5px;
+  font-size: 11px;
   color: var(--muted-2);
   margin-top: 2px;
 }
@@ -813,7 +814,7 @@ table.data tbody tr:focus-visible {
   outline-offset: -2px;
 }
 .tag {
-  font-size: 10px;
+  font-size: 11px;
   padding: 1px 7px;
   border-radius: var(--r-sm);
   border: 1px solid var(--border);
@@ -1091,9 +1092,9 @@ table.data tbody tr:focus-visible {
      13x13px glyph) is easy to miss, especially since it sits inside a
      sortable <th> and a miss lands on the header text instead and triggers
      a column sort, closing the tip before it's even seen. */
-  /* 6px each side makes the 12px glyph a 24px target (UX board 10). */
-  padding: 6px;
-  margin: -6px -6px -6px -2px;
+  /* A 28px-tall target; only 4px on the left so it never reaches into the label before it. */
+  padding: 8px 8px 8px 4px;
+  margin: -8px -8px -8px 0;
   font-size: 12px;
   line-height: 1;
   color: var(--dim-2);
@@ -1211,7 +1212,7 @@ table.data tbody tr:focus-visible {
   font-weight: 600;
 }
 .donut-center-lbl {
-  font-size: 10px;
+  font-size: 11px;
   color: var(--muted-2);
   text-transform: uppercase;
   letter-spacing: 0.1em;
@@ -1516,7 +1517,7 @@ table.data tbody tr:focus-visible {
 }
 .sb-row--head {
   color: var(--muted-2);
-  font-size: 10.5px;
+  font-size: 11px;
   text-transform: uppercase;
   letter-spacing: 0.05em;
   border-bottom: 1px solid var(--border);
@@ -1526,7 +1527,7 @@ table.data tbody tr:focus-visible {
   border-left: 2px solid var(--accent);
 }
 .sb-team-label {
-  font-size: 10px;
+  font-size: 11px;
   color: var(--dim-2);
   text-transform: uppercase;
   letter-spacing: 0.12em;
@@ -1566,7 +1567,7 @@ table.data tbody tr:focus-visible {
 }
 .sb-you {
   margin-left: 7px;
-  font-size: 9.5px;
+  font-size: 11px;
   font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 0.08em;
@@ -1603,7 +1604,7 @@ table.data tbody tr:focus-visible {
 }
 .sb-team-total-label {
   color: var(--muted-2);
-  font-size: 10.5px;
+  font-size: 11px;
   text-transform: uppercase;
   letter-spacing: 0.06em;
 }
@@ -1626,7 +1627,7 @@ table.data tbody tr:focus-visible {
 }
 .sb-vs span {
   font-family: var(--font-mono);
-  font-size: 10.5px;
+  font-size: 11px;
   font-weight: 700;
   letter-spacing: 0.14em;
   color: var(--muted-2);
@@ -1799,7 +1800,7 @@ table.data tbody tr:focus-visible {
    crowds the rank text beside it. */
 .acct-menu-activity {
   grid-column: 2;
-  font-size: 10.5px;
+  font-size: 11px;
   color: var(--dim);
 }
 /* The active account's per-role expansion — one line per tracked role, so the
@@ -1816,7 +1817,7 @@ table.data tbody tr:focus-visible {
   margin-top: 3px;
   padding-top: 3px;
   border-top: 1px solid var(--border);
-  font-size: 10.5px;
+  font-size: 11px;
   color: var(--dim);
 }
 .acct-menu-role-row {
@@ -1933,7 +1934,7 @@ table.data tbody tr:focus-visible {
 }
 .palette-group {
   flex: 0 0 52px;
-  font-size: 10px;
+  font-size: 11px;
   text-transform: uppercase;
   letter-spacing: 0.07em;
   color: var(--muted-2);
@@ -2029,7 +2030,7 @@ table.data tbody tr:focus-visible {
 }
 .review-day-chevron {
   color: var(--muted-2);
-  font-size: 10px;
+  font-size: 11px;
   width: 10px;
   text-align: center;
 }
@@ -2227,7 +2228,7 @@ table.data tbody tr:focus-visible {
   margin-top: 6px;
 }
 .wiki-closest-tag {
-  font-size: 10.5px;
+  font-size: 11px;
   font-weight: 600;
   color: var(--accent-text, var(--accent));
   text-transform: uppercase;
@@ -2246,7 +2247,7 @@ table.data tbody tr:focus-visible {
   justify-items: center;
 }
 .live-tally-head {
-  font-size: 10.5px;
+  font-size: 11px;
   text-transform: uppercase;
   letter-spacing: 0.1em;
   padding-bottom: 2px;
@@ -2443,7 +2444,7 @@ table.data tbody tr:focus-visible {
   white-space: nowrap;
 }
 .rank-modal-placed {
-  font-size: 10.5px;
+  font-size: 11px;
   white-space: nowrap;
 }
 .rank-modal-actions {

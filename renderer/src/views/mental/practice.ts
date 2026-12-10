@@ -71,10 +71,10 @@ export function sessionQualityCard(ctx: ViewContext): HTMLElement {
   return card({ title: 'Session quality', sub },
     h('div', { class: 'sitting-bars' },
       ...rows.map((r) => h('div', { class: 'sitting-bar', title: `${label(r.startedAt)} · ${pct(r.score)} executed over ${r.attempts} grade${r.attempts === 1 ? '' : 's'} · ${r.wins}–${r.losses}` },
-        h('span', { class: 'mono', style: { fontSize: '10.5px' } }, pct(r.score)),
+        h('span', { class: 'mono', style: { fontSize: '11px' } }, pct(r.score)),
         h('div', { class: 'sitting-bar-fill', style: { height: `${Math.max(4, Math.round(r.score * 90))}px`, opacity: r === best ? '1' : '0.6' } }),
-        h('span', { style: { fontSize: '10.5px' } }, label(r.startedAt)),
-        h('span', { class: 'mono u-dim', style: { fontSize: '10px' } }, `${r.wins}–${r.losses}`),
+        h('span', { style: { fontSize: '11px' } }, label(r.startedAt)),
+        h('span', { class: 'mono u-dim', style: { fontSize: '11px' } }, `${r.wins}–${r.losses}`),
       ))),
     rows.length > 1
       ? h('div', { class: 'hint', style: { marginTop: '8px' } },
@@ -105,7 +105,7 @@ function targetRow(t: TargetSummary, exec: ExecutionTally | undefined): HTMLElem
   return h('div', { class: 'practice-target-row' },
     h('div', { style: { minWidth: '0' } },
       h('div', { style: { fontSize: '13px' } }, t.name, ' ', badge(t.mode === 'measured' ? '⚡ measured' : '◎ rated by you', t.mode === 'measured' ? 'auto' : 'manual')),
-      h('div', { class: 'mono u-dim', style: { fontSize: '10.5px', marginTop: '2px' } }, t.rule),
+      h('div', { class: 'mono u-dim', style: { fontSize: '11px', marginTop: '2px' } }, t.rule),
     ),
     // Self-rated: the execution score (partial = ½) over the range, on the
     // Hit/Partial/Missed bar. Measured targets grade themselves — hit rate.

@@ -88,7 +88,7 @@ function workspaceGrid(): HTMLElement {
   return h('div', { style: { display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '16px' } },
     ...WORKSPACE.map((section) =>
       h('div', null,
-        h('div', { class: 'u-dim', style: { fontSize: '10.5px', fontWeight: '600', textTransform: 'uppercase', letterSpacing: '0.05em', marginBottom: '6px' } }, section.group),
+        h('div', { class: 'u-dim', style: { fontSize: '11px', fontWeight: '600', textTransform: 'uppercase', letterSpacing: '0.05em', marginBottom: '6px' } }, section.group),
         h('div', { class: 'stack', style: { gap: '7px' } },
           ...section.items.map(([label, desc]) =>
             h('div', { style: { display: 'flex', gap: '8px', alignItems: 'baseline' } },

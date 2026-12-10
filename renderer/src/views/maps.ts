@@ -223,13 +223,13 @@ function modeCard(g: Group, active: boolean, bestWorst: { best?: string; worst?:
     // covers a 3-digit-both-sides "-999 · -999%" worst case.
     statBar({ label: `${g.games}g`, frac: g.winrate, color: wrColor(g.winrate), valueText, ...(g.srNet !== undefined ? { valueWidth: 84 } : {}) }),
     bestWorst.best
-      ? h('div', { class: 'hint', style: { marginTop: '8px', fontSize: '10.5px' } },
+      ? h('div', { class: 'hint', style: { marginTop: '8px', fontSize: '11px' } },
           bestWorst.best === bestWorst.worst
             ? `Only map so far: ${bestWorst.best}`
             : `Best ${bestWorst.best} · Worst ${bestWorst.worst}`)
       : null,
     scoreLine
-      ? h('div', { class: 'hint', style: { marginTop: '4px', fontSize: '10.5px' } }, scoreLine)
+      ? h('div', { class: 'hint', style: { marginTop: '4px', fontSize: '11px' } }, scoreLine)
       : null,
   );
 }

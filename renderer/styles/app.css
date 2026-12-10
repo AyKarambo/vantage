@@ -61,7 +61,7 @@
 }
 .kbd {
   font-family: var(--font-mono);
-  font-size: 10.5px;
+  font-size: 11px;
   background: rgba(255, 255, 255, 0.05);
   border: 1px solid var(--border);
   border-radius: 4px;
@@ -275,7 +275,7 @@
   font-weight: 600;
 }
 .account-sub {
-  font-size: 10.5px;
+  font-size: 11px;
   color: var(--muted-2);
   /* Two lines at most. The short labels (`Dmg · GM 4 · 16%`) fit the 108px
      column outright; the attributed form ("Karambo · Dmg · GM 4 · 16%") takes
@@ -288,7 +288,7 @@
   overflow: hidden;
 }
 .nav-group {
-  font-size: 10px;
+  font-size: 11px;
   color: var(--dim-2);
   text-transform: uppercase;
   letter-spacing: 0.12em;
@@ -344,7 +344,7 @@
   background: var(--accent-deep);
   color: #fff;
   font-family: var(--font-mono);
-  font-size: 10.5px;
+  font-size: 11px;
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -360,7 +360,7 @@
 .nav-badge--pro {
   background: var(--warn-soft);
   color: var(--warn-text);
-  font-size: 9.5px;
+  font-size: 11px;
   letter-spacing: 0.04em;
 }
 /* Live-match indicator on the Live nav item — present only while a match is
@@ -389,7 +389,7 @@
 /* The deaths chip (S5) — deliberately tiny so it reads as a live stat,
    not a second nav label competing with the item's own text. */
 .nav-live-deaths {
-  font-size: 10px;
+  font-size: 11px;
   color: var(--muted-2);
 }
 @keyframes nav-live-pulse {
@@ -996,8 +996,8 @@
    stationary cursor mid-scroll, but dim until the row or the button itself is
    hovered, so it never competes with the row's own content. */
 .match-row-menu {
-  width: 24px;
-  height: 24px;
+  width: 28px;
+  height: 28px;
   border: none;
   background: transparent;
   color: var(--muted-2);
@@ -1051,7 +1051,7 @@
   width: 18px;
   height: 18px;
   border-radius: var(--r-sm);
-  font-size: 9px;
+  font-size: 11px;
   cursor: pointer;
 }
 .match-result--sm.is-current {
@@ -1221,14 +1221,14 @@
 }
 .stat-box-label {
   color: var(--muted-2);
-  font-size: 10.5px;
+  font-size: 11px;
   margin-top: 2px;
 }
 /* The per-hero card's "vs your usual" delta line (H8) — a third, smaller line
    under the label; colour comes from the shared .is-win/.is-loss/.u-dim
    utilities so it always matches the winrate colour language elsewhere. */
 .stat-box-delta {
-  font-size: 9.5px;
+  font-size: 11px;
   margin-top: 3px;
 }
 /* A clickable stat box (Mental's non-zero flag boxes) — distinguished from a
@@ -1629,7 +1629,7 @@ table.factor-table td.num {
 .training-result:not(.is-revealed) { font-style: italic; }
 .training-result:hover,
 .training-result:focus-visible { color: var(--text-2); background: var(--surface-3); }
-.pill--action { cursor: pointer; font: inherit; font-size: 10.5px; font-weight: 700; }
+.pill--action { cursor: pointer; font: inherit; font-size: 11px; font-weight: 700; }
 .pill--action:hover { filter: brightness(1.15); }
 .exec-bar-wrap { display: inline-flex; align-items: center; gap: 6px; }
 .exec-bar {
@@ -1731,7 +1731,7 @@ table.factor-table td.num {
   background: transparent;
   color: var(--muted);
   font: inherit;
-  font-size: 10.5px;
+  font-size: 11px;
   cursor: pointer;
 }
 .nav-foot-item:hover {
@@ -1760,7 +1760,7 @@ table.factor-table td.num {
 }
 .sidebar.is-collapsed .sidebar-nav .nav-label {
   display: block;
-  font-size: 10px;
+  font-size: 11px;
   line-height: 1.2;
 }
 /* The Settings & help button (UX board 01): one entry, so the error dot
@@ -1781,7 +1781,7 @@ table.factor-table td.num {
 }
 .sidebar.is-collapsed .sidebar-more .nav-label {
   display: block;
-  font-size: 10px;
+  font-size: 11px;
   line-height: 1.2;
   text-align: center;
 }
@@ -2078,7 +2078,7 @@ table.factor-table td.num {
   padding-bottom: 3px;
 }
 .statusbar button {
-  min-height: 24px;
+  min-height: 28px;
 }
 
 /* Tabs that don't move (user report): switching Improve › Focus → Targets → …
