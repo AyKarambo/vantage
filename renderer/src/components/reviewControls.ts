@@ -51,7 +51,7 @@ export function targetGradeRow(
         h('span', { style: { fontSize: '13px' } }, t.name),
         scopeBadge ?? null,
       ),
-      h('div', { class: 'mono u-dim', style: { fontSize: '10.5px', marginTop: '2px' } }, t.rule),
+      h('div', { class: 'mono u-dim', style: { fontSize: '11px', marginTop: '2px' } }, t.rule),
     ),
     control.el,
   );

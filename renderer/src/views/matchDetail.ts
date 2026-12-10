@@ -152,10 +152,10 @@ function dayStrip(ctx: ViewContext, matches: MatchRow[], matchId: string): HTMLE
         }, RESULT_LETTER[m.result]);
       }),
     ),
-    h('div', { class: 'mono u-dim', style: { fontSize: '10.5px' } },
+    h('div', { class: 'mono u-dim', style: { fontSize: '11px' } },
       `Game ${gameNumber} of ${chronological.length} · ${prettyDay(group.label)} · ${wl}`),
     idx >= 0
-      ? h('div', { class: 'mono u-dim', style: { fontSize: '9.5px', opacity: '0.7' } },
+      ? h('div', { class: 'mono u-dim', style: { fontSize: '11px', opacity: '0.7' } },
           `${idx + 1} / ${matches.length}${loaded ? ' loaded' : ''}`)
       : null,
   );
@@ -625,7 +625,7 @@ function gradeRow(t: TargetSummary, grade: TargetGrade): HTMLElement {
   return h('div', { class: 'review-target' },
     h('div', { class: 'row-main', style: { minWidth: '0' } },
       h('div', { style: { fontSize: '13px' } }, t.name),
-      h('div', { class: 'mono u-dim', style: { fontSize: '10.5px', marginTop: '2px' } }, t.rule),
+      h('div', { class: 'mono u-dim', style: { fontSize: '11px', marginTop: '2px' } }, t.rule),
     ),
     gradePill,
   );

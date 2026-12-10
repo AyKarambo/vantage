@@ -354,7 +354,7 @@ function worstHeroHint(ctx: ViewContext): string | undefined {
 function targetButton(ctx: ViewContext, hero: string, close: () => void): HTMLElement {
   return h('button', {
     class: 'btn btn--ghost',
-    style: { padding: '3px 8px', fontSize: '10.5px', flex: '0 0 auto' },
+    style: { padding: '3px 8px', fontSize: '11px', flex: '0 0 auto' },
     title: `Create a practice target for ${hero}`,
     on: {
       click: () => {

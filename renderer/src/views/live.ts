@@ -613,7 +613,7 @@ function knownPlayersCard(
     const unknownRows = withRelation.filter((x) => x.withYou === undefined);
     const section = (title: string, rows: typeof withRelation): Node[] => rows.length
       ? [
-          h('div', { class: 'review-section-label', style: { fontSize: '10px', marginTop: '10px', marginBottom: '6px' } }, title),
+          h('div', { class: 'review-section-label', style: { fontSize: '11px', marginTop: '10px', marginBottom: '6px' } }, title),
           ...rows.map(({ r, withYou }) => playerRow(r, withYou, heroOf.get(r.name), ctx)),
         ]
       : [];
@@ -681,7 +681,7 @@ function feedCard(p: LiveMatchPayload, setKillFeed: (enabled: boolean) => void):
     h('div', { style: { display: 'flex', justifyContent: 'space-between', alignItems: 'baseline' } },
       h('div', { class: 'review-section-label' }, 'Kill feed'),
       h('button', {
-        class: 'btn btn--ghost', style: { padding: '2px 8px', fontSize: '10.5px' },
+        class: 'btn btn--ghost', style: { padding: '2px 8px', fontSize: '11px' },
         on: { click: () => setKillFeed(false) },
       }, 'Hide'),
     ),

@@ -83,7 +83,7 @@ export function resultChooser(opts: ResultChooserOpts): HTMLElement {
       { class: `choice choice--${RESULT_STATE[opt]}${opt === opts.value ? ' is-active' : ''}` },
       opt,
       opts.keys
-        ? h('span', { class: 'kbd', style: { marginLeft: '7px', fontSize: '9.5px', opacity: '0.7' } }, RESULT_KEYS[opt])
+        ? h('span', { class: 'kbd', style: { marginLeft: '7px', fontSize: '11px', opacity: '0.7' } }, RESULT_KEYS[opt])
         : null,
     );
     btn.dataset.value = opt;

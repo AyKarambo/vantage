@@ -28,7 +28,7 @@ function lastCheckedLine(lastCheckedAt: number | undefined | null): HTMLElement 
   return h('div', { class: 'hint', style: { display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' } },
     h('span', null,
       `${lastCheckedAt != null ? `Last checked ${relTime(lastCheckedAt)}` : 'Never checked'} · OverFast API · nothing about you is sent`),
-    stale ? h('span', { class: 'pill is-accent', style: { fontSize: '10.5px' } }, 'A new hero or map may be missing — check now') : null,
+    stale ? h('span', { class: 'pill is-accent', style: { fontSize: '11px' } }, 'A new hero or map may be missing — check now') : null,
   );
 }
 

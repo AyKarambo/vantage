@@ -1248,7 +1248,7 @@ A game counts as hit when every target you worked on in it was a Hit. Execution:
         : null,
       h('div', { style: { display: 'flex', alignItems: 'baseline', gap: '8px', marginTop: '3px', flexWrap: 'wrap' } },
         t.attempts
-          ? h('span', { class: 'mono u-dim', style: { fontSize: '10.5px', whiteSpace: 'nowrap' } }, `${t.hits} hit · ${t.partials} partial · ${t.misses} miss`)
+          ? h('span', { class: 'mono u-dim', style: { fontSize: '11px', whiteSpace: 'nowrap' } }, `${t.hits} hit · ${t.partials} partial · ${t.misses} miss`)
           : null,
         ungraded ? h('span', { style: { fontSize: '11px', color: 'var(--accent-text)' } }, `${ungraded} to grade`) : null,
       ),

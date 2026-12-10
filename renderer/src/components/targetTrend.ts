@@ -99,6 +99,6 @@ export function targetTrend(curve: TargetLearningCurve): HTMLElement {
         learningCurveChart(curve),
       ),
     ),
-    h('div', { class: 'hint', style: { marginTop: '10px', lineHeight: '1.5', fontSize: '10.5px' } }, FOOTNOTE),
+    h('div', { class: 'hint', style: { marginTop: '10px', lineHeight: '1.5', fontSize: '11px' } }, FOOTNOTE),
   );
 }

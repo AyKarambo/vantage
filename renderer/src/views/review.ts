@@ -1097,7 +1097,7 @@ function measuredResultRow(
   return h('div', { class: 'review-target' },
     h('div', { class: 'row-main', style: { minWidth: '0' } },
       h('div', { style: { fontSize: '13px' } }, t.name),
-      h('div', { class: 'mono u-dim', style: { fontSize: '10.5px', marginTop: '2px' } }, t.rule),
+      h('div', { class: 'mono u-dim', style: { fontSize: '11px', marginTop: '2px' } }, t.rule),
     ),
     h('div', { class: 'u-muted', style: { fontSize: '12px', whiteSpace: 'nowrap' } }, body),
   );
