@@ -7,7 +7,7 @@
  * - stats: tilt, comms and what they cost your winrate, as before, plus your
  *   self-rating (moved here from Trends).
  */
-import { h } from '../dom';
+import { h, render } from '../dom';
 import type { CheckInMood, MatchFlagKey, RatedSide, TiltBucket, WinrateSide } from '../../../src/shared/contract';
 import { CHECK_IN_ENERGY_LABELS, CHECK_IN_LABELS, CHECK_IN_SLEEP_LABELS } from '../../../src/shared/contract';
 import { COST_MIN_SAMPLE, tiltTrendDirection, type TiltTrendDirection } from '../../../src/core/mentalAnalytics';
@@ -99,16 +99,26 @@ function statsLayout(ctx: ViewContext): HTMLElement {
  */
 function practiceBanner(ctx: ViewContext): HTMLElement | null {
   if (prefs.get('practiceBannerDismissed') || ctx.data.coachingSettings.practiceFocus === 'off') return null;
-  const el = h('div', { class: 'practice-banner' },
+  const el = h('div', { class: 'practice-banner' });
+  const show = (): void => render(el,
     h('span', null, 'Practising something specific? Track a target and this page shows how often you actually pulled it off.'),
     h('span', { style: { display: 'flex', gap: '10px', alignItems: 'center' } },
       inlineLink('Create a target ›', { onClick: () => ctx.navigate('targets') }),
-      button('Dismiss', {
-        variant: 'ghost',
-        onClick: () => { prefs.set('practiceBannerDismissed', true); el.remove(); },
-      }),
+      button('Dismiss', { variant: 'ghost', onClick: dismiss }),
     ),
   );
+  // Stays in place as a one-line note with Undo (at the far end from where
+  // Dismiss was) instead of vanishing: removing it slid the page up and put
+  // the Table toggle under the pointer (UX board 10). Gone on the next visit.
+  const dismiss = (): void => {
+    prefs.set('practiceBannerDismissed', true);
+    el.style.minHeight = `${el.offsetHeight}px`;
+    render(el,
+      h('span', { class: 'u-dim' }, 'Hidden — it won’t show again.',
+        ' ', inlineLink('Undo', { onClick: () => { prefs.set('practiceBannerDismissed', false); el.style.minHeight = ''; show(); } })),
+    );
+  };
+  show();
   return el;
 }
 
