@@ -34,7 +34,7 @@ either half has open findings it introduced.
    Narrow it while iterating: `AUDIT_SIZES="960x640@1.3" AUDIT_VIEWS="heroes,maps"`.
    **Interaction pass** — add `AUDIT_INTERACT=1` (one size is enough, e.g. `AUDIT_SIZES="1440x760@1"`): it clicks every safe button, chip and tab on each screen one at a time, from a fresh render, and reports what jumped, scrolled, broke or stuck (screenshots in `<size>/interact/`). Static screenshots miss exactly this; run it before shipping anything that changes how a screen reacts.
    **Never disturbs the user** — the audit window cannot take focus, has no taskbar entry and renders far outside every screen (sizes are corrected to the exact viewport), and errors go to the console, never a native dialog. The user may be in a fullscreen game: do not use ad-hoc scripts, `npm start` or the preview pane that open visible windows — use this runner.
-   **Checking a flow by hand** — script it for `probe.cjs` (same off-screen window): `npx ow-electron .claude/skills/ui-audit/probe.cjs <steps.cjs> <outDir> [WxH]`, where `steps.cjs` exports `async (p) => …` using `p.js(code)`, `p.shot(name)`, `p.view(view)`, `p.wait(ms)`, `p.settle()`.
+   **Checking a flow by hand** — script it for `probe.cjs` (same off-screen window): `npx ow-electron .claude/skills/ui-audit/probe.cjs <steps.cjs> <outDir> [WxH]`, where `steps.cjs` exports `async (p) => …` using `p.js(code)`, `p.shot(name)`, `p.view(view)`, `p.wait(ms)`, `p.settle()`. `PROBE_QUERY=pro=pro` opens the preview with that query (e.g. to reach Pro-only steps).
    Zoom uses `webContents.setZoomFactor` like the app — never CSS `zoom`.
 3. Read `<outDir>/report.json`. Each finding has `kind`, `el`, `detail`, `rect`,
    `size`, `state`. Kinds and what to do:

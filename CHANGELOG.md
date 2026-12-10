@@ -84,6 +84,9 @@ Releases before 0.32.0 predate this file. Their notes are auto-generated per PR 
 
 ### Changed
 
+- **Grading a target is three big buttons.** Hit, Partial and Missed sit under the target's name across the whole
+  row (in Review, Log match and a match's edit view), each with its key (H / P / M). The key hint on purple
+  buttons (Next ⏎) is readable now.
 - **Easier to read and to hit.** No text in the app is smaller than 11 px any more (badges, row details,
   shortcut keys, sidebar labels). Small buttons, the ⓘ tips, the row ⋯ menu and the status-bar links have
   larger click areas (28 px), and switches are easier to hit without looking any different.
