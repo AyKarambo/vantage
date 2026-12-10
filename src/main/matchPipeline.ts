@@ -110,6 +110,10 @@ function matchPlayed(record: MatchRecord): boolean {
  * "GEP said so" gate.
  */
 function isKnownNonCompetitive(record: MatchRecord): boolean {
+  // Season 6: GEP files the competitive 6v6 Role Queue under `UNRANKED` (queue type
+  // `UNKNOWN`), which reads as quick play. Nothing in the capture tells the two
+  // apart, so a 6v6 lobby is held for Review rather than dropped.
+  if (isSixVSix(record) && classifyGameType(record.gameType) === 'quickplay') return false;
   return ['quickplay', 'arcade', 'custom', 'stadium', 'practice'].includes(classifyGameType(record.gameType))
     || isNonMatchGameMode(record.gepExtras?.gameMode);
 }

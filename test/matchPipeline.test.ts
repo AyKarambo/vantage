@@ -504,6 +504,29 @@ describe('createMatchPipeline — Season 6 queues and non-matches', () => {
     expect(notifications).toHaveLength(0);
   });
 
+  it('holds a 6v6 match GEP reports as UNRANKED (competitive 6v6 RQ) for Review, and files it once confirmed', () => {
+    const { pipeline, history } = harness();
+    const sixVSix = {
+      ...capturedMatch('rq6-unranked'), gameType: 'UNRANKED', queueType: 'UNKNOWN', roster: twelve,
+      gepExtras: { gameMode: '296' },
+    };
+    pipeline.addMatch(sixVSix);
+    expect(history.games).toHaveLength(0);
+    expect(history.pending.map((r) => r.matchId)).toEqual(['rq6-unranked']);
+
+    expect(pipeline.resolvePending('rq6-unranked', 'Loss', 'role6')).toBe(true);
+    expect(history.games[0]).toMatchObject({ matchId: 'rq6-unranked', role: 'damage6', result: 'Loss' });
+  });
+
+  it('still drops a 5v5 UNRANKED / quick-play match without holding it', () => {
+    const { pipeline, history, notifications } = harness();
+    const fiveVFive = Array.from({ length: 10 }, (_, i) => ({ battleTag: `P${i}#1` }));
+    pipeline.addMatch({ ...capturedMatch('qp5'), gameType: 'UNRANKED', queueType: 'UNKNOWN', roster: fiveVFive });
+    expect(history.games).toHaveLength(0);
+    expect(history.pending).toHaveLength(0);
+    expect(notifications).toHaveLength(0);
+  });
+
   it('tracks a 12-player Role Queue capture on its 6v6 role track, off the 5v5 tracks', () => {
     const { pipeline, history } = harness();
     pipeline.addMatch({ ...capturedMatch('rq6'), queueType: 'ROLE_QUEUE', roster: twelve });
