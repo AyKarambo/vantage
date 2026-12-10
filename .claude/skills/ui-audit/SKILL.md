@@ -52,8 +52,8 @@ either half has open findings it introduced.
    | `small-target` | button/link < 24px | fix; aim for 32px+ (44px for primary actions) |
    | `layout-shift` | switching sibling section tabs (Improve › Focus → Targets …) moves the tab strip, the page title or the content edge | **fix** — a UI that hops under the cursor loses the user's place. Include a wide size (e.g. `1920x1080@1`) so per-screen max-widths show up |
    | `disabled-no-reason` | a greyed-out button with no tooltip and no hint beside it | **fix** — say why (title, or a `.hint` next to it), or keep it clickable and explain on click (Log match Save) |
-   | `jumped-under-cursor` | *(interaction pass, `AUDIT_INTERACT=1`)* after a click the control moved, or something else now sits under the pointer | **fix** unless the control just flipped its own label (Table ↔ Chart, Pause ↔ Follow) or removed itself (Dismiss) |
-   | `scroll-jump` | *(interaction pass)* the page scrolled > 40px by itself after a click | **fix** unless it's deliberate navigation (a library card scrolling to the form it filled), or shorter content clamping the scroll at the page bottom |
+   | `jumped-under-cursor` | *(interaction pass, `AUDIT_INTERACT=1`)* after a click the control moved, or something else now sits under the pointer | **fix** unless the control removed itself (Dismiss). A toggle re-rendered with its other label in the same spot (+ another target ⇄ One target) is filtered out automatically |
+   | `scroll-jump` | *(interaction pass)* the page scrolled > 40px by itself after a click | **fix** unless it's deliberate navigation (a library card scrolling to the form it filled), shorter content clamping the scroll at the page bottom, or a switch that swaps the whole screen for another state (Readiness coach off → the short "coach is off" page) |
    | `new-*` / `overlay-stuck` / `js-error` | *(interaction pass)* a click produced a new layout fault, opened something Escape can't close, or logged an error | **fix** |
    | `icon-without-label` | icon-only control with no accessible name | **fix** |
 

@@ -105,11 +105,19 @@ export function steppedFields(fields: PinnableField[], onStep: () => void): Step
     ? shown.map((f) => ({ label: f.label, el: f.el }))
     : [{ label: 'More details', el: more ?? h('div') }];
   let at = 0;
-  const root = h('div', { class: 'review-steps' });
+  // Every step sits in the same grid cell, the inactive ones hidden, so the box
+  // is always as tall as the tallest step and the buttons below it never move
+  // between steps (a Next that slides away is a Save under the next click).
+  const panes = steps.map((step, i) => h('div', { class: 'review-step' },
+    step.el, more && shown.length && i === steps.length - 1 ? more : null));
+  const head = h('div');
+  const root = h('div', { class: 'review-steps' }, head, h('div', { class: 'review-steps-stack' }, ...panes));
   const paint = (): void => {
-    const step = steps[at]!;
-    const showMore = more && shown.length && at === steps.length - 1;
-    render(root,
+    panes.forEach((pane, i) => {
+      pane.classList.toggle('is-off', i !== at);
+      pane.inert = i !== at;
+    });
+    render(head,
       steps.length > 1
         ? h('div', { class: 'review-steps-head' },
             h('div', { class: 'review-steps-bar', 'aria-hidden': 'true' },
@@ -118,8 +126,6 @@ export function steppedFields(fields: PinnableField[], onStep: () => void): Step
               `Step ${at + 1} of ${steps.length}`,
               at < steps.length - 1 ? h('span', { class: 'u-dim' }, ` · next: ${steps[at + 1]!.label}`) : null))
         : null,
-      step.el,
-      showMore ? more : null,
     );
     onStep();
   };
