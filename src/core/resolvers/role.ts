@@ -19,7 +19,9 @@ export interface QueueHints {
  * `OPEN_QUEUE` is always Open Queue, and `ROLE_QUEUE` is a role queue whose
  * 5v5 / 6v6 format the session choice settles, else the lobby size. With no
  * queue type at all the session choice decides, else the lobby size guesses
- * (6v6 without a queue type was Open Queue before Season 6; 5v5 is Role Queue).
+ * (a 6v6 lobby is the 6v6 Role Queue — GEP reports it without a queue type during
+ * the Season 6 test run, and Open Queue says so itself; 5v5 is Role Queue).
+ * TODO: re-check how GEP reports 6v6 Role Queue once it ships officially.
  */
 export function resolveQueue(queueType: string | undefined, hints: QueueHints = {}): Queue {
   const q = normalize(queueType);
@@ -29,7 +31,7 @@ export function resolveQueue(queueType: string | undefined, hints: QueueHints = 
     return hints.sixVSix ? 'role6' : 'role5';
   }
   if (hints.session) return hints.session;
-  return hints.sixVSix ? 'open' : 'role5';
+  return hints.sixVSix ? 'role6' : 'role5';
 }
 
 /** The queue a recorded match's track belongs to — the inverse of {@link resolveRole}'s queue step. */

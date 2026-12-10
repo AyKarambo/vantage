@@ -35,7 +35,7 @@ describe('resolveQueue', () => {
 
   it('without a queue type, uses the session choice, else guesses from the lobby size', () => {
     expect(resolveQueue(undefined, { session: 'open' })).toBe('open');
-    expect(resolveQueue(undefined, { sixVSix: true })).toBe('open');
+    expect(resolveQueue(undefined, { sixVSix: true })).toBe('role6');
     expect(resolveQueue(undefined)).toBe('role5');
   });
 

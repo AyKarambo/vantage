@@ -518,6 +518,16 @@ describe('createMatchPipeline — Season 6 queues and non-matches', () => {
     expect(history.games[0]).toMatchObject({ matchId: 'rq6-unranked', role: 'damage6', result: 'Loss' });
   });
 
+  it('files a confirmed UNRANKED 6v6 match as 6v6 Role Queue when no queue is picked', () => {
+    const { pipeline, history } = harness();
+    pipeline.addMatch({
+      ...capturedMatch('rq6-default'), gameType: 'UNRANKED', queueType: 'UNKNOWN', roster: twelve,
+      gepExtras: { gameMode: '292' },
+    });
+    expect(pipeline.resolvePending('rq6-default', 'Win')).toBe(true);
+    expect(history.games[0]).toMatchObject({ matchId: 'rq6-default', role: 'damage6', result: 'Win' });
+  });
+
   it('still drops a 5v5 UNRANKED / quick-play match without holding it', () => {
     const { pipeline, history, notifications } = harness();
     const fiveVFive = Array.from({ length: 10 }, (_, i) => ({ battleTag: `P${i}#1` }));
