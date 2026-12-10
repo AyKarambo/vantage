@@ -138,6 +138,8 @@ Releases before 0.32.0 predate this file. Their notes are auto-generated per PR 
 
 ### Fixed
 
+- **Dismissing the Mental tip no longer shifts the page.** The line stays put as "Hidden — it won't show again."
+  with an Undo, so the Table/Chart switch below doesn't jump under your mouse.
 - **Review's Next button stays put.** Moving to the next question no longer slides the button down, so a quick
   second click can't land on something else.
 - **Heroes: switching to Full table no longer moves the switch.** The Columns button is always there (greyed out on
