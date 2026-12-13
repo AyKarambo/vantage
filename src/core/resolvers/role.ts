@@ -10,24 +10,26 @@ export type Queue = 'role5' | 'role6' | 'open';
 export interface QueueHints {
   /** The lobby was 6v6 (see `isSixVSix`) — tells 6v6 Role Queue from 5v5. */
   sixVSix?: boolean;
+  /** A team's roles broke Role Queue's fixed makeup (see `hasOpenQueueRoster`) — only Open Queue allows that. */
+  openRoster?: boolean;
   /** The queue the player chose for the rest of this session (see `queueSession`). */
   session?: Queue;
 }
 
 /**
- * Resolve the queue. GEP's explicit queue type wins where it is unambiguous:
- * `OPEN_QUEUE` is always Open Queue, and `ROLE_QUEUE` is a role queue whose
- * 5v5 / 6v6 format the lobby size tells — a remembered session pick never
- * overrides what GEP reported for this very match. With no queue type at all
- * the session choice decides, else the lobby size guesses
- * (a 6v6 lobby is the 6v6 Role Queue — GEP reports it without a queue type during
- * the Season 6 test run, and Open Queue says so itself; 5v5 is Role Queue).
+ * Resolve the queue. The lobby size always tells 5v5 from 6v6, so a remembered
+ * session pick never overrides what the capture itself shows. GEP's explicit queue
+ * type wins where it is unambiguous: `OPEN_QUEUE` is Open Queue, `ROLE_QUEUE` a
+ * role queue. With no queue type at all, a roster no Role Queue could produce is
+ * Open Queue, and otherwise the session choice settles Open vs Role Queue — else
+ * Role Queue (a 6v6 lobby is the 6v6 Role Queue — GEP reports it without a queue
+ * type during the Season 6 test run, and Open Queue says so itself).
  * TODO: re-check how GEP reports 6v6 Role Queue once it ships officially.
  */
 export function resolveQueue(queueType: string | undefined, hints: QueueHints = {}): Queue {
   const q = normalize(queueType);
   if (OPEN_QUEUE.has(q)) return 'open';
-  if (!ROLE_QUEUE.has(q) && hints.session) return hints.session;
+  if (!ROLE_QUEUE.has(q) && (hints.openRoster || hints.session === 'open')) return 'open';
   return hints.sixVSix ? 'role6' : 'role5';
 }
 
@@ -68,7 +70,7 @@ export function trackOf(queue: Queue, hero: HeroRole): Role {
   return queue === 'role6' ? sixVSixRole(hero) : hero;
 }
 
-function normalizeHeroRole(heroRole: string | undefined): HeroRole | undefined {
+export function normalizeHeroRole(heroRole: string | undefined): HeroRole | undefined {
   switch (normalize(heroRole)) {
     case 'tank':
       return 'tank';

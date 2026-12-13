@@ -550,6 +550,22 @@ describe('createMatchPipeline — Season 6 queues and non-matches', () => {
     expect(history.pending.map((r) => r.matchId)).toEqual(['no-queue']);
   });
 
+  it('tracks a match without a queue type as Open Queue when a team broke the role makeup', () => {
+    const { pipeline, history } = harness();
+    const roster = ['tank', 'tank', 'damage', 'support', 'support'].map((heroRole) => ({ heroRole, team: 0 }));
+    pipeline.addMatch({ ...capturedMatch('open-roster'), queueType: undefined, roster });
+    expect(history.pending).toHaveLength(0);
+    expect(history.games[0]).toMatchObject({ matchId: 'open-roster', role: 'openQ' });
+  });
+
+  it('keeps a reported 5v5 Role Queue match on its 5v5 track although the session says 6v6', () => {
+    const now = 5 * 3_600_000;
+    const config = appConfig({ queueSession: { queue: 'role6', since: now - 60_000 } });
+    const { pipeline, history } = harness(config, { now: () => now });
+    pipeline.addMatch({ ...capturedMatch('rq5'), queueType: 'ROLE_QUEUE' });
+    expect(history.games[0]).toMatchObject({ matchId: 'rq5', role: 'damage' });
+  });
+
   it('tracks it right away with the queue remembered for this session', () => {
     const now = 5 * 3_600_000;
     const config = appConfig({ queueSession: { queue: 'open', since: now - 60_000 } });
