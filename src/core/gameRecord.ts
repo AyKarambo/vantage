@@ -1,8 +1,8 @@
-import type { MatchRecord, Role } from './model';
+import type { HeroRole, MatchRecord, Role } from './model';
 import type { GameRecord } from './analytics';
 import { resolveAccount } from './resolvers/account';
 import { UNKNOWN_ACCOUNT } from './accountsManage';
-import { resolveRole, type Queue } from './resolvers/role';
+import { normalizeHeroRole, resolveRole, type Queue, type QueueHints } from './resolvers/role';
 import { resolveResult } from './resolvers/result';
 import { resolveMapId } from './resolvers/mapId';
 
@@ -21,9 +21,34 @@ export function isSixVSix(record: Pick<MatchRecord, 'roster' | 'gepExtras'>): bo
   return (record.roster?.length ?? 0) > 10 || SIX_V_SIX_GAME_MODES.has(record.gepExtras?.gameMode ?? '');
 }
 
+/**
+ * Whether a team fielded more of a role than Role Queue allows (5v5: 1 tank, 2 damage,
+ * 2 support; 6v6: 2 / 2 / 2) — which only Open Queue permits, and which also catches a
+ * player who switched role. It only counts a surplus, never a gap, so a roster with
+ * unrevealed heroes can't read as Open Queue.
+ */
+export function hasOpenQueueRoster(record: Pick<MatchRecord, 'roster' | 'gepExtras'>): boolean {
+  const max: Record<HeroRole, number> = { tank: isSixVSix(record) ? 2 : 1, damage: 2, support: 2 };
+  const seen = new Map<string, number>();
+  for (const p of record.roster ?? []) {
+    const role = normalizeHeroRole(p.heroRole);
+    if (!role || p.team == null) continue;
+    const key = `${p.team}:${role}`;
+    const count = (seen.get(key) ?? 0) + 1;
+    if (count > max[role]) return true;
+    seen.set(key, count);
+  }
+  return false;
+}
+
+/** What the capture itself says about its queue — the lobby size and the roster's role makeup. */
+export function captureQueueHints(record: MatchRecord, session?: Queue): QueueHints {
+  return { sixVSix: isSixVSix(record), openRoster: hasOpenQueueRoster(record), session };
+}
+
 /** The track a capture counts toward (see {@link resolveRole}); `session` is the queue remembered for this sitting. */
 export function roleOfCapture(record: MatchRecord, session?: Queue): Role {
-  return resolveRole(record.queueType, record.heroRole, { sixVSix: isSixVSix(record), session }) ?? 'openQ';
+  return resolveRole(record.queueType, record.heroRole, captureQueueHints(record, session)) ?? 'openQ';
 }
 
 /**

@@ -29,7 +29,7 @@ import { suggestMeasuredThreshold } from '../core/targets';
 import { pendingReviewMatches, eligibleForNoRead } from '../core/dashboardData';
 import { mergeAccountList, UNKNOWN_ACCOUNT } from '../core/accountsManage';
 import { hasQueueType, type Queue } from '../core/resolvers/role';
-import { roleOfCapture } from '../core/gameRecord';
+import { isSixVSix, roleOfCapture } from '../core/gameRecord';
 import { activeQueueSession, normalizeQueueSession } from '../core/queueSession';
 import { resolveAccount } from '../core/resolvers/account';
 import { resolveMapId } from '../core/resolvers/mapId';
@@ -1038,6 +1038,7 @@ function toPendingMatch(rec: MatchRecord, accounts: Record<string, string>, sess
     timestamp: rec.endedAt ?? 0,
     rosterCount: rec.roster?.length ?? 0,
     queueKnown: hasQueueType(rec.queueType),
+    sixVSix: isSixVSix(rec),
     // The pipeline only ever holds a custom game as a scrim candidate.
     scrim: classifyGameType(rec.gameType) === 'custom',
     // A held match can still carry a GEP-reported outcome (it was held for an

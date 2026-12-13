@@ -19,9 +19,9 @@
  * match), which is exactly the "rank is always delayed" report.
  */
 import { h, render } from '../dom';
-import type { MatchMental, MatchRow, PendingMatch, PlacementRunSummary, Queue, RankEntryPreview, Result, TargetGrade, TargetSummary } from '../../../src/shared/contract';
+import type { MatchMental, MatchRow, PendingMatch, PlacementRunSummary, RankEntryPreview, Result, TargetGrade, TargetSummary } from '../../../src/shared/contract';
 import { queueOfRole } from '../../../src/core/resolvers/role';
-import { QUEUE_OPTIONS, queueSessionNote, queueStickiness } from '../components/queueChoice';
+import { pickedQueue, QUEUE_KIND_OPTIONS, queueSessionNote, queueStickiness } from '../components/queueChoice';
 import { matchInTargetScope, parseMeasuredRule } from '../../../src/core/targets';
 import { classifyGameType } from '../../../src/core/matchFilter';
 import { dayKey, groupByDay, type DayGroup } from '../../../src/core/analytics';
@@ -311,8 +311,8 @@ function needsResultRow(m: PendingMatch): HTMLElement {
   // offer to keep it for the session — the next match very likely lacks it too.
   // A scrim needs no queue: it's saved off the ladder whatever the lobby was.
   const askQueue = !m.queueKnown && !m.scrim;
-  let queue: Queue = queueOfRole(m.role);
-  const queuePick = askQueue ? select(QUEUE_OPTIONS, queue, (v) => { queue = v as Queue; }) : null;
+  let kind = queueOfRole(m.role) === 'open' ? 'open' : 'role';
+  const queuePick = askQueue ? select(QUEUE_KIND_OPTIONS, kind, (v) => { kind = v; }) : null;
   const remember = askQueue ? queueStickiness('sitting') : null;
   const buttons = options.map((result) =>
     button(result, {
@@ -321,7 +321,7 @@ function needsResultRow(m: PendingMatch): HTMLElement {
       variant: m.reportedResult === result ? 'soft' : 'default',
       onClick: () => {
         disableAll();
-        const picked = queuePick ? queue : undefined;
+        const picked = queuePick ? pickedQueue(kind, m.sixVSix) : undefined;
         const saveQueue = picked && remember?.sitting() ? bridge.setQueueSession(picked) : Promise.resolve();
         void saveQueue.then(() => bridge.resolvePendingMatch(m.matchId, result, picked)).then(() => {
           resolvedThisSession.add(m.matchId);
