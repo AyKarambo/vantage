@@ -17,8 +17,22 @@ export const QUEUE_LABEL: Readonly<Record<Queue, string>> = {
   open: 'Open Queue',
 };
 
-export const QUEUE_OPTIONS: SelectOption[] = (Object.keys(QUEUE_LABEL) as Queue[])
-  .map((value) => ({ value, label: QUEUE_LABEL[value] }));
+/**
+ * What Review asks for a held match: Role or Open Queue. The lobby size already
+ * tells 5v5 from 6v6, so a "Role Queue" pick is that match's role queue — see {@link pickedQueue}.
+ */
+export const QUEUE_KIND_OPTIONS: SelectOption[] = [
+  { value: 'role', label: 'Role Queue' },
+  { value: 'open', label: 'Open Queue' },
+];
+
+/** The queue a Role / Open Queue pick means for a match whose lobby was 6v6 or not. */
+export function pickedQueue(kind: string, sixVSix: boolean): Queue {
+  return kind === 'open' ? 'open' : sixVSix ? 'role6' : 'role5';
+}
+
+/** A remembered queue only settles Role vs Open Queue — the lobby size picks 5v5 or 6v6. */
+const SESSION_LABEL = (queue: Queue): string => (queue === 'open' ? 'Open Queue' : 'Role Queue');
 
 /** Short queue labels for the log / edit forms, where the queue row shares a half-width column. */
 export const QUEUE_SHORT: Readonly<Record<Queue, string>> = { role5: '5v5 RQ', role6: '6v6 RQ', open: 'Open Queue' };
@@ -48,7 +62,7 @@ export function queueStickiness(initial: QueueStickiness): { el: HTMLElement; si
 /** The remembered queue, shown while it is in effect, with a way to forget it. */
 export function queueSessionNote(queue: Queue): HTMLElement {
   return h('div', { style: { display: 'flex', gap: '8px', alignItems: 'center', fontSize: '12px' } },
-    pill(`Queue this session: ${QUEUE_LABEL[queue]}`, undefined, {
+    pill(`Queue this session: ${SESSION_LABEL(queue)}`, undefined, {
       title: 'Matches whose queue the game doesn’t report are tracked with this queue until the session ends',
     }),
     button('Forget', {

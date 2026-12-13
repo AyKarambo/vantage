@@ -164,6 +164,8 @@ export interface PendingMatch {
   rosterCount: number;
   /** Whether GEP reported the queue; when not, `role` is Vantage's guess and Review asks for the queue. */
   queueKnown: boolean;
+  /** Whether the capture was a 6v6 lobby — which Role Queue (5v5 or 6v6) a "Role Queue" pick means. */
+  sixVSix: boolean;
   /** A custom game held as a possible scrim: setting a result saves it as a scrim, off the ladder. */
   scrim: boolean;
   /**
