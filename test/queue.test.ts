@@ -27,9 +27,9 @@ describe('resolveQueue', () => {
     expect(resolveQueue('ROLE_QUEUE', { sixVSix: true })).toBe('role6');
   });
 
-  it('lets the session choice settle the role-queue format, but not turn it into Open Queue', () => {
-    expect(resolveQueue('ROLE_QUEUE', { sixVSix: false, session: 'role6' })).toBe('role6');
-    expect(resolveQueue('ROLE_QUEUE', { sixVSix: true, session: 'role5' })).toBe('role5');
+  it('never lets a remembered session choice override a role queue GEP reported', () => {
+    expect(resolveQueue('ROLE_QUEUE', { sixVSix: false, session: 'role6' })).toBe('role5');
+    expect(resolveQueue('ROLE_QUEUE', { sixVSix: true, session: 'role5' })).toBe('role6');
     expect(resolveQueue('ROLE_QUEUE', { sixVSix: true, session: 'open' })).toBe('role6');
   });
 
@@ -50,7 +50,9 @@ describe('resolveQueue', () => {
 describe('resolveRole — queues tracked as their own role', () => {
   it('maps 6v6 Role Queue to the 6v6 track of the hero role, apart from 5v5', () => {
     expect(resolveRole('ROLE_QUEUE', 'DAMAGE', { sixVSix: true })).toBe('damage6');
-    expect(resolveRole('ROLE_QUEUE', 'TANK', { session: 'role6' })).toBe('tank6');
+    expect(resolveRole('ROLE_QUEUE', 'TANK', { sixVSix: true, session: 'role5' })).toBe('tank6');
+    expect(resolveRole('ROLE_QUEUE', 'TANK', { session: 'role6' })).toBe('tank');
+    expect(resolveRole(undefined, 'TANK', { session: 'role6' })).toBe('tank6');
     expect(resolveRole('ROLE_QUEUE', 'healer', { sixVSix: true })).toBe('support6');
     expect(resolveRole('ROLE_QUEUE', 'DAMAGE')).toBe('damage');
     expect(resolveRole('ROLE_QUEUE', undefined, { sixVSix: true })).toBeUndefined();
