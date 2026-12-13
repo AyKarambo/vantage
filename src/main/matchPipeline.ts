@@ -4,7 +4,7 @@ import {
 } from '../core/matchAggregator';
 import type { AppConfig } from './config';
 import type { GepMessage, MatchRecord, Result } from '../core/model';
-import { isSixVSix, matchToGame } from '../core/gameRecord';
+import { captureQueueHints, hasOpenQueueRoster, isSixVSix, matchToGame } from '../core/gameRecord';
 import { hasQueueType, resolveQueue, type Queue } from '../core/resolvers/role';
 import { activeQueueSession } from '../core/queueSession';
 import { streak, type GameRecord } from '../core/analytics';
@@ -214,10 +214,10 @@ export function createMatchPipeline(deps: MatchPipelineDeps): {
       : undefined;
     if (game && party) game.party = party;
     // Happy path: clearly competitive, a resolvable result, and a known queue
-    // (GEP reported one, or the player set it for this session) → auto-log it.
-    // A manual log never reaches this branch.
+    // (GEP reported one, the roster could only be Open Queue, or the player set it
+    // for this session) → auto-log it. A manual log never reaches this branch.
     if (game && (isCompetitive(record.gameType) || isScrim(record.gameType))
-      && (session !== undefined || hasQueueType(record.queueType))) {
+      && (session !== undefined || hasQueueType(record.queueType) || hasOpenQueueRoster(record))) {
       recordGame(game);
       return;
     }
@@ -277,7 +277,7 @@ export function createMatchPipeline(deps: MatchPipelineDeps): {
     // Likewise the queue: the player's pick (or else Vantage's best read of the
     // capture) is final, so the queue gate can't hold the match a second time.
     // Clearing GEP's queue type lets that decision win even over it.
-    const decided = queue ?? resolveQueue(rec.queueType, { sixVSix: isSixVSix(rec), session: queueSessionNow() });
+    const decided = queue ?? resolveQueue(rec.queueType, captureQueueHints(rec, queueSessionNow()));
     addMatch({ ...rec, queueType: undefined }, decided);
     return true;
   }

@@ -3,7 +3,7 @@ import { hasQueueType, queueOfRole, resolveQueue, resolveRole, trackOf } from '.
 import { heroRoleOfTrack, isSixVSixRole } from '../src/core/model';
 import { activeQueueSession, normalizeQueueSession } from '../src/core/queueSession';
 import { sittingStillOpen } from '../src/core/sessionSettings';
-import { isSixVSix, matchToGame, roleOfCapture } from '../src/core/gameRecord';
+import { hasOpenQueueRoster, isSixVSix, matchToGame, roleOfCapture } from '../src/core/gameRecord';
 import type { MatchRecord, RosterPlayer } from '../src/core/model';
 
 const players = (n: number): RosterPlayer[] => Array.from({ length: n }, (_, i) => ({ battleTag: `P${i}#1` }));
@@ -33,10 +33,20 @@ describe('resolveQueue', () => {
     expect(resolveQueue('ROLE_QUEUE', { sixVSix: true, session: 'open' })).toBe('role6');
   });
 
-  it('without a queue type, uses the session choice, else guesses from the lobby size', () => {
+  it('without a queue type, reads Open Queue from the roster or the session, else the lobby size', () => {
+    expect(resolveQueue(undefined, { openRoster: true })).toBe('open');
     expect(resolveQueue(undefined, { session: 'open' })).toBe('open');
     expect(resolveQueue(undefined, { sixVSix: true })).toBe('role6');
     expect(resolveQueue(undefined)).toBe('role5');
+  });
+
+  it('lets the lobby size beat a remembered role-queue pick', () => {
+    expect(resolveQueue(undefined, { sixVSix: false, session: 'role6' })).toBe('role5');
+    expect(resolveQueue(undefined, { sixVSix: true, session: 'role5' })).toBe('role6');
+  });
+
+  it('never reads a reported role queue as Open Queue from the roster', () => {
+    expect(resolveQueue('ROLE_QUEUE', { openRoster: true })).toBe('role5');
   });
 
   it('knows which queue types GEP actually reported', () => {
@@ -52,7 +62,7 @@ describe('resolveRole — queues tracked as their own role', () => {
     expect(resolveRole('ROLE_QUEUE', 'DAMAGE', { sixVSix: true })).toBe('damage6');
     expect(resolveRole('ROLE_QUEUE', 'TANK', { sixVSix: true, session: 'role5' })).toBe('tank6');
     expect(resolveRole('ROLE_QUEUE', 'TANK', { session: 'role6' })).toBe('tank');
-    expect(resolveRole(undefined, 'TANK', { session: 'role6' })).toBe('tank6');
+    expect(resolveRole(undefined, 'TANK', { sixVSix: true, session: 'role5' })).toBe('tank6');
     expect(resolveRole('ROLE_QUEUE', 'healer', { sixVSix: true })).toBe('support6');
     expect(resolveRole('ROLE_QUEUE', 'DAMAGE')).toBe('damage');
     expect(resolveRole('ROLE_QUEUE', undefined, { sixVSix: true })).toBeUndefined();
@@ -99,6 +109,43 @@ describe('isSixVSix / roleOfCapture', () => {
 
   it('applies the session queue when the capture has no queue type', () => {
     expect(matchToGame(capture({ queueType: undefined }), {}, undefined, 'open')?.role).toBe('openQ');
+  });
+
+  it('keeps a 5v5 Role Queue capture on its 5v5 track even when the session was set to 6v6', () => {
+    expect(matchToGame(capture({ roster: players(10) }), {}, undefined, 'role6')?.role).toBe('damage');
+  });
+});
+
+describe('hasOpenQueueRoster', () => {
+  const team = (t: number, roles: string[]): RosterPlayer[] => roles.map((heroRole) => ({ heroRole, team: t }));
+  const rq = [...team(0, ['TANK', 'DAMAGE', 'DAMAGE', 'SUPPORT', 'SUPPORT']), ...team(1, ['tank', 'offense', 'dps', 'healer', 'support'])];
+
+  it('accepts the fixed Role Queue makeup, whatever the role spelling', () => {
+    expect(hasOpenQueueRoster({ roster: rq })).toBe(false);
+  });
+
+  it('reads two tanks (or three of any role) on one 5v5 team as Open Queue', () => {
+    expect(hasOpenQueueRoster({ roster: [...team(0, ['TANK', 'TANK', 'DAMAGE', 'SUPPORT', 'SUPPORT']), ...team(1, [])] })).toBe(true);
+    expect(hasOpenQueueRoster({ roster: team(1, ['DAMAGE', 'DAMAGE', 'DAMAGE']) })).toBe(true);
+  });
+
+  it('allows two tanks per team in a 6v6 lobby', () => {
+    const six = [...team(0, ['TANK', 'TANK', 'DAMAGE', 'DAMAGE', 'SUPPORT', 'SUPPORT']), ...team(1, ['TANK', 'TANK'])];
+    expect(hasOpenQueueRoster({ roster: six, gepExtras: { gameMode: '295' } })).toBe(false);
+    expect(hasOpenQueueRoster({ roster: team(0, ['TANK', 'TANK', 'TANK']), gepExtras: { gameMode: '295' } })).toBe(true);
+  });
+
+  it('counts per team, and ignores unrevealed heroes and slots without a team', () => {
+    expect(hasOpenQueueRoster({ roster: [...team(0, ['TANK']), ...team(1, ['TANK'])] })).toBe(false);
+    expect(hasOpenQueueRoster({ roster: team(0, ['UNKNOWN', 'UNKNOWN', 'UNKNOWN', 'UNKNOWN']) })).toBe(false);
+    expect(hasOpenQueueRoster({ roster: [{ heroRole: 'TANK' }, { heroRole: 'TANK' }] })).toBe(false);
+    expect(hasOpenQueueRoster({})).toBe(false);
+  });
+
+  it('files a capture without a queue type under Open Queue when its roster proves it', () => {
+    const mixed = team(0, ['TANK', 'TANK', 'DAMAGE', 'SUPPORT', 'SUPPORT']);
+    expect(matchToGame(capture({ queueType: undefined, roster: mixed }), {}, undefined, 'role5')?.role).toBe('openQ');
+    expect(matchToGame(capture({ queueType: undefined, roster: rq }), {})?.role).toBe('damage');
   });
 });
 
