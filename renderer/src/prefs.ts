@@ -137,6 +137,8 @@ interface PrefsShape {
   density: 'comfortable' | 'compact';
   /** Log match / Review fields shown outside "More details" (default {@link DEFAULT_PINNED_LOG_FIELDS}). */
   pinnedLogFields: LogFieldKey[];
+  /** Review's own pins — the fields that are a step of their own (falls back to {@link pinnedLogFields}). */
+  pinnedReviewFields: LogFieldKey[];
 }
 
 const PREFIX = 'vantagePref.';
@@ -241,15 +243,25 @@ export const prefs = {
   },
 };
 
-/** The pinned Log match / Review fields — unknown keys from an older or newer build are dropped. */
-export function pinnedLogFields(): Set<LogFieldKey> {
-  const stored = prefs.get('pinnedLogFields') ?? DEFAULT_PINNED_LOG_FIELDS;
+/** Which card a set of pins belongs to — Log match and Review's steps are chosen separately. */
+export type PinSurface = 'log' | 'review';
+
+const PIN_PREF = { log: 'pinnedLogFields', review: 'pinnedReviewFields' } as const;
+
+/**
+ * The pinned fields of one card — unknown keys from an older or newer build are dropped.
+ * Review used to share Log match's pins, so until it is set on its own it keeps following them.
+ */
+export function pinnedLogFields(surface: PinSurface = 'log'): Set<LogFieldKey> {
+  const stored = prefs.get(PIN_PREF[surface])
+    ?? (surface === 'review' ? prefs.get(PIN_PREF.log) : undefined)
+    ?? DEFAULT_PINNED_LOG_FIELDS;
   return new Set(stored.filter((k): k is LogFieldKey => k in LOG_FIELD_LABELS));
 }
 
-/** Pin or unpin one field; shared by Settings and the pin button beside each field. */
-export function setLogFieldPinned(key: LogFieldKey, pinned: boolean): void {
-  const next = pinnedLogFields();
+/** Pin or unpin one field of a card; shared by Settings and the chooser on the card itself. */
+export function setLogFieldPinned(key: LogFieldKey, pinned: boolean, surface: PinSurface = 'log'): void {
+  const next = pinnedLogFields(surface);
   if (pinned) next.add(key); else next.delete(key);
-  prefs.set('pinnedLogFields', [...next]);
+  prefs.set(PIN_PREF[surface], [...next]);
 }

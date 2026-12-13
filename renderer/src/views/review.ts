@@ -816,6 +816,10 @@ function expanded(
     ...(measuredNoStat.length ? [measuredNoStatHint(measuredNoStat)] : []),
     ...(skippedByScope.length ? [scopeSkipHint(skippedByScope)] : []),
   ];
+  // The Targets step only exists while there is something to grade — with no
+  // active target (or none in scope, none measured) it would be an empty page
+  // before the skill rating. The Active-targets strip already points to the Targets page.
+  const hasTargetStep = ctx.data.pro.full && (chooser !== null || rows.length > 0 || measuredWithStat.length > 0);
   let focusIdx = 0;
   const markFocus = (): void => {
     gradeRows().forEach((r, i) => r.el.classList.toggle('is-focused', i === focusIdx));
@@ -991,10 +995,8 @@ function expanded(
     render(backHost, steps && !steps.isFirst() ? button('Back', { variant: 'ghost', onClick: () => steps?.back() }) : null);
   };
   steps = steppedFields([
-      ...(ctx.data.pro.full ? [{ key: 'targets' as const, label: 'Targets', el: section(practice ? 'What did you work on this game?' : 'Your active targets', h('div', { class: 'stack', style: { gap: '11px' } },
-        ...(targetEls.length
-          ? targetEls
-          : [h('div', { class: 'hint' }, 'No active targets yet — add some on the Targets page to grade them here.')]),
+      ...(hasTargetStep ? [{ key: 'targets' as const, label: 'Targets', el: section(practice ? 'What did you work on this game?' : 'Your active targets', h('div', { class: 'stack', style: { gap: '11px' } },
+        ...targetEls,
       )) }] : []),
       // Practice mode (#321) reads how you played before how it felt.
       ...(practice
@@ -1032,7 +1034,7 @@ function expanded(
     ),
     // One question at a time (board 04): each always-shown field (default:
     // targets + skill rating) is a step; the rest wait behind "More details"
-    // on the last step — the same setting as Log match.
+    // on the last step. Review's own pins, switchable from "Customize steps".
     steps.el,
     h('div', { style: { display: 'flex', gap: '10px', marginTop: '15px', alignItems: 'center' } },
       primaryHost,

@@ -444,7 +444,11 @@ account's per-role lines beneath it.
   7 days waits behind a single "N games from more than a week ago — Show them" row instead of
   making the inbox look endless (nothing is skipped or deleted). The keyboard keys sit on the
   buttons themselves (Hit **H**, Partial **P**, Missed **M**, Save & next **S**, Skip **N**).
-  Grade your active **self-rated** (◎) targets (Hit / Partial / Missed), flag
+  An open game asks **one question at a time** — by default your targets, then skill rating. The
+  Targets step only exists while you have something to grade, so with no active targets it is
+  skill rating alone. **Customize steps** on the card (or **Settings › Quick Log › Steps in
+  Review**) turns any question into its own step or tucks it behind **More details**; it applies
+  at once, keeps the step you're on and everything already typed. Grade your active **self-rated** (◎) targets (Hit / Partial / Missed), flag
   how each tracked game felt, rate your own **performance** on a 0-100 slider, and
   record who you **queued with** (Solo, your own-team teammates from that match's roster with
   friends starred, or any name typed in); **measured
@@ -556,11 +560,11 @@ account's per-role lines beneath it.
   padded out with the rest of the eligible heroes, alphabetically — **search** reaches
   any hero outside the shortlist, and how many heroes it suggests is configurable in **Settings ›
   Quick Log** (default 6). The optional fields — skill rating, targets, how it felt, how you played,
-  queued with — follow one **Always show** setting shared with Review: those stay in view, the
+  queued with — follow an **Always show** setting: those stay in view, the
   rest wait behind a **More details** button that names what's inside. Choose them in words at the
   end of More details ("Show without opening More details": one chip per field) or in **Settings ›
   Quick Log** (default: skill rating and targets) — a change applies the next time the card opens,
-  so nothing moves while you're filling it in. Every logged
+  so nothing moves while you're filling it in. (Review has its own list, below.) Every logged
   match is competitive, so there's no mode picker. Forgot to
   log during the session? The **Played** chips backfill a game — Just now / 30m / 1h / 2h, or
   **Other…** for a `datetime-local` picker (max now) that reaches a session logged the next morning

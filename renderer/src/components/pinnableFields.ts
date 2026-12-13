@@ -9,14 +9,17 @@
  * unlabelled pin icon beside every field read as decoration (user report).
  *
  * A choice applies the next time the card opens — fields never move while you
- * are filling them in, or you lose your place.
+ * are filling them in, or you lose your place. (Review is the exception, see
+ * {@link steppedFields}: its steps are re-cut live and keep what you typed.)
  *
  * The field elements are moved, never rebuilt, so anything typed survives
  * opening and closing "More details".
  */
 import { h, render } from '../dom';
-import { pinnedLogFields, setLogFieldPinned, type LogFieldKey } from '../prefs';
-import { chip } from './primitives';
+import { pinnedLogFields, setLogFieldPinned, type LogFieldKey, type PinSurface } from '../prefs';
+import { chip, toggleRow } from './primitives';
+import { inlineLink } from './inlineLink';
+import { openPopover } from './popover';
 
 export interface PinnableField {
   key: LogFieldKey;
@@ -28,13 +31,14 @@ export interface PinnableField {
 /**
  * Lay out `fields` (in the given order) as always-shown, then "More details".
  * `extra` always lives behind "More details" — fields too rare to offer
- * (the Log match backfill time).
+ * (the Log match backfill time). Review passes `surface: 'review'`: its pins
+ * are chosen live from the stepper, so "More details" skips the chooser there.
  */
-export function pinnableFields(fields: PinnableField[], extra: HTMLElement[] = []): HTMLElement {
+export function pinnableFields(fields: PinnableField[], extra: HTMLElement[] = [], surface: PinSurface = 'log'): HTMLElement {
   const root = h('div', { class: 'pinnable-fields' });
   let open = false;
   // Where each field sits while this card is open — read once, never re-read.
-  const pinned = pinnedLogFields();
+  const pinned = pinnedLogFields(surface);
   const shown = fields.filter((f) => pinned.has(f.key));
   const rest = fields.filter((f) => !pinned.has(f.key));
 
@@ -72,7 +76,7 @@ export function pinnableFields(fields: PinnableField[], extra: HTMLElement[] = [
     render(root,
       ...shown.map((f) => f.el),
       toggle,
-      open ? h('div', { class: 'more-details-body' }, ...rest.map((f) => f.el), ...extra, alwaysShowChooser()) : null,
+      open ? h('div', { class: 'more-details-body' }, ...rest.map((f) => f.el), ...extra, surface === 'log' ? alwaysShowChooser() : null) : null,
     );
   };
   paint();
@@ -94,42 +98,72 @@ export interface SteppedFields {
  * "More details" with everything else. Field elements are moved, never
  * rebuilt, so answers survive going back and forth. `onStep` fires after
  * every move so the caller can relabel its Next / Save button.
+ *
+ * Which fields are steps is the player's call, and changeable right here:
+ * "Customize steps" flips a field in or out of the flow at once, keeping the
+ * step you're on and everything typed so far.
  */
 export function steppedFields(fields: PinnableField[], onStep: () => void): SteppedFields {
-  const pinned = pinnedLogFields();
-  const shown = fields.filter((f) => pinned.has(f.key));
-  const rest = fields.filter((f) => !pinned.has(f.key));
-  const more = rest.length ? pinnableFields(rest) : null;
-  // No always-shown field at all → a single step: More details.
-  const steps: Array<{ label: string; el: HTMLElement }> = shown.length
-    ? shown.map((f) => ({ label: f.label, el: f.el }))
-    : [{ label: 'More details', el: more ?? h('div') }];
+  let steps: Array<{ key?: LogFieldKey; label: string; el: HTMLElement }> = [];
   let at = 0;
+  const head = h('div');
   // Every step sits in the same grid cell, the inactive ones hidden, so the box
   // is always as tall as the tallest step and the buttons below it never move
   // between steps (a Next that slides away is a Save under the next click).
-  const panes = steps.map((step, i) => h('div', { class: 'review-step' },
-    step.el, more && shown.length && i === steps.length - 1 ? more : null));
-  const head = h('div');
-  const root = h('div', { class: 'review-steps' }, head, h('div', { class: 'review-steps-stack' }, ...panes));
+  const stack = h('div', { class: 'review-steps-stack' });
+  const root = h('div', { class: 'review-steps' }, head, stack);
+
+  const customize = inlineLink('Customize steps', {
+    title: 'Choose which questions Review asks, one step each',
+    onClick: () => openPopover(customize, () => {
+      const body = h('div', { class: 'stack', style: { gap: '8px', minWidth: '240px' } });
+      const paintBody = (): void => render(body,
+        h('div', { class: 'field-label' }, 'One step each for'),
+        ...fields.map((f) => toggleRow({
+          label: f.label,
+          on: pinnedLogFields('review').has(f.key),
+          onChange: (on) => { setLogFieldPinned(f.key, on, 'review'); layout(); paintBody(); },
+        })),
+        h('div', { class: 'hint' }, 'The rest wait behind “More details”. Saved for every review.'));
+      paintBody();
+      return body;
+    }),
+  });
+
   const paint = (): void => {
-    panes.forEach((pane, i) => {
+    Array.from(stack.children).forEach((pane, i) => {
       pane.classList.toggle('is-off', i !== at);
-      pane.inert = i !== at;
+      (pane as HTMLElement).inert = i !== at;
     });
-    render(head,
-      steps.length > 1
-        ? h('div', { class: 'review-steps-head' },
-            h('div', { class: 'review-steps-bar', 'aria-hidden': 'true' },
-              ...steps.map((_, i) => h('span', { class: i <= at ? 'is-done' : '' }))),
-            h('div', { class: 'review-steps-label' },
-              `Step ${at + 1} of ${steps.length}`,
-              at < steps.length - 1 ? h('span', { class: 'u-dim' }, ` · next: ${steps[at + 1]!.label}`) : null))
-        : null,
-    );
+    const many = steps.length > 1;
+    render(head, h('div', { class: 'review-steps-head' },
+      many ? h('div', { class: 'review-steps-bar', 'aria-hidden': 'true' }, ...steps.map((_, i) => h('span', { class: i <= at ? 'is-done' : '' }))) : null,
+      h('div', { class: 'review-steps-label' },
+        h('span', null,
+          many ? `Step ${at + 1} of ${steps.length}` : null,
+          many && at < steps.length - 1 ? h('span', { class: 'u-dim' }, ` · next: ${steps[at + 1]!.label}`) : null),
+        customize)));
     onStep();
   };
-  paint();
+
+  /** (Re)build the steps from the current pins, staying on the step the player is on. */
+  const layout = (): void => {
+    const current = steps[at]?.key;
+    const pinned = pinnedLogFields('review');
+    const shown = fields.filter((f) => pinned.has(f.key));
+    const rest = fields.filter((f) => !pinned.has(f.key));
+    const more = rest.length ? pinnableFields(rest, [], 'review') : null;
+    // No always-shown field at all → a single step: More details.
+    steps = shown.length
+      ? shown.map((f) => ({ key: f.key, label: f.label, el: f.el }))
+      : [{ label: 'More details', el: more ?? h('div') }];
+    render(stack, ...steps.map((step, i) => h('div', { class: 'review-step' },
+      step.el, more && shown.length && i === steps.length - 1 ? more : null)));
+    const kept = steps.findIndex((s) => s.key === current);
+    at = kept >= 0 ? kept : Math.min(at, steps.length - 1);
+    paint();
+  };
+  layout();
   return {
     el: root,
     next: () => {
