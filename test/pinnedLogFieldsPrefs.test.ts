@@ -1,7 +1,7 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 
 /**
- * "Always show" pins for Log match / Review (`pinnedLogFields`): the default
+ * "Always show" pins for Log match and Review (`pinnedLogFields`): the default
  * pins skill rating + targets, toggling persists, and keys an older or newer
  * build wrote are dropped. Same localStorage polyfill pattern as
  * `matchColumnsPrefs.test.ts`.
@@ -43,5 +43,24 @@ describe('prefs.ts — pinned Log match / Review fields', () => {
     localStorage.setItem('vantagePref.pinnedLogFields', JSON.stringify(['sr', 'voiceChat']));
     const { pinnedLogFields } = await import('../renderer/src/prefs');
     expect([...pinnedLogFields()]).toEqual(['sr']);
+  });
+});
+
+describe('prefs.ts — Review pins are their own', () => {
+  it('follows the Log match pins until Review is set on its own', async () => {
+    const { pinnedLogFields, setLogFieldPinned } = await import('../renderer/src/prefs');
+    setLogFieldPinned('performance', true);
+    expect([...pinnedLogFields('review')].sort()).toEqual(['performance', 'sr', 'targets']);
+    setLogFieldPinned('targets', false, 'review');
+    expect([...pinnedLogFields('review')].sort()).toEqual(['performance', 'sr']);
+  });
+
+  it('changing Review leaves Log match alone, and the other way round', async () => {
+    const { pinnedLogFields, setLogFieldPinned } = await import('../renderer/src/prefs');
+    setLogFieldPinned('targets', false, 'review');
+    expect([...pinnedLogFields('review')]).toEqual(['sr']);
+    expect([...pinnedLogFields('log')].sort()).toEqual(['sr', 'targets']);
+    setLogFieldPinned('party', true, 'log');
+    expect([...pinnedLogFields('review')]).toEqual(['sr']);
   });
 });

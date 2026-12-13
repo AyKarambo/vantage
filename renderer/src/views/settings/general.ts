@@ -10,7 +10,7 @@ import { gradingSettingsEditor } from '../../components/gradingSettingsEditor';
 import { getWinrateScheme, setWinrateScheme } from '../../theme';
 import { WINRATE_SCHEME_OPTIONS, type WinrateScheme } from '../../winrateScheme';
 import { getDensity, setDensity, DENSITY_OPTIONS, type Density } from '../../density';
-import { prefs, DEFAULT_SUGGESTED_HEROES, clampSuggestedHeroCount, LOG_FIELD_LABELS, pinnedLogFields, setLogFieldPinned, type LogFieldKey } from '../../prefs';
+import { prefs, DEFAULT_SUGGESTED_HEROES, clampSuggestedHeroCount, LOG_FIELD_LABELS, pinnedLogFields, setLogFieldPinned, type LogFieldKey, type PinSurface } from '../../prefs';
 import { toggleSwitch } from '../../components/primitives/controls';
 import { store, type ViewId } from '../../store';
 import type { ViewContext } from '../view';
@@ -69,26 +69,32 @@ function quickLogBlock(ctx: ViewContext): HTMLElement {
     input.value = String(n);
     prefs.set('suggestedHeroCount', n);
   });
-  // "Always show": the same pins as the pin button beside each optional field
-  // on Log match and Review — what's off here waits behind "More details".
+  // "Always show": which optional fields Log match shows up front, and which
+  // ones Review asks as a step of their own — the rest wait behind "More details".
+  // Review's list is the same setting as "Customize steps" on the Review card.
   const keys = (Object.keys(LOG_FIELD_LABELS) as LogFieldKey[]).filter((k) => k !== 'targets' || ctx.data.pro.full);
-  const pinsHost = h('div', { class: 'stack', style: { gap: '8px' } });
-  const paintPins = (): void => {
-    const pinned = pinnedLogFields();
-    render(pinsHost, ...keys.map((k) => h('div', { style: { display: 'flex', alignItems: 'center', gap: '10px' } },
-      toggleSwitch({ on: pinned.has(k), ariaLabel: `Always show ${LOG_FIELD_LABELS[k]}`, onChange: (on) => { setLogFieldPinned(k, on); paintPins(); } }),
-      h('span', { style: { fontSize: '13px' } }, LOG_FIELD_LABELS[k]),
-    )));
+  const pinsList = (surface: PinSurface): HTMLElement => {
+    const host = h('div', { class: 'stack', style: { gap: '8px' } });
+    const paint = (): void => {
+      const pinned = pinnedLogFields(surface);
+      render(host, ...keys.map((k) => h('div', { style: { display: 'flex', alignItems: 'center', gap: '10px' } },
+        toggleSwitch({ on: pinned.has(k), ariaLabel: `${LOG_FIELD_LABELS[k]} in ${surface === 'log' ? 'Log match' : 'Review'}`, onChange: (on) => { setLogFieldPinned(k, on, surface); paint(); } }),
+        h('span', { style: { fontSize: '13px' } }, LOG_FIELD_LABELS[k]),
+      )));
+    };
+    paint();
+    return host;
   };
-  paintPins();
-  const el = coachingBlock(ctx, { title: 'Quick Log', info: 'How many of your most-played heroes the Log Match card suggests, and which optional fields Log match and Review always show — the rest wait behind “More details”.' },
+  const el = coachingBlock(ctx, { title: 'Quick Log', info: 'How many of your most-played heroes the Log Match card suggests, and which optional fields Log match always shows and which ones Review asks as a step of their own — the rest wait behind “More details”. Review’s steps can also be changed right on the Review card.' },
     h('div', null,
       h('div', { style: { display: 'flex', alignItems: 'center', gap: '10px' } },
         h('span', { class: 'field-label', style: { margin: '0' } }, 'Suggested heroes shown'),
         input,
       ),
-      h('div', { class: 'field-label', style: { margin: '14px 0 8px' } }, 'Always show in Log match and Review'),
-      pinsHost,
+      h('div', { class: 'field-label', style: { margin: '14px 0 8px' } }, 'Always show in Log match'),
+      pinsList('log'),
+      h('div', { class: 'field-label', style: { margin: '14px 0 8px' } }, 'Steps in Review (one question at a time)'),
+      pinsList('review'),
     ),
   );
   return section(el, 'quickLog');
