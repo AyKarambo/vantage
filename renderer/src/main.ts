@@ -1,5 +1,6 @@
 /** Renderer entry point — mount the app shell and let the store drive it. */
 import { App } from './app/shell';
+import { OverlayApp } from './app/overlayRoot';
 import { bridge } from './bridge';
 import { must } from './dom';
 
@@ -28,4 +29,6 @@ window.addEventListener('unhandledrejection', (e) => {
   }
 });
 
-new App(must('#app'));
+// The in-game quick-log overlay loads this same bundle with ?overlay=1 (src/main/overlay).
+if (new URLSearchParams(location.search).has('overlay')) new OverlayApp(must('#app'));
+else new App(must('#app'));

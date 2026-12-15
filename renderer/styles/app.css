@@ -2132,3 +2132,27 @@ table.factor-table td.num {
   background: rgba(255, 255, 255, 0.16);
   border-color: rgba(255, 255, 255, 0.32);
 }
+
+/* In-game quick-log overlay (?overlay=1) — a fixed-size window, so the page fills it and scrolls inside. */
+.qlog {
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+  background: var(--bg);
+}
+.qlog-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 14px;
+  border-bottom: 1px solid var(--border);
+}
+.qlog-title {
+  flex: 1;
+  font-weight: 600;
+}
+.qlog-body {
+  flex: 1;
+  overflow-y: auto;
+  padding: 14px;
+}
