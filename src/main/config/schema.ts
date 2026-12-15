@@ -7,6 +7,7 @@ import { DEFAULT_SESSION_MODE, type SessionModeState } from '../../core/practice
 import { DEFAULT_GRADING_SETTINGS, type GradingSettings } from '../../core/gradingSettings';
 import type { QueueSessionState } from '../../core/queueSession';
 import type { DemoPreference } from '../../core/demoPreference';
+import { DEFAULT_OVERLAY_HOTKEY, type Hotkey } from '../../core/overlay';
 
 /**
  * The AppConfig shape and its defaults. Electron-free, so the browser preview
@@ -86,6 +87,10 @@ export interface UiConfig {
    * calls are rejected.
    */
   mcpEnabled: boolean;
+  /** In-game quick-log overlay available (default false — opt-in; see AppUiSettings.overlayEnabled). */
+  overlayEnabled: boolean;
+  /** Key combination that opens and closes the overlay. */
+  overlayHotkey: Hotkey;
   /**
    * The app version the user was last shown a "What's new" highlight for.
    * Optional with **no entry in DEFAULTS** — absent means "never shown
@@ -171,7 +176,7 @@ export function defaultConfig(): AppConfig {
     ui: {
       closeToTray: true, demoPreference: 'unset', devMode: true, gepNotifications: true,
       liveKillFeed: true, liveRoundStats: false, autoSwitchToLive: false, autoSwitchToReview: false, scrimDetection: true,
-      mcpEnabled: false,
+      mcpEnabled: false, overlayEnabled: false, overlayHotkey: { ...DEFAULT_OVERLAY_HOTKEY },
     },
   };
 }

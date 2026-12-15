@@ -30,6 +30,8 @@ export interface WindowUiDeps {
   saveBounds(b: WindowBounds): void;
   /** Persisted text-size zoom factor (W7) — 1 = 100%; applied once the window has loaded. */
   zoomFactor(): number;
+  /** The in-game quick-log overlay's ✕ / Esc — owned by the overlay service, routed through this window's IPC. */
+  hideOverlay(): void;
 }
 
 /** Owns the dashboard BrowserWindow and answers its data + window requests. */
@@ -54,6 +56,7 @@ export class DashboardWindow {
         this.win?.close();
         if (!this.ui.closeToTray()) app.quit();
       },
+      hideOverlay: () => this.ui.hideOverlay(),
     });
   }
 

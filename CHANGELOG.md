@@ -31,6 +31,11 @@ Releases before 0.32.0 predate this file. Their notes are auto-generated per PR 
 
 ### Added
 
+- **In-game quick log.** An optional overlay opens Review and Log match over Overwatch on a hotkey, so you
+  can add a skill-rating change and grade your targets without alt-tabbing. It only opens between matches —
+  never during one — shows no live data, and is **off by default**. Turn it on in **Settings → App behavior**,
+  where you also pick the hotkey. It uses Overwolf's own overlay; Blizzard has no public rule that
+  names such overlays, so it stays your call. It applies from the next time Overwatch starts.
 - **Vantage Pro.** Tracking, stats and matches stay free. Readiness, Targets, the Mental analytics and
   the MCP server are now **Vantage Pro** (€1.49/month or €9.99/year, 14-day trial). Free users see these
   screens with a **PRO** label and can look at them with demo data first. Your check-ins and "How it

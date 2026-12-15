@@ -806,6 +806,12 @@ and the window **denies in-page navigation and popups**. The main process **vali
 sender** of every IPC message (dropping anything not from the app's own renderer) — so the
 renderer stays a contained surface. External links open only through the main process.
 
+The optional **in-game quick log** (off by default) draws over Overwatch, so it is built only on
+Overwolf's own overlay package — Vantage never injects or hooks anything itself. It opens only
+between matches (never while one is running, or when GEP can't tell), shows no live data, and while
+it is switched off Vantage doesn't ask Overwolf to inject Overwatch at all. Blizzard has no public
+rule that names Overwolf overlays either way, so the choice to enable it is yours.
+
 The optional **MCP endpoint** doesn't change any of that. It only surfaces data Vantage has
 already stored and only writes the manual layer you could type in by hand — it never becomes
 a second source of game data. It is off by default, listens on a local named pipe rather than
@@ -1060,6 +1066,9 @@ Electron/Overwolf/Notion plumbing kept at the edges:
 - `main/dashboard/reads.ts` — the filter-scoped read compositions (competitive-only gate,
   season-window resolution) shared by the IPC handlers **and** the MCP endpoint, so a
   second consumer can't re-derive them differently.
+- `main/overlay/` — the optional in-game quick log: Overwolf's overlay package, one hotkey, a window
+  that loads the dashboard bundle with `?overlay=1`. `core/overlay.ts` holds the pure rules (valid
+  hotkeys, when it may open).
 - `main/mcp/` — the optional MCP endpoint: an op table over the *same* DataProvider plus a
   named-pipe server that only listens while the `mcpEnabled` setting is on. It is the
   allowlist that keeps out-of-scope operations (Notion, tokens, settings, data folder,

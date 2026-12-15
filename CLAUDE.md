@@ -109,7 +109,11 @@ problem, understandable at a glance.
 ## Guardrails (never violate)
 1. **Account safety — GEP only.** Live match data comes solely from Overwolf's Game Events
    Provider. Never read game memory, inject, or expose hidden info. This is the product's
-   core promise and its GEP-only account-safety design.
+   core promise and its GEP-only account-safety design. *Amendment (in-game quick log):* the one
+   thing allowed over the game is Overwolf's own overlay package (`src/main/overlay/`) — Vantage
+   never injects or hooks anything itself. It is **off by default**, opens only **between matches**
+   (never during one, or when GEP can't tell), and shows **no live data**; while off it registers
+   nothing with Overwolf. `core/overlay.ts` owns those rules.
 2. **No secrets in git.** Code-signing material, Notion tokens, and keys are never committed.
    The signing key lives in Certum's cloud HSM, accessed interactively via SimplySign Desktop
    (mobile OTP) at release time — there are **no signing secrets in GitHub Actions or git**. The

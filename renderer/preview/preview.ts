@@ -473,6 +473,7 @@ const bridge: OwStatsApi = {
     minimize: () => console.info('[preview] minimize'),
     toggleMaximize: () => console.info('[preview] toggle-maximize'),
     close: () => console.info('[preview] close'),
+    hideOverlay: () => console.info('[preview] hide-overlay'),
   },
 };
 
