@@ -19,7 +19,7 @@ export const MAPS = MAP_MODES;
  */
 export const HEROES: Record<Exclude<Role, SixVSixRole>, string[]> = {
   tank: ['Reinhardt', 'Orisa', 'Sigma', 'Winston', 'Zarya', 'D.Va', 'Junker Queen', 'Ramattra', 'Mauga', 'Hazard'],
-  damage: ['Tracer', 'Genji', 'Cassidy', 'Soldier: 76', 'Ashe', 'Sojourn', 'Sombra', 'Mei', 'Reaper', 'Echo'],
+  damage: ['Tracer', 'Genji', 'Cassidy', 'Soldier: 76', 'Ashe', 'Sojourn', 'Hanzo', 'Mei', 'Reaper', 'Echo'],
   support: ['Ana', 'Baptiste', 'Illari', 'Juno', 'Kiriko', 'Lúcio', 'Mercy', 'Moira', 'Zenyatta'],
   openQ: ['Reinhardt', 'Tracer', 'Ana'],
 };

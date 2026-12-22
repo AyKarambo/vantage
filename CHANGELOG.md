@@ -84,6 +84,8 @@ Releases before 0.32.0 predate this file. Their notes are auto-generated per PR 
 
 ### Changed
 
+- **Sombra is a support.** The hero list and pickers now show Sombra under Support, matching what the game
+  reports since Season 6.
 - **Grading a target is three big buttons.** Hit, Partial and Missed sit under the target's name across the whole
   row (in Review, Log match and a match's edit view), each with its key (H / P / M). The key hint on purple
   buttons (Next ⏎) is readable now.
