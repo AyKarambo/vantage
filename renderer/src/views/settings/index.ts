@@ -47,6 +47,9 @@ const SYNONYMS: Record<string, string[]> = {
   demo: ['demo data'],
   hero: ['master data', 'heroes'],
   map: ['master data', 'maps'],
+  order: ['live screen'],
+  layout: ['live screen', 'density'],
+  scoreboard: ['live screen'],
   season: ['master data', 'seasons'],
 };
 

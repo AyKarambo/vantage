@@ -1,6 +1,8 @@
 import { h, render } from '../../dom';
 import { card, segmented, settingRow, toggleRow } from '../../components/primitives';
 import { inlineLink } from '../../components/inlineLink';
+import { makeSortable, sortGrip } from '../../components/sortable';
+import { LIVE_TILE_LABELS, isLiveTileFolded, liveTileOrder, resetLiveTiles, setLiveTileFolded, setLiveTileOrder, type LiveTile } from '../../liveTiles';
 import { breakReminderEditor } from '../../components/breakReminderEditor';
 import { readinessSettingsEditor } from '../../components/readinessSettingsEditor';
 import { stalenessEditor } from '../../components/stalenessEditor';
@@ -82,9 +84,34 @@ function coachingCard(ctx: ViewContext): HTMLElement {
   );
 }
 
-function appearanceCard(): HTMLElement {
+/** Live's tiles in their order, each open or closed — the same choice as dragging and folding them on Live itself. */
+function liveTilesList(): HTMLElement {
+  const host = h('div', null);
+  const paint = (): void => {
+    const list = h('div', { class: 'live-order' }, ...liveTileOrder().map((key) => {
+      const label = LIVE_TILE_LABELS[key];
+      const row = h('div', { class: 'live-order-row' },
+        h('div', { class: 'live-order-name', 'data-sort-handle': '' }, sortGrip(label), label),
+        segmented<'open' | 'closed'>({
+          options: [{ value: 'open', label: 'Open' }, { value: 'closed', label: 'Closed' }],
+          value: isLiveTileFolded(key) ? 'closed' : 'open',
+          onChange: (v) => setLiveTileFolded(key, v === 'closed'),
+        }));
+      row.dataset.sortKey = key;
+      return row;
+    }));
+    makeSortable(list, (keys) => setLiveTileOrder(keys as LiveTile[]));
+    render(host, list,
+      h('div', { class: 'hint' }, 'Drag to change the order. You can do the same on Live during a match. ',
+        inlineLink('Reset', { onClick: () => { resetLiveTiles(); paint(); } })));
+  };
+  paint();
+  return host;
+}
+
+function appearanceCard(ctx: ViewContext): HTMLElement {
   return card({ title: 'Appearance' },
-    h('div', { class: 'stack' },
+    group(ctx, 'Look', h('div', { class: 'stack' },
       settingRow('Win and loss colours', segmented<WinrateScheme>({
         options: [...WINRATE_SCHEME_OPTIONS],
         value: getWinrateScheme(),
@@ -98,7 +125,8 @@ function appearanceCard(): HTMLElement {
         value: getDensity(),
         onChange: (density) => setDensity(density),
       }), 'Compact fits more rows on the screen.'),
-    ));
+    )),
+    group(ctx, 'Live screen', liveTilesList(), { label: 'Open Live →', view: 'live' }));
 }
 
 /** Every Settings category in rail order, each with the card it shows. */
@@ -108,7 +136,7 @@ export function settingsSections(ctx: ViewContext): Array<{ key: SettingsSection
     { key: 'quickLog', label: 'Quick Log', el: quickLogCard(ctx) },
     { key: 'coaching', label: 'Coaching', el: coachingCard(ctx) },
     { key: 'appBehavior', label: 'App behavior', el: appBehaviorCard(ctx) },
-    { key: 'appearance', label: 'Appearance', el: appearanceCard() },
+    { key: 'appearance', label: 'Appearance', el: appearanceCard(ctx) },
     { key: 'masterData', label: 'Heroes, maps, seasons', el: masterDataTab(ctx) },
     { key: 'dataStorage', label: 'Data storage', el: dataLocationCard() },
     { key: 'import', label: 'Backup & import', el: importCard() },
