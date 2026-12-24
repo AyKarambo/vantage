@@ -133,7 +133,7 @@ export function accountsCard(ctx: ViewContext): HTMLElement {
 
   /**
    * The account's details panel (UX board 09): who it is, its ranks, its name,
-   * and — last, in a red area — what removes things. Forget name keeps the
+   * and, last, what removes things (red only for the real delete). Forget name keeps the
    * matches and has Undo; Delete… destroys data and keeps its confirm.
    */
   function openDetails(a: AccountSummary, subLine: string): void {
@@ -176,7 +176,7 @@ export function accountsCard(ctx: ViewContext): HTMLElement {
       const danger = a.kind === 'configured'
         ? h('div', { class: 'stack', style: { gap: '6px' } },
             button('Forget name', {
-              variant: 'danger',
+              variant: 'ghost',
               onClick: () => void bridge.deleteAccount(a.battleTag).then(() => {
                 close();
                 changed();
@@ -198,9 +198,10 @@ export function accountsCard(ctx: ViewContext): HTMLElement {
           h('div', { class: 'hint' }, 'Rank is tracked per role. Set where you are, fix an anchor, or manage placements.'),
           button('Manage ranks…', { variant: 'soft', onClick: () => { close(); openManageRanks(a.label, changed); } }))),
         section('Name', nameHost),
-        h('div', { class: 'acct-danger' },
-          h('div', { class: 'acct-danger-title' }, a.kind === 'configured' ? 'Remove' : 'Delete data'),
-          danger),
+        // Red is for what can't be undone; forgetting a name can.
+        a.kind === 'configured'
+          ? section('Remove', danger)
+          : h('div', { class: 'acct-danger' }, h('div', { class: 'acct-danger-title' }, 'Delete data'), danger),
       );
       return body;
     });

@@ -184,7 +184,7 @@ function collisionNote(d: PlayerMatchHistory): HTMLElement | null {
  */
 function whoTheyAreBand(d: PlayerMatchHistory): HTMLElement | null {
   if (!d.theirHeroes.length && !d.form.length) return null;
-  return h('div', { class: 'stack', style: { gap: '6px', margin: '0 0 12px' } },
+  return h('div', { class: 'stack', style: { gap: '6px', margin: '12px 0' } },
     d.theirHeroes.length
       ? h('div', { style: { display: 'flex', gap: '10px', alignItems: 'center', flexWrap: 'wrap' } },
           ...d.theirHeroes.map((hs) => h('span', {
@@ -292,7 +292,7 @@ function playedCell(heroes: string[], role: Role | undefined, title?: string): N
     // A masked roster slot legitimately has no hero — blank, never "Unknown".
     return h('span', { class: 'u-muted', title: 'The game feed did not report this.' }, '—');
   }
-  const cell = h('span', { style: { display: 'inline-flex', alignItems: 'center', gap: '6px', justifyContent: 'flex-end' } },
+  const cell = h('span', { style: { display: 'inline-flex', alignItems: 'center', gap: '6px', verticalAlign: 'middle' } },
     role ? h('span', { class: 'tag tag--role' }, roleIcon(role)) : null,
     heroes.length ? h('span', null, heroes.join(', ')) : null,
   );
@@ -328,18 +328,18 @@ function matchColumns(opts: { showAccount: boolean; showRank: boolean }): Array<
         h('span', null, m.map),
       ),
     },
-    { key: 'mode', label: 'Mode', get: (m) => m.mapType, render: (m) => pill(m.mapType, 'accent') },
-    { key: 'side', label: 'Side', get: (m) => (m.sameTeam === true ? 'with' : m.sameTeam === false ? 'vs' : ''), render: (m) => sideCell(m) },
+    { key: 'mode', label: 'Mode', text: true, get: (m) => m.mapType, render: (m) => pill(m.mapType, 'accent') },
+    { key: 'side', label: 'Side', text: true, get: (m) => (m.sameTeam === true ? 'with' : m.sameTeam === false ? 'vs' : ''), render: (m) => sideCell(m) },
     {
-      key: 'theirs', label: 'They played', get: () => null, sortable: false,
+      key: 'theirs', label: 'They played', text: true, get: () => null, sortable: false,
       render: (m) => playedCell(m.hero ? [m.hero] : [], m.theirRole, m.hero ? 'The last hero the game feed reported for them.' : undefined),
     },
     {
-      key: 'yours', label: 'You played', get: () => null, sortable: false,
+      key: 'yours', label: 'You played', text: true, get: () => null, sortable: false,
       render: (m) => playedCell(m.heroes, m.role),
     },
   ];
-  if (opts.showAccount) cols.push({ key: 'account', label: 'Account', get: (m) => m.account, render: (m) => h('span', { class: 'u-muted' }, m.account) });
+  if (opts.showAccount) cols.push({ key: 'account', label: 'Account', text: true, get: (m) => m.account, render: (m) => h('span', { class: 'u-muted' }, m.account) });
   if (opts.showRank) cols.push({ key: 'rank', label: 'Your rank', get: () => null, sortable: false, render: (m) => rankCell(m.rank) });
   cols.push({ key: 'when', label: 'When', get: (m) => m.timestamp, render: (m) => h('span', { class: 'u-dim mono' }, relTime(m.timestamp)) });
   return cols;

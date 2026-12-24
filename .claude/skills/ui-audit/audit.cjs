@@ -87,10 +87,19 @@ async function closeOverlays(win) {
 }
 
 /** Every state to audit: each nav view, each of its head tabs, plus key overlays. */
-const NAV_SEL = '.sidebar-nav .nav-item, .sidebar-foot .nav-foot-item';
+const NAV_SEL = '.sidebar-nav .nav-item';
+const MENU_BTN = `document.querySelector('.sidebar-more').click()`;
 async function states(win) {
   const navs = await js(win, `[...document.querySelectorAll('${NAV_SEL}')].map(n => (n.querySelector('.nav-label') ?? n).textContent.trim())`);
-  return navs.map((name, i) => ({ name: name.toLowerCase(), go: `document.querySelectorAll('${NAV_SEL}')[${i}].click()` }));
+  // Settings, Help, Logs and About sit in the menu at the bottom of the sidebar.
+  await js(win, `${MENU_BTN}; true`);
+  const more = await js(win, `[...document.querySelectorAll('.more-menu-item .acct-menu-name')].map(n => n.textContent.trim())`);
+  await closeOverlays(win);
+  await js(win, `document.querySelector('.popover-backdrop')?.click(); true`);
+  return [
+    ...navs.map((name, i) => ({ name: name.toLowerCase(), go: `document.querySelectorAll('${NAV_SEL}')[${i}].click()` })),
+    ...more.map((name, i) => ({ name: name.toLowerCase(), go: `${MENU_BTN}; document.querySelectorAll('.more-menu-item')[${i}].click()` })),
+  ];
 }
 
 /** The screens behind one sidebar entry: each section tab (Improve › Focus …), or the entry itself. */

@@ -161,8 +161,8 @@ export function logViewer(_ctx: ViewContext): HTMLElement {
   });
 
   const searchInput = h('input', {
-    class: 'input', type: 'search', placeholder: 'Search…', value: search,
-    style: { fontSize: '12px', padding: '4px 8px', width: '140px' },
+    class: 'vt-input', type: 'search', placeholder: 'Search…', value: search,
+    'aria-label': 'Search the log', style: { width: '180px' },
     on: {
       input: (e) => {
         search = (e.target as HTMLInputElement).value;

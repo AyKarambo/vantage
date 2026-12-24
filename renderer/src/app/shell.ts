@@ -87,17 +87,13 @@ const VIEWS: Record<ViewId, ViewRender> = { overview, live, review, matches, mat
  *  playerHistory is a cross-history drill-down over the full local index — the
  *  all-time record under Players, whose own list IS filter-scoped. faq
  *  is static help copy, unaffected by any filter. */
-const FILTERLESS_VIEWS: ReadonlySet<ViewId> = new Set(['readiness', 'about', 'playerHistory', 'faq', 'live']);
+const FILTERLESS_VIEWS: ReadonlySet<ViewId> = new Set(['readiness', 'about', 'playerHistory', 'faq', 'live', 'settings', 'logs']);
 
-/** Why each {@link FILTERLESS_VIEWS} screen doesn't take the global filters —
- *  shown in the bar's own place (K5) instead of just hiding it, so the answer
- *  to "where did the filters go?" doesn't cost a trip to a different screen. */
+/** Readiness shares its tab strip with filtered screens, so its bar stays mounted
+ *  with a reason in it — dropping it would make the tabs jump. Every other
+ *  {@link FILTERLESS_VIEWS} screen just has no bar. */
 const FILTERLESS_REASON: Partial<Record<ViewId, string>> = {
   readiness: 'Readiness reads your whole history, every account — the verdict would be wrong scoped to a slice of it.',
-  about: 'Nothing here is match data.',
-  playerHistory: "This is that player's complete all-time record — the filters never touch it.",
-  faq: 'Nothing here is match data.',
-  live: 'Live shows the match in progress, not a filtered range.',
 };
 
 /** Display order for the account switcher's per-role expansion. */
@@ -701,17 +697,17 @@ export class App {
   }
 
   /** The one global filter bar — persistent above every screen, unified look.
-   *  A {@link FILTERLESS_VIEWS} screen keeps the same bar mounted but swaps in
-   *  its {@link FILTERLESS_REASON}, so the content column never jumps by the
-   *  bar's height switching to and from one (K5) — only the cold-start skeleton
-   *  (no data yet) hides it outright, since there's nothing to say yet either. */
+   *  Hidden on {@link FILTERLESS_VIEWS} screens, where its controls would do
+   *  nothing, and on the cold-start skeleton; {@link FILTERLESS_REASON} says
+   *  which one keeps the row with a sentence instead. */
   private renderFilters(state: AppState): void {
-    this.filterHost.classList.toggle('hidden', !state.data);
-    if (!state.data) return;
+    const reason = FILTERLESS_REASON[state.view];
+    const hidden = !state.data || (FILTERLESS_VIEWS.has(state.view) && !reason);
+    this.filterHost.classList.toggle('hidden', hidden);
+    if (!state.data || hidden) return;
     // Reruns on a fresh snapshot (new filter options) or a view change that
     // flips the reason text; otherwise keeps the DOM (and any open <select>).
     if (this.lastFilterData === state.data && this.lastFilterView === state.view) return;
-    const reason = FILTERLESS_VIEWS.has(state.view) ? FILTERLESS_REASON[state.view] : undefined;
     render(this.filterHost, reason ? filterBarReason(reason) : filterBar(state.data, (patch) => store.setFilters(patch)));
     this.lastFilterData = state.data;
     this.lastFilterView = state.view;
