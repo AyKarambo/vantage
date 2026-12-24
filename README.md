@@ -82,12 +82,10 @@ account's per-role lines beneath it.
   hit-rate sparkline, a stale tag when one's overdue for rotation) and **Heroes** (top 5 by
   games, click-through to Heroes with that row highlighted) — both previously invisible from
   the landing screen even though the data rides on every payload (O3).
-- **Live** — the match you're in right now, updated as it plays: a **Briefing** card first
-  (S5) — your own record on the map you're on, captioned with the active role/date scope
+- **Live** — the match you're in right now, updated as it plays: the scoreboard first, then the team
+  totals, then a **Briefing** card — your own record on the map you're on, captioned with the active role/date scope
   since it follows the hidden filter bar, plus the active targets scoped to the hero or role
-  you're currently on (falling back to every active target when none match) — then the
-  scoreboard the game is showing (heroes, K/A/D, damage, healing, mitigation, split into your
-  team and theirs), and **players you've met** — everyone on this roster you've shared a game
+  you're currently on (falling back to every active target when none match) — and **players you've met** — everyone on this roster you've shared a game
   with before, with your record **`with`** them when they're on your team this match and
   **`vs`** them when they're not, grouped **your team first, then the enemy** (S7) instead of
   interleaved by encounter count, each with the current hero they're on appended ("now on
@@ -112,10 +110,10 @@ account's per-role lines beneath it.
   match →**, and **Grade it on Review →** when it's still ungraded. A match GEP delivered
   with no result at all reads **"The game didn't report a win or loss for this one"** with
   a **Set result on Review →** link instead.
-  Above it, **kills, damage, healing and true damage totalled per team** — the side ahead on each line
+  Below the scoreboard, **kills, damage, healing and true damage totalled per team** — the side ahead on each line
   (more of each) is the brighter one. **True damage** is a team's damage minus the other team's
   healing (floored at 0): roughly how much of the damage wasn't healed away. All three are read off the game's own scoreboard, so
-  a team's kills line is exactly the sum of the **other** team's **D** column below it and
+  a team's kills line is exactly the sum of the **other** team's **D** column above it and
   they remain when the kill feed is off. Rows are ordered the way the game orders them: your
   team first, then tank, both DPS, both supports (the same ordering the stored match detail uses).
   **Players downed, not eliminations**: one death can credit up to five eliminations, so a team's
@@ -153,7 +151,7 @@ account's per-role lines beneath it.
   day headers. A range past 150 games says so honestly ("Showing the 150 most recent of 412
   games in range") instead of a bare count that used to disagree with the status bar right next
   to it, with a **"Show older games"** button to load the next 150 without losing your place
-  (M1). A **filter row** narrows the list right there — result chips (W/L/D), map-type chips,
+  (M1). One row above the list narrows it — a **Filter** button (wins/losses/draws, game mode)
   and a search box matching map, hero or account — with an honest "N of M loaded games match
   your filter" count and a Clear-filter link; it resets when you leave the screen, and "Show
   older games" carries the active filter into its fetch so a search reaches past what's already
@@ -226,7 +224,7 @@ account's per-role lines beneath it.
   match's ±% is recorded, so correcting an older game later never rewrites what a newer one
   says you held at the time; matches with no ±% show nothing, since without one the rank did
   not move there.
-  A **Customize view** popover lets you set role, heroes, account, SR delta, rank at start, duration,
+  A **Columns** popover lets you set role, heroes, account, SR delta, rank at start, duration,
   final score, performance rating, target grades, leaver/mental flags and **party size** (Solo /
   Duo / *N*-stack — the people you recorded as queued with plus you when set, else the size
   GEP reported, else Solo; hover it to see who. GEP only sends the party size when it changes, usually in
@@ -309,10 +307,10 @@ account's per-role lines beneath it.
   badge, a ✓ ◐ ✕ symbol in the win / draw / loss colours (one per target, dots from four), a **Grade
   targets** shortcut while ungraded, and a sitting header reading "Training · targets · 3 hit ·
   1 partial · 2 miss" with a Hit / Partial / Miss split bar — while the result and ±% stay hidden
-  until you click "result hidden" (or turn on **Show results in training sittings** in Customize
-  view), and the result filter is gone. Switch to **Stats** and every game is back with its
-  win/loss (training ones keep a "Training" tag). The optional **Performance** field (Customize
-  view) is a Loss → Draw → Win meter, the 0–100 in its tooltip. A row's or
+  until you click "result hidden" (or turn on **Show results in training sittings** under
+  Columns), and the result filter is gone. Switch to **Stats** and every game is back with its
+  win/loss (training ones keep a "Training" tag). The optional **Performance** field (under
+  Columns) is a Loss → Draw → Win meter, the 0–100 in its tooltip. A row's or
   a whole sitting's ⋯ menu re-marks it as training or stats. Win/loss is still tracked: rank,
   readiness and Trends are unchanged. The sidebar's Current session card follows suit in a training sitting, showing how many games hit your
   targets ("2/4 targets hit"), the execution % and what's left to grade instead of the W–L.
@@ -450,8 +448,8 @@ account's per-role lines beneath it.
   session once every game in it is reviewed. An
   always-visible inbox of ungraded games, independent of the global filters, **grouped by day**
   ("Yesterday · 2 games · 1-1") — today's games stay open by default, older days collapse to a
-  one-line header you expand when you're ready for them, and each header carries its own
-  **Skip day**. Rows and cards name the **account** the game was played on, and the
+  one-line header you expand when you're ready for them, and each header's ⋯ menu has
+  **Skip this day**. Rows and cards name the **account** the game was played on, and the
   skill-rating section says which track its ±% moves — useful the moment you're tracking more
   than one account. The subtitle turns into a live "**7 of 12 graded this session**" counter the
   moment you start working through a backlog. Each collapsed row carries **inline quick-grade

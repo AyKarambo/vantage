@@ -27,7 +27,7 @@ export interface FilterPresetPref {
 /** How a Matches-list field is displayed: not at all, inline in the meta line, or its own column. */
 export type MatchFieldMode = 'hidden' | 'inline' | 'column';
 
-/** The subset of `MatchRow` fields the "Customize view" control can toggle. */
+/** The subset of `MatchRow` fields the "Columns" control can toggle. */
 export type MatchColumnKey =
   | 'role' | 'heroes' | 'account' | 'srDelta' | 'rankAtStart' | 'duration' | 'finalScore'
   | 'performance' | 'measuredGrades' | 'flags' | 'party';

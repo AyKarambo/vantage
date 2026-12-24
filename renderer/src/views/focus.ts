@@ -12,7 +12,7 @@ import type { DashboardData, FocusEntry, FocusProgress } from '../../../src/shar
 import { MAP_MIN_GAMES, rankFocusAcross } from '../../../src/core/analytics';
 import { games, net, pct, roleLabel, signed } from '../format';
 import { wrColor } from '../theme';
-import { button, card, emptyState, pill, unlockHint } from '../components/primitives';
+import { button, card, emptyState, unlockHint } from '../components/primitives';
 import { TREND_META } from '../components/trendArrow';
 import { inlineLink } from '../components/inlineLink';
 import { practiceTargetButton } from '../components/practiceTargetButton';
@@ -65,7 +65,7 @@ function focusCard(ctx: ViewContext, e: FocusEntry, place: number): HTMLElement 
       e.dimension === 'map' && e.mode ? ` · ${e.mode}` : '',
       e.inPool === false ? ' · out of pool' : '',
     ),
-    h('div', { class: 'focus-card-name' }, entryLink(ctx, e)),
+    h('div', { class: 'focus-card-name' }, entryLink(ctx, e, true)),
     h('div', { class: 'focus-card-cost' },
       h('span', { class: 'is-loss' }, net(-e.net)),
       h('span', { class: 'u-dim' }, ` · ${pct(e.winrate)} in ${games(e.games)}`)),
@@ -110,7 +110,7 @@ function focusEmptyCard(ctx: ViewContext, d: DashboardData): HTMLElement {
   return card({ title: 'Work on these' }, h('div', { class: 'empty empty--good' }, 'Nothing is losing more than it wins right now — nice. 🎯'));
 }
 
-/** A row of the "Also costing you" list. */
+/** A row of the "Also costing you" list — no button: the three cards above are what to work on. */
 function focusRow(ctx: ViewContext, e: FocusEntry): HTMLElement {
   return h('div', null,
     h('div', { style: { display: 'flex', alignItems: 'baseline', justifyContent: 'space-between', gap: '10px' } },
@@ -121,7 +121,7 @@ function focusRow(ctx: ViewContext, e: FocusEntry): HTMLElement {
         // (history stays visible) but is flagged rather than treated as a
         // live weakness — practicing it wouldn't move a real queue.
         e.inPool === false ? h('span', { class: 'tag', title: 'Not in the current competitive map pool' }, 'Out of pool') : null,
-        e.dimension === 'map' && e.mode ? pill(e.mode, 'accent') : null,
+        e.dimension === 'map' && e.mode ? h('span', { class: 'u-dim', style: { fontSize: '11px' } }, e.mode) : null,
         trendPill(e),
       ),
       h('div', { style: { display: 'flex', gap: '12px', alignItems: 'baseline' } },
@@ -133,7 +133,6 @@ function focusRow(ctx: ViewContext, e: FocusEntry): HTMLElement {
           : null,
         h('span', { class: 'mono', style: { color: wrColor(e.winrate) } }, pct(e.winrate)),
         h('span', { class: 'u-dim', style: { fontSize: '11px' } }, games(e.games)),
-        e.progress || e.inPool === false ? null : practiceTargetButton(ctx, e.dimension, e.key),
       ),
     ),
     e.progress ? progressLine(e.progress) : null,
@@ -141,7 +140,7 @@ function focusRow(ctx: ViewContext, e: FocusEntry): HTMLElement {
 }
 
 /** The row's primary click target — where "open the games behind this" points, by dimension. */
-function entryLink(ctx: ViewContext, e: FocusEntry): HTMLElement {
+function entryLink(ctx: ViewContext, e: FocusEntry, withMapsLink = false): HTMLElement {
   if (e.dimension === 'map') {
     // The primary action opens the games behind this row (H3) — the plain
     // div this used to be was a dead end, the one thing every other
@@ -155,12 +154,12 @@ function entryLink(ctx: ViewContext, e: FocusEntry): HTMLElement {
         title: `Open your ${e.key} matches`,
         onClick: () => ctx.navigate('matches', { map: e.key }),
       }),
-      inlineLink('↗ Maps', {
+      withMapsLink ? inlineLink('↗ Maps', {
         class: 'u-dim',
         style: { fontSize: '11px' },
         title: `See ${e.key} on the Maps ranking`,
         onClick: () => ctx.navigate('maps', { highlight: e.key }),
-      }),
+      }) : null,
     );
   }
   if (e.dimension === 'hero') {
