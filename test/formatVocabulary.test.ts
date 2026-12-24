@@ -34,11 +34,11 @@ describe('format.ts — one vocabulary (K7)', () => {
     expect(net(0)).toBe('even');
   });
 
-  it('winrateVerdict() reads a winrate in words, with a band around 50 %', () => {
+  it('winrateVerdict() reads a winrate in words, with the same band as its colour', () => {
     expect(winrateVerdict(0.5)).toBe('About even');
-    expect(winrateVerdict(0.52)).toBe('About even');
-    expect(winrateVerdict(0.53)).toBe('Winning more than you lose');
-    expect(winrateVerdict(0.47)).toBe('Losing more than you win');
+    expect(winrateVerdict(0.54)).toBe('About even');
+    expect(winrateVerdict(0.55)).toBe('Winning more than you lose');
+    expect(winrateVerdict(0.45)).toBe('Losing more than you win');
   });
 
   it('pts() signs and labels a winrate-point delta', () => {

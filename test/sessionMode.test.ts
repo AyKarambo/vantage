@@ -81,8 +81,8 @@ describe('stampSessionMode', () => {
 });
 
 describe('executionScore / trainingSummary', () => {
-  it('scores Hit 1 / Partial ½ / Miss 0, averaged; null with nothing graded', () => {
-    expect(executionScore(['hit', 'partial', 'missed'])).toBe(0.5);
+  it('is the share of full hits; null with nothing graded', () => {
+    expect(executionScore(['hit', 'partial', 'missed'])).toBeCloseTo(1 / 3);
     expect(executionScore(['hit', 'hit'])).toBe(1);
     expect(executionScore([])).toBeNull();
   });
@@ -98,7 +98,7 @@ describe('executionScore / trainingSummary', () => {
     ];
     const s = trainingSummary(rows, self);
     expect(s).toMatchObject({ games: 4, graded: 3, hits: 2, partials: 1, misses: 1, attempts: 4, targetIds: ['a', 'b'] });
-    expect(s.score).toBeCloseTo(2.5 / 4);
+    expect(s.score).toBeCloseTo(2 / 4);
   });
 
   it('splitByMode keeps order', () => {

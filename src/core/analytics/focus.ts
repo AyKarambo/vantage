@@ -6,7 +6,7 @@
  * targets so the screen can show whether focusing is actually working. Pure
  * and I/O-free — consumed by dashboardData.
  */
-import { decided, focusBy, srSum, winLoss } from './grouping';
+import { byHero, decided, focusBy, srSum, winLoss } from './grouping';
 import { wilson } from '../targets/wilson';
 import { heroMatchKey } from '../heroes';
 import { UNKNOWN_MAP } from './grouping';
@@ -45,7 +45,7 @@ const PROGRESS_MIN_DECIDED = 3;
 /** Last-N-games window for {@link heroForm} (H6). */
 const FORM_WINDOW = 10;
 
-/** The games that count toward one focus entry (a game counts toward every hero played in it). */
+/** The games that count toward one focus entry (a game counts toward every hero played in it) — whole games, for trends and progress; the entry's own record is time-share credited, see {@link focusByHero}. */
 export function focusGamesFor(games: GameRecord[], dimension: FocusDimension, key: string): GameRecord[] {
   if (dimension === 'map') return games.filter((g) => g.map === key);
   if (dimension === 'role') return games.filter((g) => g.role === key);
@@ -277,26 +277,14 @@ function focusByMap(games: GameRecord[], suppressed?: ReadonlySet<string>): Focu
 }
 
 /**
- * Hero variant of {@link focusBy} (H1): unlike a map or a role, a game can
- * belong to SEVERAL heroes at once (a swap), so this can't reuse `groupBy`'s
- * one-key-per-game bucketing — every hero in `g.heroes` gets the whole game's
- * result, the same "which games count toward this entry" rule
- * {@link focusGamesFor} already applies to hero rows elsewhere.
+ * Hero variant of {@link focusBy} (H1), on the same time-share credit the
+ * Heroes screen uses ({@link byHero}) — so a hero's games and winrate read the
+ * same on both, and a one-minute swap never counts as a whole lost game.
  */
 function focusByHero(games: GameRecord[], suppressed?: ReadonlySet<string>): FocusItem[] {
-  const buckets = new Map<string, GameRecord[]>();
-  for (const g of games) {
-    for (const hero of g.heroes) {
-      (buckets.get(hero) ?? buckets.set(hero, []).get(hero)!).push(g);
-    }
-  }
-  return [...buckets.entries()]
-    .map(([key, gs]) => {
-      const wl = winLoss(gs);
-      return { key, ...wl, net: wl.losses - wl.wins, ...srSum(gs.map((game) => ({ game, weight: 1 })), suppressed) };
-    })
-    .filter((e) => e.games >= HERO_MIN_GAMES)
-    .sort((a, b) => b.net - a.net);
+  return byHero(games, { suppressed })
+    .filter((g) => g.key !== 'Unknown' && g.games >= HERO_MIN_GAMES)
+    .map((g) => ({ ...g, net: g.losses - g.wins }));
 }
 
 /**

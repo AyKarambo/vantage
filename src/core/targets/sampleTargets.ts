@@ -29,10 +29,14 @@ const SEEDS: TargetSeed[] = [
 /** Representative demo target library for {@link buildTargets} when the player hasn't authored any targets. */
 export function sampleTargets(games: GameRecord[]): TargetSummary[] {
   const base = winLoss(games).winrate || 0.5;
-  const attempts = Math.max(8, Math.min(games.length, 21));
+  const synthAttempts = Math.max(8, Math.min(games.length, 21));
 
   return SEEDS.map((s) => {
-    const hits = Math.round(attempts * s.difficulty);
+    // The demo season carries real grades for the self-rated samples — read those,
+    // so Targets and Mental show the same rate for the same target.
+    const grades = s.mode === 'self' ? games.flatMap((g) => g.review?.grades[s.id] ?? []) : [];
+    const attempts = grades.length || synthAttempts;
+    const hits = grades.length ? grades.filter((g) => g === 'hit').length : Math.round(attempts * s.difficulty);
     const winWhenHit = clamp01(base + s.lift);
     const winWhenMissed = clamp01(base - s.lift * 0.6);
     return {
@@ -40,7 +44,7 @@ export function sampleTargets(games: GameRecord[]): TargetSummary[] {
       name: s.name,
       mode: s.mode,
       rule: s.rule,
-      hitRate: s.difficulty,
+      hitRate: hits / attempts,
       hits,
       attempts,
       winWhenHit,

@@ -7,7 +7,7 @@
 import { h, render } from '../dom';
 import type { HeroDetail, HeroSummary } from '../../../src/shared/contract';
 import { bridge } from '../bridge';
-import { duration, fmt, fmt1, games, int, net, pct, roleLabel, signed, winrateVerdict } from '../format';
+import { duration, fmt, fmt1, games, pct, roleLabel, signed, winrateVerdict } from '../format';
 import { PALETTE, wrColor } from '../theme';
 import { prefs } from '../prefs';
 import { store } from '../store';
@@ -45,9 +45,8 @@ export function heroes(ctx: ViewContext): HTMLElement {
     // W-L (H5): the games column alone can't say whether a rounded credit is
     // signal or a coin-flip sample — Focus and Matches already show W-L.
     { key: 'wl', label: 'W-L', sortable: false, get: () => null, render: (r) => h('span', { class: 'mono', style: { color: wrColor(r.winrate) } }, `${r.wins}W ${r.losses}L`) },
-    // Net (C3): losses − wins, so "sort by what costs me most" is one click
-    // — same sign convention Focus's own net-loss ranking uses.
-    { key: 'net', label: 'Net', get: (r) => r.losses - r.wins, render: (r) => signed(r.losses - r.wins) },
+    // Net (C3): wins − losses, like Maps — plus is good on every screen.
+    { key: 'net', label: 'Net', get: (r) => r.wins - r.losses, render: (r) => signed(r.wins - r.losses) },
     { key: 'winrate', label: 'Win %', get: (r) => r.winrate, render: (r) => h('span', { style: { color: wrColor(r.winrate) } }, pct(r.winrate)) },
     // ±SR (C2): a rounded credited-games count can't say whether a hero's
     // losses cost 5% or 50% — the data was already on disk, just never shown.
@@ -294,7 +293,7 @@ function heroCards(ctx: ViewContext, rows: HeroSummary[]): HTMLElement {
 function heroCard(ctx: ViewContext, r: HeroSummary): HTMLElement {
   const enough = r.games >= CARD_MIN_GAMES;
   const verdict = enough
-    ? `${winrateVerdict(r.winrate)} — ${net(Math.round(r.wins - r.losses))}`
+    ? winrateVerdict(r.winrate)
     : 'Too few games to tell yet';
   return h('button', {
     class: 'hero-card',
