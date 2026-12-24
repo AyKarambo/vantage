@@ -86,6 +86,10 @@
    browser's button chrome back to how the inert tile always looked, then
    layer on a hover/focus cue so the drill-down affordance is discoverable. */
 .kpi--clickable {
+  /* Buttons centre their content; tiles in a row start at the same line. */
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-start;
   font: inherit;
   color: inherit;
   text-align: left;

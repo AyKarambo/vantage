@@ -5,15 +5,14 @@ import { dayKey, dayPartAt, MAP_MIN_GAMES, splitUnknownMap, decided } from '../.
 import { COST_MIN_SAMPLE } from '../../../src/core/mentalAnalytics';
 import { READINESS_TUNING } from '../../../src/core/readiness';
 import { isStale } from '../../../src/core/staleness';
-import { dateLong, games, greeting, int, net, pct, rankLabel, relTime, roleLabel, shortMapName, signed, streakText, winrateVerdict, wrState } from '../format';
+import { dateLong, games, greeting, int, net, pct, relTime, roleLabel, shortMapName, signed, streakText, winrateVerdict, wrState } from '../format';
 import { placementParts, rankParts } from '../../../src/core/rankDisplay';
 import { PALETTE, wrColor, wrHsl } from '../theme';
 import { scatterChart, sparkline, type ScatterPoint } from '../charts/plots';
-import { button, calendarHeatmap, card, chip, kpiCard, statBar, statBox, unlockHint } from '../components/primitives';
+import { button, calendarHeatmap, card, kpiCard, statBar, statBox, unlockHint } from '../components/primitives';
 import { clickableRow } from '../components/clickableRow';
 import { inlineLink } from '../components/inlineLink';
 import { practiceTargetButton } from '../components/practiceTargetButton';
-import { stopRuleLine } from '../components/stopRuleLine';
 import { checkInPrompt } from '../components/checkInPrompt';
 import { openPlacementComplete } from '../app/placementComplete';
 import { openManageRanks } from './settings/accounts';
@@ -53,7 +52,6 @@ export function overview(ctx: ViewContext): HTMLElement {
     firstWeekUnlockCard(ctx),
     recapCard(ctx),
     kpiRow(ctx),
-    roleStrip(ctx),
     d.overall.games === 0 && d.totalGamesAllTime === 0 ? firstRunCard(ctx) : scatterCard(ctx),
     bottomRow(ctx),
   );
@@ -84,25 +82,29 @@ function firstRunCard(ctx: ViewContext): HTMLElement {
 }
 
 /**
- * A per-role winrate strip under the KPIs (O4) — the default "All roles"
- * filter blends every role into one Winrate number, so "which role is
- * bleeding?" used to need a trip to Trends even though `byRole` was already
- * on the payload and the Role filter is one click away. Hidden with fewer
- * than 2 roles (nothing to compare). Labels stay plain text (not the
- * winrate-tinted colour Trends' breakdown uses) since `chip` — reused here
- * rather than a bespoke control — only takes a string label.
+ * Winrate per role as comparable bars (O4) — the blended Winrate tile beside it
+ * can't say which role is bleeding. A click filters the app to that role, a
+ * second click back to all. Hidden with fewer than 2 roles (nothing to compare).
  */
-function roleStrip(ctx: ViewContext): HTMLElement | null {
+function rolesTile(ctx: ViewContext): HTMLElement | null {
   const d = ctx.data;
   const roles = d.options.roles;
   if (roles.length < 2) return null;
   const byRole = new Map(d.byRole.map((g) => [g.key, g]));
-  return h('div', { class: 'role-strip' },
-    chip('All', d.filters.role === 'all', () => ctx.setFilter({ role: 'all' })),
+  return h('div', { class: 'kpi kpi--roles' },
+    h('div', { class: 'kpi-label' }, 'Winrate by role'),
     ...roles.map((role) => {
       const g = byRole.get(role);
-      const label = g ? `${roleLabel(role)} ${pct(g.winrate)} · ${games(g.games)}` : roleLabel(role);
-      return chip(label, d.filters.role === role, () => ctx.setFilter({ role }));
+      const active = d.filters.role === role;
+      return h('div', {
+        class: `role-bar${active ? ' is-active' : ''}`,
+        title: active ? 'Show all roles again' : `Show only ${roleLabel(role)}`,
+        ...clickableRow(() => ctx.setFilter({ role: active ? 'all' : role })),
+      },
+        statBar({
+          label: roleLabel(role), frac: g?.winrate ?? 0, color: wrColor(g?.winrate ?? 0.5), slim: true, valueWidth: 100,
+          valueText: g ? `${pct(g.winrate)} · ${games(g.games)}` : 'no games',
+        }));
     }),
   );
 }
@@ -110,9 +112,10 @@ function roleStrip(ctx: ViewContext): HTMLElement | null {
 /**
  * "What do I do next?" (O3) — the landing screen used to never say. Highest
  * urgency first: matches GEP delivered with no result (invisible everywhere
- * but Review until now), then the ungraded backlog, then a placement run
+ * but Review until now), then a placement run
  * waiting on the player to confirm its outcome (reusing {@link placementKpi}'s
- * own CTA so there's only one place that wiring lives). Hidden entirely with
+ * own CTA so there's only one place that wiring lives). The review backlog is
+ * the sidebar badge's job, and the last session's own line offers its games. Hidden entirely with
  * nothing pending — this is an alert strip, not a permanent fixture.
  */
 function nextUpStrip(ctx: ViewContext): HTMLElement | null {
@@ -121,12 +124,6 @@ function nextUpStrip(ctx: ViewContext): HTMLElement | null {
   if (d.pendingMatches.length > 0) {
     const n = d.pendingMatches.length;
     items.push(nextUpItem(`${n} match${n === 1 ? '' : 'es'} need${n === 1 ? 's' : ''} a result`, () => ctx.navigate('review')));
-  }
-  // This week's games only (R1, UX board 02): a lifetime backlog of 142 reads
-  // like an overflowing inbox and puts people off reviewing at all.
-  if (d.pendingReviewsRecent > 0) {
-    const n = d.pendingReviewsRecent;
-    items.push(nextUpItem(`${n} new game${n === 1 ? '' : 's'} to review`, () => ctx.navigate('review')));
   }
   const awaiting = d.placements.find((p) => p.awaitingRank);
   if (awaiting) {
@@ -197,7 +194,7 @@ function hiddenHistoryBanner(ctx: ViewContext): HTMLElement | null {
   const d = ctx.data;
   if (d.overall.games > 0 || d.totalGamesAllTime === 0 || d.filters.days === 'all') return null;
   const n = d.totalGamesAllTime;
-  return card({ variant: 'glow', title: 'Your history is outside this date range' },
+  return card({ title: 'Your history is outside this date range' },
     h('div', { class: 'hint', style: { lineHeight: '1.55', marginBottom: '12px' } },
       `You have ${int(n)} game${n === 1 ? '' : 's'} in your history, but none in the selected range — imported matches often carry older dates. View your full history to see them.`),
     button(`View all time (${int(n)} games)`, { variant: 'primary', onClick: () => ctx.setFilter({ days: 'all' }) }),
@@ -220,7 +217,7 @@ function firstWeekUnlockCard(ctx: ViewContext): HTMLElement | null {
   if (d.isSample || d.totalGamesAllTime === 0 || d.totalGamesAllTime >= READINESS_TUNING.minGames) return null;
   if (prefs.get('firstRealGameBannerDismissed') ?? false) return null;
   const dismiss = (): void => { prefs.set('firstRealGameBannerDismissed', true); store.rerender(); };
-  return card({ variant: 'glow', title: 'A few things unlock as you play' },
+  return card({ title: 'A few things unlock as you play' },
     h('ul', { class: 'hint', style: { lineHeight: '1.7', margin: '0 0 12px', paddingLeft: '18px' } },
       h('li', null, `${MAP_MIN_GAMES} games on a map — Focus starts ranking it`),
       h('li', null, `${COST_MIN_SAMPLE} flagged games — Mental shows what tilt and comms actually cost you`),
@@ -229,6 +226,9 @@ function firstWeekUnlockCard(ctx: ViewContext): HTMLElement | null {
     button('Got it', { variant: 'ghost', onClick: dismiss }),
   );
 }
+
+/** Below this many games a session is one line, not a card of statistics about it. */
+const RECAP_CARD_GAMES = 3;
 
 /**
  * Last session's debrief (S3) — the trailing gap-based sitting, once it has
@@ -245,6 +245,17 @@ function recapCard(ctx: ViewContext): HTMLElement | null {
   const host = h('div');
   const openMatches = (): void => ctx.navigate('matches', { day: dayKey(r.startedAt) });
   const titleText = `Last session · ${sessionLabel(r.endedAt)} · ${r.games} game${r.games === 1 ? '' : 's'}`;
+
+  const reviewButton = (): HTMLElement | null => r.ungradedMatchIds.length
+    ? button(`Review ${games(r.ungradedMatchIds.length)} →`, { variant: 'soft', onClick: () => ctx.navigate('review') })
+    : null;
+  if (r.games < RECAP_CARD_GAMES) {
+    return h('div', { class: 'session-line' },
+      h('span', null, `${titleText} · ${r.wins}–${r.losses}`),
+      reviewButton(),
+      button('View games →', { variant: 'ghost', onClick: openMatches }),
+    );
+  }
 
   const drawCollapsed = (): void => {
     render(host, h('div', {
@@ -264,16 +275,13 @@ function recapCard(ctx: ViewContext): HTMLElement | null {
       ...(r.targetHitRate !== undefined ? [statBox(pct(r.targetHitRate), 'targets hit')] : []),
     ].slice(0, 4);
     render(host, card({
-      variant: 'glow',
       title: titleText,
       sub: recapLine(r),
       actions: button('✕', { variant: 'ghost', title: 'Collapse (shows the sitting again next time)', onClick: dismiss }),
     },
       h('div', { style: { display: 'grid', gridTemplateColumns: `repeat(${boxes.length}, 1fr)`, gap: '10px', marginTop: '4px' } }, ...boxes),
       h('div', { style: { display: 'flex', gap: '8px', marginTop: '12px' } },
-        r.ungradedMatchIds.length
-          ? button(`Review ${games(r.ungradedMatchIds.length)} →`, { variant: 'soft', onClick: () => ctx.navigate('review') })
-          : null,
+        reviewButton(),
         button('View games →', { variant: 'ghost', onClick: openMatches }),
       ),
     ));
@@ -322,6 +330,9 @@ function streakDelta(d: DashboardData): { text: string; dir?: 'up' | 'down' } {
   return { text: last ? `last game ${relTime(last)}${roleSuffix}` : '—' };
 }
 
+/** Wins or losses in a row before Home calls it a streak. */
+const STREAK_MIN = 3;
+
 function kpiRow(ctx: ViewContext): HTMLElement {
   const d = ctx.data;
   const trendDelta = wrTrendDelta(d.trend, d.overall.winrate);
@@ -363,16 +374,17 @@ function kpiRow(ctx: ViewContext): HTMLElement {
       onClick: () => ctx.navigate('trends'),
     }),
     rankKpi(ctx),
-    kpiCard({
+    rolesTile(ctx),
+    // One win or loss isn't a streak — the tile appears once it's worth a word.
+    d.streak.count >= STREAK_MIN ? kpiCard({
       label: 'Streak',
       value: streakText(d.streak),
-      accent: true,
       delta: streakDelta(d),
       // C7: the "ride it"/"reset it" cue is the actionable read; best/worst
       // in range is real context that doesn't need to fight it for space.
       title: `Best W${d.extremes.longestWin} · worst L${d.extremes.longestLoss} in range`,
       onClick: () => ctx.navigate('matches'),
-    }),
+    }) : null,
   );
 }
 
@@ -447,7 +459,7 @@ function rankKpi(ctx: ViewContext): HTMLElement {
   // renderer entirely and so was invisible to any change made there.
   const est = rankParts({
     tier: d.progression.tier, division: d.progression.division,
-    progressPct: d.progression.progressPct, protected: false, short: true,
+    progressPct: d.progression.progressPct, protected: false,
   });
   // C4: this used to glue a fake movement arrow (from `progression.delta`,
   // an unrelated recent-trend read) onto the in-division buffer %, with
@@ -456,8 +468,8 @@ function rankKpi(ctx: ViewContext): HTMLElement {
   const targetAccount = d.filters.account !== 'all' ? d.filters.account : d.options.accounts[0];
   return kpiCard({
     label: 'Rank',
-    value: `≈ ${est.rankLabel}`,
-    delta: { text: `${rankLabel(d.progression.tier, d.progression.division)} · estimated from your winrate` },
+    value: est.rankLabel,
+    delta: { text: 'Estimated from your winrate' },
     ...(targetAccount
       ? { action: { label: 'Set rank', run: () => openManageRanks(targetAccount, () => ctx.refresh()) } }
       : {}),
@@ -566,7 +578,7 @@ function scatterCard(ctx: ViewContext): HTMLElement {
   );
 
   return card(
-    { title: 'Every map · winrate × volume', sub: 'Below the line = losing. Further right = you play it a lot. Fix the bottom-right first. Click a map to open its matches.', style: { flex: '1' } },
+    { title: 'Every map', sub: 'Below the line you lose more than you win. Further right you play it more.', style: { flex: '1' } },
     h('div', { class: 'overview-scatter' },
       h('div', { class: 'scatter-plot' },
         scatterChart(points, (name) => ctx.navigate('matches', { map: name }))),
@@ -576,38 +588,37 @@ function scatterCard(ctx: ViewContext): HTMLElement {
 }
 
 /**
- * Bottom row = Activity + Mental + Readiness + Active targets + Heroes (O3).
- * The old "Focus queue" card was removed deliberately (issue #71): the
- * scatter's "Top priority" callout above is the Overview's single Focus
- * tease — Focus itself is the hub. Active targets and Heroes are a
- * different tease: the coaching-loop and per-hero pictures TargetSummary and
- * byHero already carry on every payload, previously visible only after a
- * trip to Targets or Heroes.
+ * Bottom row = Activity + Active targets + Heroes (O3), with Mental and
+ * Readiness as one line each: their screens explain them, Home only says
+ * whether there's something to look at. The "Focus queue" card was removed
+ * deliberately (issue #71): the scatter's "Top priority" is the Focus tease.
  */
 function bottomRow(ctx: ViewContext): HTMLElement {
-  const d = ctx.data;
-  const m = d.mental;
-  const r = d.breakReminder;
-  const mental = card({ title: 'Mental', sub: 'two independent 0–100 reads, not a split', style: { flex: '1' } },
-    h('div', { class: 'stack', style: { gap: '9px' } },
-      statBar({
-        label: 'Calm', frac: m.calm / 100, color: PALETTE.win, valueText: `${m.calm}%`,
-        title: 'Calm — blends not-tilted games with positive-comms games',
-      }),
-      statBar({
-        label: 'Tilted', frac: m.tilted / 100, color: PALETTE.loss, valueText: `${m.tilted}%`,
-        title: `Tilted — ${m.flags.tilt} of ${d.overall.games} games flagged tilted`,
-      }),
-    ),
-    h('div', { class: 'hint', style: { marginTop: '11px', lineHeight: '1.45' } },
-      r.enabled
-        ? h('span', null, 'Break reminder is ', h('span', { class: 'is-win' }, 'on'), ` after ${r.afterLosses} losses.`)
-        : h('span', { class: 'u-dim' }, 'Break reminder is off — turn it on in Settings › Coaching.')),
-    stopRuleLine(ctx),
-  );
+  return h('div', null,
+    h('div', { class: 'home-links' }, readinessLine(ctx), mentalLine(ctx)),
+    h('div', { class: 'overview-bottom' },
+      activityCard(ctx), ctx.data.pro.full ? activeTargetsCard(ctx) : null, overviewHeroesCard(ctx)));
+}
 
-  return h('div', { class: 'overview-bottom' },
-    activityCard(ctx), mental, readinessCard(ctx), d.pro.full ? activeTargetsCard(ctx) : null, overviewHeroesCard(ctx));
+/** One teaser line: what it is, what it says right now, and a click to the screen. */
+function homeLink(label: string, text: string, onClick: () => void): HTMLElement {
+  return h('div', { class: 'home-link', ...clickableRow(onClick) },
+    h('span', { class: 'home-link-label' }, label),
+    h('span', { class: 'home-link-text' }, text),
+    h('span', { class: 'next-up-arrow' }, '→'));
+}
+
+function mentalLine(ctx: ViewContext): HTMLElement | null {
+  const d = ctx.data;
+  if (!d.overall.games) return null;
+  return homeLink('Mental', `Tilted in ${d.mental.flags.tilt} of ${games(d.overall.games)}`, () => ctx.navigate('mental'));
+}
+
+/** Readiness is Vantage Pro (#337): no teaser without access. */
+function readinessLine(ctx: ViewContext): HTMLElement | null {
+  const d = ctx.data;
+  if (!d.pro.full || !d.readinessSettings.enabled) return null;
+  return homeLink('Readiness', d.readiness.recommendationText || d.readiness.headline, () => ctx.navigate('readiness'));
 }
 
 /**
@@ -674,7 +685,7 @@ function overviewHeroesCard(ctx: ViewContext): HTMLElement {
         // five-cards-across the card is ~180px, too narrow for a fixed label
         // column, a bar and a "100% · 999g" value side by side — the hero name
         // ("Soldier: 76", "Junker Queen") used to spill over the bar.
-        statBar({ label: hs.key, frac: hs.winrate, color: wrColor(hs.winrate), valueText: `${pct(hs.winrate)} · ${hs.games}g`, stacked: true }),
+        statBar({ label: hs.key, frac: hs.winrate, color: wrColor(hs.winrate), valueText: `${pct(hs.winrate)} · ${games(hs.games)}`, stacked: true }),
       )),
     ),
   );
@@ -704,8 +715,8 @@ const READINESS_META: Record<string, { label: string; color: string }> = {
   'insufficient-data': { label: 'Not enough data', color: PALETTE.muted },
 };
 
-/** Compact readiness teaser — only when the feature is on; deep-links to the
- *  screen. Exported for the Live screen's idle "before you queue" briefing (S1). */
+/** Compact readiness card — only when the feature is on; deep-links to the
+ *  screen. For the Live screen's idle "before you queue" briefing (S1). */
 export function readinessCard(ctx: ViewContext): HTMLElement | null {
   const d = ctx.data;
   // Readiness is Vantage Pro (#337): no teaser without access — the nav badge is the only hint.
@@ -728,13 +739,21 @@ export function readinessCard(ctx: ViewContext): HTMLElement | null {
 
 // --- helpers ----------------------------------------------------------------
 
+/** How many maps the scatter names; the rest are named on hover. */
+const LABELLED_MAPS = 8;
+
 /**
  * One dot per real map, most-played first. The 'Unknown' placeholder isn't a
- * map, so it gets no dot of its own. Every map stays its own point — nothing is
- * grouped or coloured by game mode, so each one can be named on the chart.
+ * map, so it gets no dot of its own. Every map stays its own point; only the
+ * {@link LABELLED_MAPS} with the biggest win/loss gap are named on the chart.
  */
 function toScatter(byMap: Group[]): ScatterPoint[] {
-  return [...splitUnknownMap(byMap).maps]
+  const maps = splitUnknownMap(byMap).maps;
+  const standouts = new Set([...maps]
+    .sort((a, b) => Math.abs(b.losses - b.wins) - Math.abs(a.losses - a.wins) || b.games - a.games)
+    .slice(0, LABELLED_MAPS)
+    .map((m) => m.key));
+  return [...maps]
     .sort((a, b) => b.games - a.games)
     .map((m) => {
       const net = m.losses - m.wins;
@@ -747,6 +766,7 @@ function toScatter(byMap: Group[]): ScatterPoint[] {
         losses: m.losses,
         net,
         focus: net >= 3,
+        labelled: standouts.has(m.key),
       };
     });
 }

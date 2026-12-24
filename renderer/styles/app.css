@@ -574,13 +574,61 @@
   display: flex;
   gap: 12px;
 }
-/* Per-role winrate strip under the KPIs (O4) — a filter shortcut, not a
-   second data table, so it stays a single wrapping line of chips. */
-.role-strip {
+/* Winrate by role: the KPI row's wide tile, one comparable bar per role. */
+.kpi--roles {
+  flex: 1.6;
+}
+.role-bar {
+  margin: 0 -8px;
+  padding: 5px 8px;
+  border-radius: var(--r-sm);
+  cursor: pointer;
+}
+.role-bar:hover,
+.role-bar.is-active {
+  background: var(--surface-3);
+}
+/* A session too short for a card, and Home's one-line teasers. */
+.session-line {
   display: flex;
-  gap: 6px;
+  align-items: center;
   flex-wrap: wrap;
-  margin-top: 10px;
+  gap: 8px;
+  color: var(--text-2);
+  font-size: var(--fs-body);
+}
+.session-line > span {
+  margin-right: auto;
+}
+.home-links {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+  gap: 12px;
+  margin-bottom: 14px;
+}
+.home-links:empty {
+  display: none;
+}
+.home-link {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 11px 16px;
+  border: 1px solid var(--border);
+  border-radius: var(--r-lg);
+  font-size: var(--fs-body);
+  cursor: pointer;
+}
+.home-link:hover {
+  background: var(--surface-2);
+}
+.home-link-label {
+  font-weight: 600;
+}
+.home-link-text {
+  flex: 1;
+  min-width: 0;
+  color: var(--muted-2);
 }
 .grid-2 {
   display: grid;
@@ -746,13 +794,14 @@
 .target-row-stale {
   color: var(--warn-text);
 }
-/* Five cards (O3 added Active targets + Heroes to the original three) no
-   longer fit one legible row below ~1300px — a 2-column grid keeps every
-   card readable instead of squeezing all five edge to edge. */
+/* Three cards don't fit one legible row below ~1300px: two columns, the last one full width. */
 @media (max-width: 1300px) {
   .overview-bottom {
     display: grid;
     grid-template-columns: 1fr 1fr;
+  }
+  .overview-bottom > :nth-child(3) {
+    grid-column: 1 / -1;
   }
 }
 
