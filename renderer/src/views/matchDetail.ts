@@ -247,6 +247,7 @@ function header(d: MatchDetail, ctx: ViewContext): HTMLElement {
         // slowed down the common case.
         button('Delete match', {
           variant: 'ghost',
+          class: 'detail-delete',
           title: `Remove your ${d.map} ${d.result.toLowerCase()} from your history — you can undo it from the message that follows`,
           onClick: () => {
             void deleteMatch(d, () => {}).then((deleted) => {
@@ -304,7 +305,7 @@ function heroPillLink(name: string, ctx: ViewContext): HTMLElement {
  * the quick-log self-report (`d.mental`) overlaid key-by-key with the saved
  * Review flags (`d.review.flags`), the same seed the match editor builds —
  * so flags graded only on the Review screen show up too. Null when nothing
- * is flagged. Rendered read-only in the Grades card.
+ * is flagged. Rendered once, in the match header.
  */
 function mentalFlags(d: MatchDetail): HTMLElement | null {
   const m: MatchMental = { ...(d.mental ?? {}), ...(d.review?.flags ?? {}) };
@@ -595,7 +596,7 @@ function gradesSection(d: MatchDetail, ctx: ViewContext): HTMLElement | null {
       })
     : null;
   // A training match (issue #342) is read by how well its targets were
-  // executed — Hit 1 / Partial ½ / Miss 0 over its self-rated grades — not by
+  // executed — the share of full hits over its self-rated grades — not by
   // the result, so that score leads, above the self-rating.
   const selfIds = new Set(ctx.data.targets.filter((t) => t.mode !== 'measured').map((t) => t.id));
   const execution = d.sessionMode === 'training'
@@ -604,15 +605,13 @@ function gradesSection(d: MatchDetail, ctx: ViewContext): HTMLElement | null {
   const exec = execution != null
     ? statBar({ label: 'Execution', frac: execution, valueText: pct(execution), color: wrHsl(execution) })
     : null;
-  const flags = mentalFlags(d);
-  if (!rows.length && !perf && !flags && !exec) return null;
+  if (!rows.length && !perf && !exec) return null;
   return card(
     { title: 'Grades', sub: 'measured targets auto-graded from stats · self targets your manual read (✎ Edit match)' },
     h('div', { class: 'stack', style: { gap: '12px' } },
       rows.length ? h('div', { class: 'stack', style: { gap: '11px' } }, ...rows) : null,
       exec,
       perf,
-      flags,
     ),
   );
 }
@@ -1013,7 +1012,7 @@ function buildMatchEditor(
       );
       if (srMode === 'set-current') {
         render(srHost, toggleRow,
-          field(optionalLabel('Rank after this match', '— negative % means in rank protection'), rankEntry({
+          field(optionalLabel('Rank after this match'), rankEntry({
             account: state.account,
             role: state.role,
             timestamp: d.timestamp,

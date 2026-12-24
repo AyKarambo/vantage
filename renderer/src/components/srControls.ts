@@ -141,7 +141,8 @@ export function rankEntry(opts: RankEntryOpts): HTMLElement {
     onPct: (v) => { opts.onPct(v); opts.pct = v; resolve(); },
   });
   resolve();
-  return h('div', { class: 'stack', style: { gap: '4px' } }, picker, out);
+  return h('div', { class: 'stack', style: { gap: '4px' } }, picker, out,
+    h('div', { class: 'hint' }, 'A negative % means you’re in rank protection.'));
 }
 
 export interface PlacementPickerOpts {

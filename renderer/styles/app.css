@@ -1099,10 +1099,14 @@
   padding: 18px 20px;
 }
 .detail-head-main {
+  flex: 1;
   min-width: 0;
   display: flex;
   flex-direction: column;
   gap: 8px;
+}
+.detail-delete {
+  margin-left: auto;
 }
 .detail-result {
   font-family: var(--font-head);

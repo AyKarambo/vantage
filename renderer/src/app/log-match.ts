@@ -659,7 +659,7 @@ function buildForm(
 
     if (state.srMode === 'set-current') {
       render(rankHost, toggleRow,
-        field(optionalLabel('Rank after this match', '— negative % means in rank protection'), rankEntry({
+        field(optionalLabel('Rank after this match'), rankEntry({
           account: state.account,
           role: state.role,
           // The match's own instant, so the change is measured from the rank
