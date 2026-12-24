@@ -1,9 +1,8 @@
 import { h, render } from '../../dom';
 import type { AppInfo, AppUiSettings } from '../../../../src/shared/contract';
 import { bridge } from '../../bridge';
-import { button, card, select, toggleRow } from '../../components/primitives';
+import { button, card, select, settingRow, toggleRow } from '../../components/primitives';
 import { toast } from '../../components/toast';
-import { infoTip } from '../../components/infoTip';
 import { captureFocus } from '../../focusMemory';
 import { formatClaudeDesktopMcpConfig } from '../../../../src/core/mcpConfig';
 import { ZOOM_OPTIONS, ZOOM_DEFAULT, syncZoom } from '../../zoom';
@@ -13,12 +12,6 @@ import { developerSection } from './developer';
 
 /** The last settings + build info this card painted — survives re-renders so the card never collapses back to "Loading…". */
 let cached: { settings: AppUiSettings; info: AppInfo | null } | null = null;
-
-/** Tags `el` as a Settings rail target. */
-function tagged(el: HTMLElement, key: string): HTMLElement {
-  el.dataset.settingsSection = key;
-  return el;
-}
 
 /** Close-to-tray + run-at-login + demo data — plus, in dev builds only, the Developer section. */
 export function appBehaviorCard(ctx: ViewContext): HTMLElement {
@@ -93,84 +86,68 @@ function mcpBridgeBlock(bridgePath: string): HTMLElement {
           ? 'Closing the window (✕) keeps tracking games in the background.'
           : 'Closing the window (✕) quits Vantage entirely.',
       }),
-      h('div', { style: { display: 'flex', alignItems: 'center', gap: '10px' } },
-        h('span', { class: 'toggle-row-label' }, 'Text size',
-          infoTip('Zooms the whole app. Also Ctrl+= / Ctrl+- to step, Ctrl+Shift+0 to reset — see the ? cheatsheet.',
-            { label: 'About Text size' })),
-        select(
-          ZOOM_OPTIONS.map((o) => ({ value: String(o.value), label: o.label })),
-          String(s.uiZoom ?? ZOOM_DEFAULT),
-          (v) => { syncZoom(Number(v)); apply({ uiZoom: Number(v) }); },
-        ),
-      ),
+      settingRow('Text size', select(
+        ZOOM_OPTIONS.map((o) => ({ value: String(o.value), label: o.label })),
+        String(s.uiZoom ?? ZOOM_DEFAULT),
+        (v) => { syncZoom(Number(v)); apply({ uiZoom: Number(v) }); },
+      ), 'Also Ctrl and + or −.'),
       toggleRow({
         label: 'Run at login',
         on: s.runAtLogin,
         onChange: () => apply({ runAtLogin: !s.runAtLogin }),
-        info: 'Starts hidden in the tray so it never steals focus from a game.',
+        hint: 'Starts hidden in the tray.',
       }),
       toggleRow({
         label: 'Demo data',
         on: s.demoPreference === 'on',
         onChange: () => apply({ demoPreference: s.demoPreference === 'on' ? 'off' : 'on' }),
-        info: 'Preloads a realistic sample season to explore the app. Real data always wins: once you have tracked '
-          + 'games this has no visible effect, and applies again only if your history is empty.',
-        hint: ctx.data.hasRealHistory ? 'No visible effect — you have tracked games.' : undefined,
+        hint: ctx.data.hasRealHistory ? 'No visible effect — you have tracked games.' : 'A sample season to look around with, until you have games of your own.',
       }),
       toggleRow({
-        label: 'GEP alerts',
+        label: 'Tell me when tracking is down',
         on: s.gepNotifications,
         onChange: () => apply({ gepNotifications: !s.gepNotifications }),
-        info: 'Notifies you when Overwatch game events go down (an Overwolf outage) and when they recover. '
-          + 'The in-app banner shows either way.',
+        hint: 'A notification when Overwolf’s game events fail, and when they are back.',
       }),
       toggleRow({
         label: 'Live kill feed',
         on: s.liveKillFeed,
         onChange: () => apply({ liveKillFeed: !s.liveKillFeed }),
-        info: 'Shows the kill feed on the Live screen. Off stops the feed being sent to the window at all; the '
-          + 'scoreboard, per-team totals and players-you’ve-met section stay as they are.',
+        hint: 'On the Live screen.',
       }),
       toggleRow({
         label: 'Live stats per round',
         on: s.liveRoundStats,
         onChange: () => apply({ liveRoundStats: !s.liveRoundStats }),
-        info: 'The Live scoreboard and team totals reset at every round change, so each round reads on its own. '
-          + 'Off shows the whole match, like the game’s own scoreboard. You can also switch it on the Live screen.',
+        hint: 'Off shows the whole match, like the game’s own scoreboard.',
       }),
       toggleRow({
         label: 'Detect scrims',
         on: s.scrimDetection,
         onChange: () => apply({ scrimDetection: !s.scrimDetection }),
-        info: 'A custom game with a full lobby on a competitive map lands in Review, where you can save it as a '
-          + 'scrim. Scrims get their own list on Matches and never count toward rank, placements, readiness or tilt. '
-          + 'Scrim workshop codes work the same way.',
+        hint: 'Full custom lobbies show up in Review. Scrims never count toward rank or readiness.',
       }),
       toggleRow({
         label: 'Open Live on match start',
         on: s.autoSwitchToLive,
         onChange: () => apply({ autoSwitchToLive: !s.autoSwitchToLive }),
-        info: 'Switches to the Live screen when a match starts. Never pulls Vantage in front of your game.',
+        hint: 'Never pulls Vantage in front of your game.',
       }),
       toggleRow({
         label: 'Open Review on match end',
         on: s.autoSwitchToReview,
         onChange: () => apply({ autoSwitchToReview: !s.autoSwitchToReview }),
-        info: 'Opens that game’s Review page when the match ends — or Needs result, if no result came through. '
-          + 'Never pulls Vantage in front of your game.',
+        hint: 'Never pulls Vantage in front of your game.',
       }),
       h('div', null,
         toggleRow({
-          label: 'MCP endpoint',
+          label: 'Let an AI assistant read and log (MCP)',
           on: s.mcpEnabled,
           onChange: () => apply({ mcpEnabled: !s.mcpEnabled }),
-          info: 'Lets an AI assistant (Claude Desktop or Claude Code) read your stats and log matches, reviews and '
-            + 'targets for you, over a local-only connection. Nothing is sent anywhere by Vantage itself. Takes '
-            + 'effect immediately.',
           // Say plainly what having this on exposes — the pipe is reachable by
           // any program running as this user — as the one inline line, since
           // it's the fact that should decide whether to leave it on.
-          hint: s.mcpEnabled ? 'Any program running as you can reach it while on — turn it off when unused.' : undefined,
+          hint: s.mcpEnabled ? 'Any program running as you can reach it while on — turn it off when unused.' : 'Works with Claude Desktop and Claude Code, only on this computer.',
         }),
         // W4 — turning the toggle on used to leave you to find the absolute
         // bridge path by hand from the README; the main process already
@@ -179,8 +156,7 @@ function mcpBridgeBlock(bridgePath: string): HTMLElement {
         s.mcpEnabled && info?.mcpBridgePath ? mcpBridgeBlock(info.mcpBridgePath) : null,
       ),
       // Dev builds only: the release bundle compiles this branch (and developer.ts) out.
-      // Tagged so the Settings rail's "Developer" category can jump straight to it.
-      __DEV_TOOLS__ ? tagged(developerSection(ctx, s, apply), 'developer') : null,
+      __DEV_TOOLS__ ? developerSection(ctx, s, apply) : null,
     );
     focus.restore();
   }

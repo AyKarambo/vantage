@@ -7,7 +7,7 @@
 import { h } from '../dom';
 import type { GradingSettings } from '../../../src/shared/contract';
 import { bridge } from '../bridge';
-import { segmented } from './primitives';
+import { segmented, settingRow } from './primitives';
 import type { ViewContext } from '../views/view';
 
 const MARGIN_PRESETS: Array<{ margin: number; label: string }> = [
@@ -29,15 +29,11 @@ export function gradingSettingsEditor(ctx: ViewContext): HTMLElement {
     });
   };
 
-  return h('div', { class: 'stack', style: { gap: '10px', marginTop: '12px' } },
-    h('div', { style: { display: 'flex', alignItems: 'center', gap: '10px', flexWrap: 'wrap' } },
-      h('span', { class: 'hint' }, 'Measured target scores Partial within'),
-      segmented({
-        options: MARGIN_PRESETS.map((p) => ({ value: String(p.margin), label: p.label })),
-        value: String(s.partialMargin),
-        onChange: (v) => set({ partialMargin: Number(v) }),
-      }),
-      h('span', { class: 'hint' }, 'of its target'),
-    ),
+  return h('div', { class: 'stack' },
+    settingRow('A near miss counts as Partial within', segmented({
+      options: MARGIN_PRESETS.map((p) => ({ value: String(p.margin), label: p.label })),
+      value: String(s.partialMargin),
+      onChange: (v) => set({ partialMargin: Number(v) }),
+    }), 'How far below its goal a measured target may land.'),
   );
 }

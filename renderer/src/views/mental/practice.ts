@@ -108,7 +108,7 @@ export function factorCostsCard(ctx: ViewContext): HTMLElement {
         }),
         h('div', { class: 'hint', style: { marginTop: '10px' } }, 'A pattern in your games, not proof of a cause.'))
       : emptyState(`Nothing stands out yet — it takes ${FACTOR_COST_MIN_GAMES} games each way to compare.`),
-    h('details', { class: 'mental-more' }, h('summary', null, 'Show all factors'), factorTableBlock(ctx)),
+    h('details', { class: 'fold' }, h('summary', null, 'Show all factors'), factorTableBlock(ctx)),
   );
 }
 

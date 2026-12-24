@@ -685,25 +685,21 @@ to an icon rail below ~1180px (pin it open/closed with the toggle or `Ctrl+B` to
 Win+Left/Right snapping beside a windowed Overwatch or Discord never leaves the nav a keyhole (W7),
 window-position memory that re-fits itself to whatever display it's actually opening on — clamped,
 shifted back on-screen, or maximized as needed after a display change or undock, rather than ever
-landing off-screen (W7), and a **Settings** screen with a **category rail** on the left (it wraps above the
-cards in a narrow window): a **Search settings** box that filters the cards as you type and
-understands everyday words ("zoom" finds Text size, "dark" finds Appearance, "sr" finds the rank
-controls), then Vantage Pro, Accounts, Quick Log, Coaching, App behavior, Appearance, Diagnostics,
-Data storage, Import, Developer (dev builds) and **Master Data** — click one and it scrolls to and
-flashes that card, and About/FAQ's own links land pre-scrolled there too. It sits beside an
-**accounts manager** (a tidy list of every account seen in your match history — name, game
+landing off-screen (W7), and a **Settings** screen that shows **one category at a time**, picked on the left (above the
+card in a narrow window): Accounts, Quick Log, Coaching, App behavior, Appearance, Heroes/maps/seasons,
+Data storage, Backup & import, Diagnostics and Vantage Pro. **Search settings** looks through all of
+them as you type and understands everyday words ("zoom" finds Text size, "dark" finds Appearance, "sr"
+finds the rank controls), and links from Help or About open the right category. Accounts is
+an **accounts manager** (a tidy list of every account seen in your match history — name, game
 count and a compact per-role rank summary per row, with create/edit/delete; everything
 role-specific — the **Set rank…** anchor, the placement-run controls and **Cheater compensation**
 (enter the rank % Overwatch refunds after banning a cheater from one of your matches; it moves
 that role's rank like a match ±% would but never counts as a game — also in the command palette
 as **Add cheater compensation…**) — lives behind each row's **Manage ranks…** button; the active account filter **auto-switches** when GEP reports a
-different logged-in account), a **Master data**
-editor (see below), and a **Coaching** card whose six editors — Quick Log (how many most-played
-heroes the log-match hero picker suggests, and which optional fields Log match and Review always show — folded in as the first row), break reminder, readiness
-coach, target rotation, current session, and grading margin — plus practice focus (Auto / Always on /
-Off), the Training-mode auto-reset, break detection and the optional check-in questions — each get their own heading, a
-one-line hint naming what they actually affect, and a "See it on X →" link to the screen they
-govern, plus close-to-tray, run-at-login, diagnostics, and a **Data storage** card that relocates
+different logged-in account). There is a **heroes, maps and seasons**
+editor (see below), a **Quick Log** card, and a **Coaching** card whose editors — practice and check-ins, losing streaks,
+readiness, targets and sessions — read as plain rows (label left, control right) with a link to the
+screen they change. Close-to-tray and run-at-login sit under App behavior, and a **Data storage** card relocates
 *all* your data — match history, targets, outbox, and rank anchors — to any folder,
 moved together with a copy-verify-then-delete guarantee. Point it at a OneDrive/Dropbox-synced
 folder for off-machine backup (use it from one machine at a time — editing the same synced files
@@ -724,7 +720,7 @@ update** below, both user-initiated.
 ### Master data (heroes, maps & seasons)
 
 The lists behind Vantage — the **hero roster** (and each hero's role), the **maps** (and their game
-modes), and the **competitive seasons** — are fully **editable** in *Settings › Master data*, so you
+modes), and the **competitive seasons** — are fully **editable** in *Settings › Heroes, maps, seasons*, so you
 never have to wait for an app update when Blizzard adds a hero, a map, or starts a season. Add, edit,
 or remove any entry; maps carry an **In pool / Out of pool** toggle for the current competitive map
 pool (an out-of-pool map stays in your history and analytics but is hidden from new-log suggestions
@@ -837,7 +833,7 @@ a network port, and Vantage sends nothing outward through it; see
   match detail, Log match, and Settings → Accounts. Vantage **offers** a placement run in two
   situations, both lazily per role and never unsolicited — the offer is raised only *after* a
   competitive match on that (account × role), whether it was tracked live or logged by hand:
-  when a season is marked as a **ladder reset** (flagged per-season in Settings → Master data →
+  when a season is marked as a **ladder reset** (flagged per-season in Settings → Heroes, maps, seasons →
   Seasons) and the track's rank predates the boundary; and when Vantage has **no rank for that
   track at all** — a brand-new account, or a role never queued. Accepting an offer **counts the
   matches you have already played this season** on that track (up to a full run's worth), so a

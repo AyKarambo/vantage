@@ -290,15 +290,26 @@
 /* A labelled boolean setting (K3, toggleRow) — the label never rewrites
    itself; the switch track alone shows on/off, matching a native
    role="switch" so it's actually announced as one. */
-.toggle-row-main {
+.setting-row {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 12px;
+  flex-wrap: wrap;
+  gap: 8px 20px;
 }
-.toggle-row-label {
-  font-size: 13px;
+.setting-row-text {
+  flex: 1 1 220px;
+  min-width: 0;
+}
+.setting-row-label {
+  font-size: var(--fs-body);
   color: var(--text);
+}
+.setting-row-control {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  max-width: 100%;
 }
 .toggle-track {
   /* A taller hit area than the 18px switch it draws (24px minimum target). */
@@ -1658,15 +1669,37 @@ table.data tbody tr:focus-visible {
 
 /* Settings → Coaching: one labelled block per editor (W1), instead of five
    controls stacked with nothing saying which was which. */
-.coaching-block {
-  margin-top: 16px;
-}
-.coaching-block:first-child {
-  margin-top: 4px;
-}
-.coaching-block:not(:first-child) {
-  padding-top: 14px;
+/* The "add one" row under a Settings list. */
+.md-add {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  padding-top: 8px;
   border-top: 1px solid var(--border);
+}
+.md-add .vt-input {
+  flex: 1 1 160px;
+  width: auto;
+}
+
+/* Settings: a group of rows under one heading; its jump link sits at the heading's end. */
+.setting-group + .setting-group {
+  margin-top: 20px;
+  padding-top: 16px;
+  border-top: 1px solid var(--border);
+}
+.setting-group-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 12px;
+  font-size: var(--fs-body);
+  font-weight: 600;
+}
+.setting-group-head .inline-link {
+  font-weight: 400;
 }
 
 /* Log viewer (Logs screen) --------------------------------------------------- */

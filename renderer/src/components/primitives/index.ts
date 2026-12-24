@@ -12,7 +12,7 @@ export { card, emptyState } from './card';
 export type { CardOpts, EmptyStateOpts, EmptyStateAction } from './card';
 
 // Interactive controls
-export { button, confirmButton, segmented, select, toggleRow, toggleSwitch } from './controls';
+export { button, confirmButton, segmented, select, settingRow, toggleRow, toggleSwitch } from './controls';
 export type { BtnOpts, ConfirmBtnOpts, SegOption, SelectOption, ToggleRowOpts, ToggleSwitchOpts } from './controls';
 
 // Small coloured labels
