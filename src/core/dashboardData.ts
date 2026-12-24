@@ -200,12 +200,15 @@ export function computeDashboard(
     autoReset: coaching.trainingAutoReset, gapMinutes: sessionSettings.gapMinutes, now,
     matchTimes: all.map((g) => g.timestamp),
   });
-  const targets = withStaleness(buildTargets(games, demo.active, manual?.targets, margin), authoredTargets, all);
   // The practice reads (issue #321) run over a deterministic sample overlay on
   // demo data — focus choices, grades and extended check-ins the generated
   // season doesn't carry — and over the real history + check-ins otherwise.
   const practiceSrc = demo.active ? samplePracticeLayer(all) : { games: all, checkIns };
   const inRange = new Set(games.map((g) => g.matchId));
+  const targets = withStaleness(
+    buildTargets(practiceSrc.games.filter((g) => inRange.has(g.matchId)), demo.active, manual?.targets, margin),
+    authoredTargets, all,
+  );
 
   // The comparison window immediately before the active one (C3) — same
   // account/role scope as `games`, a shifted date range. `undefined` on

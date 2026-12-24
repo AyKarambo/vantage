@@ -65,22 +65,19 @@ export function isTrainingMatch(m: { sessionMode?: string }): boolean {
   return m.sessionMode === 'training';
 }
 
-/** Execution weight per grade: Hit 1, Partial ½, Miss 0 — the same scale `executionOf` uses. */
-const GRADE_VALUE: Record<TargetGrade, number> = { hit: 1, partial: 0.5, missed: 0 };
-
 /**
  * One match's execution score — the performance indicator of a training
- * match (Hit 1 / Partial ½ / Miss 0, averaged over its graded focus
- * targets). Null when nothing is graded yet.
+ * match: the share of its graded focus targets that were a full Hit, the same
+ * scale `executionOf` uses. Null when nothing is graded yet.
  */
 export function executionScore(grades: Iterable<TargetGrade>): number | null {
-  let sum = 0;
+  let hits = 0;
   let n = 0;
   for (const g of grades) {
-    sum += GRADE_VALUE[g];
+    if (g === 'hit') hits += 1;
     n += 1;
   }
-  return n ? sum / n : null;
+  return n ? hits / n : null;
 }
 
 /** What a Matches training sitting / day header shows instead of `W–L · ±SR`. */
@@ -93,7 +90,7 @@ export interface TrainingSummary {
   partials: number;
   misses: number;
   attempts: number;
-  /** Execution over every grade in the group (Hit 1 / Partial ½ / Miss 0); null with no grades. */
+  /** Share of full hits over every grade in the group; null with no grades. */
   score: number | null;
   /** The targets drilled, most-graded first (ties: first seen). */
   targetIds: string[];

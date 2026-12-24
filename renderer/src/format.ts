@@ -80,10 +80,10 @@ export const net = (n: number): string =>
 
 /**
  * A plain-words verdict on a winrate (UX board 02) — Home's tile leads with
- * what the number means; a few points either side of 50 % is "about even".
+ * what the number means. Same cut-offs as its colour ({@link wrState}).
  */
 export const winrateVerdict = (winrate: number): string =>
-  winrate >= 0.53 ? 'Winning more than you lose' : winrate <= 0.47 ? 'Losing more than you win' : 'About even';
+  ({ win: 'Winning more than you lose', loss: 'Losing more than you win', mid: 'About even' })[wrState(winrate)];
 
 /** pts(18) → "+18 pts"; pts(-24) → "−24 pts" — a winrate-point delta (Mental's cost cards, target lift). */
 export const pts = (n: number): string => `${signed(n)} pts`;

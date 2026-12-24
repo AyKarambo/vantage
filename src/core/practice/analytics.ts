@@ -15,13 +15,13 @@ import { round1 } from '../num';
  * what the player chose to practise. Pure and I/O-free.
  */
 
-/** Hit / Partial / Missed counts over self-rated grades, plus the execution score. */
+/** Hit / Partial / Missed counts over self-rated grades, plus the hit rate. */
 export interface ExecutionTally {
   hits: number;
   partials: number;
   misses: number;
   attempts: number;
-  /** (hits + ½·partials) / attempts, 0..1; null with no attempts. */
+  /** hits / attempts, 0..1 — full hits only, the same rate Targets shows; null with no attempts. */
   score: number | null;
 }
 
@@ -35,7 +35,7 @@ function addGrade(t: ExecutionTally, grade: TargetGrade): void {
 }
 
 function finish(t: ExecutionTally): ExecutionTally {
-  return { ...t, score: t.attempts ? (t.hits + t.partials / 2) / t.attempts : null };
+  return { ...t, score: t.attempts ? t.hits / t.attempts : null };
 }
 
 /** The execution tally over every self-rated grade (`selfIds`) on `games`. */

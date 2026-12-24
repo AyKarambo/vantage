@@ -215,11 +215,16 @@ describe('focusEntries — hero and role dimensions (H1)', () => {
     expect(focusEntries(games).some((e) => e.dimension === 'hero')).toBe(false);
   });
 
-  it('credits a swap game to EVERY hero played in it, in full — not split like the Heroes table\'s time-share credit', () => {
-    const games = run(8, ['Loss'], { heroes: ['Ana', 'Kiriko'] }); // every game is a 2-hero swap
+  it('credits a swap game by time share, like the Heroes screen', () => {
+    const games = run(16, ['Loss'], { heroes: ['Ana', 'Kiriko'] }); // every game is a 2-hero swap
     const entries = focusEntries(games);
     expect(entries.find((e) => e.dimension === 'hero' && e.key === 'Ana')).toMatchObject({ games: 8, losses: 8 });
     expect(entries.find((e) => e.dimension === 'hero' && e.key === 'Kiriko')).toMatchObject({ games: 8, losses: 8 });
+  });
+
+  it('does not flag a hero whose share stays under the floor', () => {
+    const games = run(8, ['Loss'], { heroes: ['Ana', 'Kiriko'] }); // 8 half games = 4 credited each
+    expect(focusEntries(games).some((e) => e.dimension === 'hero')).toBe(false);
   });
 
   it('surfaces a net-losing role once it reaches the 8-game floor', () => {

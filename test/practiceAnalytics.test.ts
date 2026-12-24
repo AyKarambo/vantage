@@ -52,14 +52,14 @@ const row = (t: FactorEntry[], f: string, level: string): FactorRow | undefined 
 // ---- execution ----------------------------------------------------------------
 
 describe('executionOf', () => {
-  it('scores hit = 1, partial = ½, missed = 0 (AC12)', () => {
+  it('counts full hits only, so it matches the rate on Targets', () => {
     const gs: GameRecord[] = [];
     for (let i = 0; i < 21; i++) gs.push(game(i, { grade: 'hit' }));
     for (let i = 0; i < 9; i++) gs.push(game(100 + i, { grade: 'partial' }));
     for (let i = 0; i < 12; i++) gs.push(game(200 + i, { grade: 'missed' }));
     const t = executionOf(gs, self);
     expect([t.hits, t.partials, t.misses, t.attempts]).toEqual([21, 9, 12, 42]);
-    expect(Math.round(t.score! * 100)).toBe(61);
+    expect(Math.round(t.score! * 100)).toBe(50);
   });
 
   it('ignores measured / unknown targets and reads null with nothing graded', () => {
@@ -75,7 +75,7 @@ describe('sittingExecution', () => {
       game(600, { grade: 'partial' }),
     ];
     const rows = sittingExecution(gs, ids(gs), self);
-    expect(rows.map((r) => r.score)).toEqual([0.5, 0.5]);
+    expect(rows.map((r) => r.score)).toEqual([0.5, 0]);
     expect([rows[0].wins, rows[0].losses]).toEqual([1, 1]);
   });
 });
@@ -165,7 +165,7 @@ describe('sittingRecap', () => {
     const checkIns: SessionCheckIn[] = [{ at: T0 - 20 * MIN, mood: 'calm', sleep: 'ok' }];
     const r = sittingRecap(gs, checkIns, self)!;
     expect(r.games).toBe(3);
-    expect(r.execution.score).toBeCloseTo(2.5 / 3);
+    expect(r.execution.score).toBeCloseTo(2 / 3);
     expect(r.avgRating).toBe(68);
     expect([r.wins, r.losses]).toEqual([2, 1]);
     expect(r.checkIn?.sleep).toBe('ok');
@@ -218,7 +218,7 @@ describe('review fixes (#321)', () => {
   it('tallies execution per target', () => {
     const gs = [game(0, { grade: 'hit' }), game(12, { grade: 'partial' }), game(24, { grade: 'missed', target: 'b' })];
     const by = executionByTarget(gs, self);
-    expect(by.a.score).toBe(0.75);
+    expect(by.a.score).toBe(0.5);
     expect(by.b.score).toBe(0);
   });
 });

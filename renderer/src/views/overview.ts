@@ -5,7 +5,7 @@ import { dayKey, dayPartAt, MAP_MIN_GAMES, splitUnknownMap, decided } from '../.
 import { COST_MIN_SAMPLE } from '../../../src/core/mentalAnalytics';
 import { READINESS_TUNING } from '../../../src/core/readiness';
 import { isStale } from '../../../src/core/staleness';
-import { dateLong, games, greeting, int, net, pct, rankLabel, relTime, roleLabel, shortMapName, signed, streakText, winrateVerdict } from '../format';
+import { dateLong, games, greeting, int, net, pct, rankLabel, relTime, roleLabel, shortMapName, signed, streakText, winrateVerdict, wrState } from '../format';
 import { placementParts, rankParts } from '../../../src/core/rankDisplay';
 import { PALETTE, wrColor, wrHsl } from '../theme';
 import { scatterChart, sparkline, type ScatterPoint } from '../charts/plots';
@@ -356,7 +356,7 @@ function kpiRow(ctx: ViewContext): HTMLElement {
       label: 'Winrate',
       value: d.overall.games ? pct(d.overall.winrate) : '–',
       delta: d.overall.games
-        ? { text: winrateVerdict(d.overall.winrate), dir: d.overall.winrate >= 0.53 ? 'up' : d.overall.winrate <= 0.47 ? 'down' : undefined }
+        ? { text: winrateVerdict(d.overall.winrate), dir: ({ win: 'up', loss: 'down', mid: undefined } as const)[wrState(d.overall.winrate)] }
         : undefined,
       title: [trendText, winrateSub, gamesSub].filter(Boolean).join(' · ') || undefined,
       sub: d.overall.games ? record : undefined,

@@ -1232,7 +1232,7 @@ export class App {
       class: 'session-training',
       style: { marginTop: '5px', cursor: 'pointer' },
       title: `${tip}
-A game counts as hit when every target you worked on in it was a Hit. Execution: Hit 1 · Partial ½ · Miss 0.`,
+A game counts as hit when every target you worked on in it was a Hit. Execution: the share of full hits.`,
       ...clickableRow(() => store.setView('matches', { day: date })),
     },
       h('div', { style: { display: 'flex', alignItems: 'baseline', gap: '8px' } },

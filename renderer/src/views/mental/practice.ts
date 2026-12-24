@@ -32,7 +32,7 @@ function gradeBar(t: ExecutionTally): HTMLElement {
 export function executionCard(ctx: ViewContext): HTMLElement {
   const d = ctx.data;
   const t = d.practice.execution;
-  const sub = 'your practice “winrate” · hit = 1, partial = ½';
+  const sub = 'your practice “winrate” · full hits only';
   if (t.score === null) {
     return card({ title: 'Target execution', sub },
       emptyState('No graded focus games in this range yet — pick what you worked on when you review a game.'));
