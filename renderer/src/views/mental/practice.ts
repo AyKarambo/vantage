@@ -6,15 +6,16 @@
  */
 import { h } from '../../dom';
 import {
-  FACTOR_LABELS, FACTOR_LEVELS, type ExecutionTally, type FactorEntry, type FactorHeadline, type FactorRow,
-  type TargetGrade, type TargetSummary, type WeakDay,
+  FACTOR_LABELS, FACTOR_LEVELS, type ExecutionTally, type FactorEntry, type FactorRow,
+  type TargetGrade, type WeakDay,
 } from '../../../../src/shared/contract';
 import { COST_MIN_SAMPLE } from '../../../../src/core/mentalAnalytics';
-import { pct, prettyDay } from '../../format';
+import { games, pct, points, prettyDay } from '../../format';
 import { PALETTE } from '../../theme';
-import { badge, card, emptyState, statBar } from '../../components/primitives';
+import { card, emptyState, statBar } from '../../components/primitives';
 import { inlineLink } from '../../components/inlineLink';
 import { GRADES } from '../../components/reviewControls';
+import { factorCosts, FACTOR_COST_MIN_GAMES } from '../../../../src/core/practice';
 import type { ViewContext } from '../view';
 
 const gradeColor = (g: TargetGrade | undefined): string =>
@@ -28,23 +29,27 @@ function gradeBar(t: ExecutionTally): HTMLElement {
     seg(t.hits, 'var(--win)'), seg(t.partials, 'var(--warn)'), seg(t.misses, 'var(--loss)'));
 }
 
+/** Graded games the previous range needs before the change against it is shown. */
+const COMPARE_MIN_GRADES = 10;
+
 /** Target execution — the practice "winrate", with win/loss underneath as the secondary line. */
 export function executionCard(ctx: ViewContext): HTMLElement {
   const d = ctx.data;
   const t = d.practice.execution;
-  const sub = 'your practice “winrate” · full hits only';
+  const title = 'You did what you planned';
   if (t.score === null) {
-    return card({ title: 'Target execution', sub },
+    return card({ title },
       emptyState('No graded focus games in this range yet — pick what you worked on when you review a game.'));
   }
   const prev = d.practice.prevExecution;
-  const delta = prev?.score != null ? Math.round((t.score - prev.score) * 100) : null;
-  return card({ title: 'Target execution', sub },
+  // A handful of earlier grades would make any change look dramatic.
+  const delta = prev?.score != null && prev.attempts >= COMPARE_MIN_GRADES ? Math.round((t.score - prev.score) * 100) : null;
+  return card({ title, sub: 'full hits on your targets' },
     h('div', { style: { display: 'flex', alignItems: 'baseline', gap: '12px', flexWrap: 'wrap', marginTop: '4px' } },
       h('span', { class: 'mono', style: { fontSize: '44px', letterSpacing: '-0.02em' } }, pct(t.score)),
       delta !== null && d.previous
         ? h('span', { class: delta > 0 ? 'is-win' : delta < 0 ? 'is-loss' : 'u-dim', style: { fontSize: '12.5px' } },
-            `${delta > 0 ? '+' : ''}${delta} pts vs ${d.previous.label}`)
+            `${points(delta)} vs ${d.previous.label}`)
         : null,
     ),
     gradeBar(t),
@@ -54,10 +59,7 @@ export function executionCard(ctx: ViewContext): HTMLElement {
         ` ${g.v === 'hit' ? t.hits : g.v === 'partial' ? t.partials : t.misses} ${g.label.toLowerCase()}`)),
       h('span', { class: 'mono u-dim' }, `${t.attempts} graded`),
     ),
-    h('div', { class: 'practice-secondary' },
-      h('span', null, 'Winrate ', h('span', { class: 'mono' }, pct(d.overall.winrate)), ` · ${d.overall.games} games`),
-      inlineLink('Full stats on Trends ›', { onClick: () => ctx.navigate('trends') }),
-    ),
+    h('div', { class: 'practice-secondary' }, inlineLink('Your targets ›', { onClick: () => ctx.navigate('targets') })),
   );
 }
 
@@ -84,62 +86,49 @@ export function sessionQualityCard(ctx: ViewContext): HTMLElement {
   );
 }
 
-/** One row per active self-rated target: hit rate, recent grades, whether it's landing more often. */
-export function activeTargetsCard(ctx: ViewContext): HTMLElement {
-  const active = ctx.data.targets.filter((t) => t.isActive && !t.archivedAt);
-  const manage = inlineLink('Manage targets ›', { onClick: () => ctx.navigate('targets') });
-  if (!active.length) {
-    return card({ title: 'Your active targets', sub: 'how often you actually did what you planned', actions: manage },
-      emptyState('No active targets — practice focus is on, so pick one on the Targets page.'));
-  }
-  return card({ title: 'Your active targets', sub: 'how often you actually did what you planned', actions: manage },
-    h('div', { class: 'stack', style: { gap: '4px' } }, ...active.map((t) => targetRow(t, ctx.data.practice.byTarget[t.id]))),
-  );
-}
-
-function targetRow(t: TargetSummary, exec: ExecutionTally | undefined): HTMLElement {
-  const last = t.recentAttempts.slice(0, 6).reverse();
-  const trend = t.learning?.execRising
-    ? h('span', { class: 'is-win' }, '↑ landing more often')
-    : t.attempts ? h('span', { class: 'u-dim' }, `${t.attempts} graded`) : h('span', { class: 'u-dim' }, 'not graded yet');
-  return h('div', { class: 'practice-target-row' },
-    h('div', { style: { minWidth: '0' } },
-      h('div', { style: { fontSize: '13px' } }, t.name, ' ', badge(t.mode === 'measured' ? '⚡ measured' : '◎ rated by you', t.mode === 'measured' ? 'auto' : 'manual')),
-      h('div', { class: 'mono u-dim', style: { fontSize: '11px', marginTop: '2px' } }, t.rule),
-    ),
-    // Self-rated: the execution score (partial = ½) over the range, on the
-    // Hit/Partial/Missed bar. Measured targets grade themselves — hit rate.
-    exec?.score != null
-      ? h('div', { class: 'practice-target-exec' }, gradeBar(exec), h('span', { class: 'mono' }, pct(exec.score)))
-      : statBar({ label: '', frac: t.hitRate, color: PALETTE.win, valueText: t.attempts ? pct(t.hitRate) : '—', slim: true, title: 'Hit rate' }),
-    h('div', { style: { fontSize: '12px' } }, trend),
-    h('div', { class: 'grade-dots', 'aria-label': 'last graded games, oldest first' },
-      ...last.map((a) => h('span', { class: 'grade-dot grade-dot--lg', title: `${a.map} · ${a.grade ?? 'not graded'}`, style: { background: gradeColor(a.grade) } }))),
-  );
-}
-
 const levelLabel = (f: FactorEntry, key: string): string =>
   FACTOR_LEVELS[f.key].find((l) => l.key === key)?.label ?? key;
 
-/** "What shapes your performance" — how you went in vs how it actually went. */
-export function factorCard(ctx: ViewContext): HTMLElement {
-  const { factors, headline } = ctx.data.practice;
-  const sub = `how you felt going in vs how it actually went · ◎ from your check-in, ⚡ tracked · rows under ${COST_MIN_SAMPLE} games are dimmed`;
-  if (!factors.length) return card({ title: 'What shapes your performance', sub }, emptyState('Play a few sittings to see how they compare.'));
+/**
+ * "What costs you the most": the up-to-three ways of going in with the biggest
+ * winrate gap, in plain words. The full table waits behind "Show all factors".
+ */
+export function factorCostsCard(ctx: ViewContext): HTMLElement {
+  const { factors } = ctx.data.practice;
+  const costs = factorCosts(factors);
+  return card({ title: 'What costs you the most', sub: 'your winrate depending on how you went in' },
+    costs.length
+      ? h('div', null, ...costs.map((c) => {
+          const f = factors.find((x) => x.key === c.factor)!;
+          return h('div', { class: 'factor-cost' },
+            h('div', { style: { minWidth: '0' } },
+              h('div', { class: 'factor-cost-name' }, levelLabel(f, c.low.key)),
+              h('div', { class: 'hint' }, `${pct(c.low.winrate)} winrate in ${games(c.low.games)} · ${pct(c.high.winrate)} with “${levelLabel(f, c.high.key)}”`)),
+            h('span', { class: 'is-loss factor-cost-gap' }, points(-Math.round(c.gap * 100))));
+        }),
+        h('div', { class: 'hint', style: { marginTop: '10px' } }, 'A pattern in your games, not proof of a cause.'))
+      : emptyState(`Nothing stands out yet — it takes ${FACTOR_COST_MIN_GAMES} games each way to compare.`),
+    h('details', { class: 'mental-more' }, h('summary', null, 'Show all factors'), factorTableBlock(ctx)),
+  );
+}
+
+/** Every factor and level — how you went in vs how it actually went. */
+function factorTableBlock(ctx: ViewContext): HTMLElement {
+  const { factors } = ctx.data.practice;
+  if (!factors.length) return h('div', null, emptyState('Play a few sittings to see how they compare.'));
   const hasCheckIn = factors.some((f) => f.source === 'checkIn');
-  return card({ title: 'What shapes your performance', sub },
+  return h('div', null,
     h('div', { class: 'table-scroll' },
       h('table', { class: 'data factor-table' },
         h('thead', null, h('tr', null,
           h('th', null, 'Going in'), h('th', { class: 'num' }, 'Games'),
           h('th', null, 'Target execution'), h('th', null, 'How you played'), h('th', { class: 'num' }, 'Winrate'))),
         ...factors.map((f) => h('tbody', null,
-          h('tr', { class: 'factor-head' }, h('td', { colspan: '5' }, `${f.source === 'checkIn' ? '◎' : '⚡'} ${FACTOR_LABELS[f.key]}`)),
+          h('tr', { class: 'factor-head' }, h('td', { colspan: '5' }, FACTOR_LABELS[f.key])),
           ...f.rows.map((r) => factorRow(f, r)),
         )),
       ),
     ),
-    h('div', { class: 'hint', style: { marginTop: '10px', lineHeight: '1.5' } }, headlineText(factors, headline ?? null)),
     !hasCheckIn
       ? h('div', { class: 'hint', style: { marginTop: '4px' } },
           'Sleep, energy and food rows appear once your check-ins carry them — switch the questions on in Settings › Coaching.')
@@ -158,14 +147,6 @@ function factorRow(f: FactorEntry, r: FactorRow): HTMLElement {
     h('td', null, bar(r.avgRating === null ? null : r.avgRating / 100, r.avgRating === null ? '' : String(Math.round(r.avgRating)), PALETTE.win)),
     h('td', { class: 'num mono' }, r.decided ? pct(r.winrate) : '—'),
   );
-}
-
-function headlineText(factors: FactorEntry[], hl: FactorHeadline | null): string {
-  if (!hl) return `No factor stands out yet — it needs ${COST_MIN_SAMPLE}+ rated games on two levels and a clear gap.`;
-  const f = factors.find((x) => x.key === hl.factor)!;
-  return `Biggest gap right now: ${FACTOR_LABELS[hl.factor].toLowerCase()} — you rate your play ${Math.round(hl.gap)} points `
-    + `higher after “${levelLabel(f, hl.high.key)}” than after “${levelLabel(f, hl.low.key)}”. `
-    + 'That’s a correlation, not proof — but worth testing.';
 }
 
 /** The weakest days in range, with the plain facts of each. */

@@ -45,7 +45,7 @@ export type { GradingSettings } from '../../core/gradingSettings';
 
 // Practice layer (issue #321)
 export type {
-  PracticeSummary, ExecutionTally, SittingExecution, FactorKey, FactorRow, FactorEntry, FactorHeadline, WeakDay, SittingRecap,
+  PracticeSummary, ExecutionTally, SittingExecution, FactorKey, FactorRow, FactorEntry, WeakDay, SittingRecap,
   SessionMode, SessionModeState, TrainingSummary, SessionTraining,
 } from '../../core/practice';
 export { FACTOR_LEVELS, FACTOR_LABELS } from '../../core/practice';

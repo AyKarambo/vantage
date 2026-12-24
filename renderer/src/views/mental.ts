@@ -23,7 +23,7 @@ import { breakReminderEditor } from '../components/breakReminderEditor';
 import { performanceCard } from '../components/performanceCard';
 import { button } from '../components/primitives';
 import { prefs } from '../prefs';
-import { activeTargetsCard, executionCard, factorCard, sessionQualityCard, weakestDaysCard } from './mental/practice';
+import { executionCard, factorCostsCard, sessionQualityCard, weakestDaysCard } from './mental/practice';
 import { viewHead, type ViewContext } from './view';
 
 /** Human labels matching the drill-down chip on Matches. */
@@ -47,27 +47,20 @@ function practiceLayout(ctx: ViewContext): HTMLElement {
       h('summary', null, title, ' ', h('span', { class: 'hint' }, hint)),
       h('div', { class: 'stack', style: { gap: '14px' } }, ...body));
   return h('div', { class: 'view' },
-    viewHead('Mental', 'How well you practised — and what gets in the way · ◎ = rated by you',
+    viewHead('Mental', 'Did you do what you set out to do — and what gets in the way?',
       button(`Practice focus · ${mode === 'auto' ? 'Auto' : 'On'}`, {
         variant: 'ghost',
         title: 'Practice focus leads Mental and Review with your targets — change it in Settings › Coaching',
         onClick: () => ctx.navigate('settings', { section: 'coaching' }),
       })),
-    h('div', { class: 'grid-2', style: { alignItems: 'start' } },
-      executionCard(ctx),
-      sessionQualityCard(ctx),
-    ),
-    activeTargetsCard(ctx),
-    factorCard(ctx),
-    h('div', { class: 'grid-2', style: { alignItems: 'start' } },
-      weakestDaysCard(ctx),
-      stateCard(ctx),
-    ),
-    performanceCard(ctx, ctx.data.performance, 'How you played over time'),
+    executionCard(ctx),
+    factorCostsCard(ctx),
     card({},
-      more('Tilt & triggers', 'tilt by game #, time of day, after a loss, by map, check-in', trendsCard(ctx), sessionCard(ctx)),
-      more('What it costs you', 'tilt tax, comms tax, toxic mates, leaver swing — in winrate points', costsCard(ctx)),
-      more('Flags this range', 'how often each came up', flagsCard(ctx)),
+      more('Practice per session', 'how often you hit your target, session by session', sessionQualityCard(ctx), weakestDaysCard(ctx)),
+      more('Your own rating', '0–100, over time', performanceCard(ctx, ctx.data.performance, 'How you played over time')),
+      more('Calm and tilt', 'how you felt, and when you tilt', stateCard(ctx), trendsCard(ctx), sessionCard(ctx)),
+      more('What tilt and comms cost you', 'in winrate points', costsCard(ctx)),
+      more('Flags', 'tilt, toxic mates, leavers and comms, counted', flagsCard(ctx)),
     ),
   );
 }
@@ -82,7 +75,7 @@ function statsLayout(ctx: ViewContext): HTMLElement {
     // (align-items: start) — so no card is stretched to a row's height and left
     // half-empty.
     h('div', { class: 'grid-2', style: { alignItems: 'start' } },
-      stateCard(ctx),
+      stateCard(ctx, breakReminderEditor(ctx)),
       trendsCard(ctx),
       costsCard(ctx),
       sessionCard(ctx),
@@ -122,8 +115,8 @@ function practiceBanner(ctx: ViewContext): HTMLElement | null {
   return el;
 }
 
-/** Calm / Tilted composites plus the break-reminder editor — shared by both layouts. */
-function stateCard(ctx: ViewContext): HTMLElement {
+/** Calm / Tilted composites — shared by both layouts; stats mode adds the break-reminder editor. */
+function stateCard(ctx: ViewContext, extra: HTMLElement | null = null): HTMLElement {
   const m = ctx.data.mental;
   return card({ title: 'State', sub: 'two independent 0–100 reads, not a split', actions: badge('◎ rated by you', 'manual') },
     h('div', { class: 'stack', style: { gap: '11px', marginTop: '4px' } },
@@ -139,7 +132,7 @@ function stateCard(ctx: ViewContext): HTMLElement {
         }),
       }),
     ),
-    breakReminderEditor(ctx),
+    extra,
   );
 }
 
