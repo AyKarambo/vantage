@@ -1,9 +1,9 @@
 /**
  * Readiness charts — dependency-free SVG, colours from PALETTE.
  *
- * `readinessChart` plots the recent readiness score in the house line-chart style
- * (accent line + soft area fill + hover tooltips), over a faint green/amber/red
- * band tint that marks the fresh→in-the-hole ranges. `supercompensationSchematic`
+ * `readinessChart` is one line over two reference lines (fresh / loaded), drawn
+ * at the card's real width so it fills the card and its text stays real pixels.
+ * How many games a day had is in the tooltip. `supercompensationSchematic`
  * is a small, fixed, illustrative curve — labelled as such — of the training-
  * theory idea the feature borrows.
  */
@@ -15,62 +15,45 @@ import { svgEl, svgRoot, svgText } from '../svg';
 import { tooltipLayer } from '../tooltip';
 
 export function readinessChart(points: ReadinessTrendPoint[]): HTMLElement {
-  const wrap = h('div', { class: 'chart-wrap' });
+  const wrap = h('div', { class: 'chart-wrap chart-wrap--full' });
   const scored = points.filter((p) => p.score !== null);
   if (scored.length < 2) {
     wrap.append(h('div', { class: 'empty', style: { padding: '18px 0' } }, 'Not enough history yet for a readiness trend.'));
     return wrap;
   }
 
-  const padL = 30, padR = 30, padT = 12, padB = 24, W = 720, H = 190;
+  const tips = tooltipLayer(wrap);
+  let svg = drawTrend(points, 720, tips);
+  wrap.append(svg, tips.tip);
+  if (typeof ResizeObserver !== 'undefined') {
+    let drawnWidth = 720;
+    const observer = new ResizeObserver(() => {
+      if (!wrap.isConnected) { observer.disconnect(); return; }
+      const width = Math.round(wrap.clientWidth);
+      if (!width || width === drawnWidth) return;
+      drawnWidth = width;
+      const next = drawTrend(points, width, tips);
+      svg.replaceWith(next);
+      svg = next;
+    });
+    observer.observe(wrap);
+  }
+  return wrap;
+}
+
+function drawTrend(points: ReadinessTrendPoint[], W: number, tips: ReturnType<typeof tooltipLayer>): SVGSVGElement {
+  // The left gutter holds the words "Fresh" / "Loaded".
+  const padL = 52, padR = 20, padT = 10, padB = 26, H = 200;
   const n = points.length;
   const s = svgRoot(W, H);
-  const xAt = (i: number): number => padL + (n === 1 ? 0 : (i / (n - 1)) * (W - padL - padR));
+  const xAt = (i: number): number => padL + (i / (n - 1)) * (W - padL - padR);
   const yAt = (v: number): number => padT + (1 - v / 100) * (H - padT - padB);
-  const plotBottom = H - padB;
 
-  // Faint band zones — a quiet fresh→in-the-hole reference behind the line, not a
-  // dominant backdrop: red (0–40), amber (40–70), green (70–100).
-  const zones: Array<{ from: number; to: number; color: string }> = [
-    { from: 70, to: 100, color: PALETTE.win },
-    { from: 40, to: 70, color: PALETTE.mid },
-    { from: 0, to: 40, color: PALETTE.loss },
-  ];
-  for (const z of zones) {
-    s.appendChild(svgEl('rect', {
-      x: padL, y: yAt(z.to), width: W - padL - padR, height: yAt(z.from) - yAt(z.to),
-      fill: z.color, 'fill-opacity': 0.05,
-    }));
-  }
-
-  // Faint per-day game columns (C8) behind the line, on a small right-hand
-  // "games" axis of their own — the wiki said "greyed columns are days you
-  // didn't play" while the chart drew none; a day's actual volume is exactly
-  // the load context the score's own load family reads.
-  const maxGames = Math.max(1, ...points.map((p) => p.games));
-  const barW = Math.max(2, (W - padL - padR) / n - 2);
-  const barMaxH = (plotBottom - padT) * 0.3; // a quiet backdrop, not competing with the line
-  points.forEach((p, i) => {
-    if (p.games <= 0) return;
-    const bh = (p.games / maxGames) * barMaxH;
-    s.appendChild(svgEl('rect', {
-      x: xAt(i) - barW / 2, y: plotBottom - bh, width: barW, height: bh,
-      fill: PALETTE.dim, 'fill-opacity': 0.25,
-    }));
-  });
-  s.appendChild(svgText(W - padR + 6, plotBottom - barMaxH + 3, String(maxGames), { anchor: 'start', size: 8, fill: PALETTE.dim }));
-  s.appendChild(svgText(W - padR + 6, plotBottom + 3, 'games', { anchor: 'start', size: 8, fill: PALETTE.dim }));
-
-  // Dashed reference lines at the chart's own band cuts (40/70) — matching
-  // the zone tints above — instead of a plain 0/50/100 grid that had nothing
-  // to do with what the colour bands actually mean.
-  for (const [v, label] of [[70, 'fresh'], [40, 'loaded']] as const) {
-    s.appendChild(svgEl('line', {
-      x1: padL, y1: yAt(v), x2: W - padR, y2: yAt(v),
-      stroke: PALETTE.grid, 'stroke-dasharray': '4 4',
-    }));
-    s.appendChild(svgText(padL - 6, yAt(v) + 3, `${v}`, { anchor: 'end', size: 9, fill: PALETTE.dim }));
-    s.appendChild(svgText(padL + 4, yAt(v) - 3, label, { anchor: 'start', size: 8, fill: PALETTE.dim }));
+  s.appendChild(svgEl('line', { x1: padL, y1: yAt(0), x2: W - padR, y2: yAt(0), stroke: PALETTE.grid }));
+  // The band cuts the score is read by.
+  for (const [v, label] of [[70, 'Fresh'], [40, 'Loaded']] as const) {
+    s.appendChild(svgEl('line', { x1: padL, y1: yAt(v), x2: W - padR, y2: yAt(v), stroke: PALETTE.grid, 'stroke-dasharray': '4 4' }));
+    s.appendChild(svgText(padL - 8, yAt(v) + 4, label, { anchor: 'end', size: 11 }));
   }
 
   // Coordinates of the scored points (skipping no-history days), shared by the
@@ -94,8 +77,7 @@ export function readinessChart(points: ReadinessTrendPoint[]): HTMLElement {
 
   // Dots + generous invisible hit targets wired to the shared app tooltip.
   // A zero-game day (C8) draws hollow — a computed rest-day reading, not one
-  // you actually played, same distinction the game columns above make.
-  const tips = tooltipLayer(wrap);
+  // you actually played.
   points.forEach((p, i) => {
     if (p.score === null) return;
     const cx = xAt(i), cy = yAt(p.score);
@@ -117,10 +99,9 @@ export function readinessChart(points: ReadinessTrendPoint[]): HTMLElement {
   const last = n - 1;
   const ticks = points.map((_, i) => i).filter((i) => i === last || (i % step === 0 && last - i >= step / 2));
   const labels = dayTicks(ticks.map((i) => points[i].date));
-  ticks.forEach((i, k) => s.appendChild(svgText(xAt(i), H - padB + 16, labels[k], { size: 9 })));
+  ticks.forEach((i, k) => s.appendChild(svgText(xAt(i), H - padB + 16, labels[k], { size: 11 })));
 
-  wrap.append(s, tips.tip);
-  return wrap;
+  return s;
 }
 
 /** A small, purely illustrative supercompensation curve (dip → rebound above baseline). */
