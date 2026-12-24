@@ -82,8 +82,8 @@ account's per-role lines beneath it.
   hit-rate sparkline, a stale tag when one's overdue for rotation) and **Heroes** (top 5 by
   games, click-through to Heroes with that row highlighted) — both previously invisible from
   the landing screen even though the data rides on every payload (O3).
-- **Live** — the match you're in right now, updated as it plays: the scoreboard first, then the team
-  totals, then a **Briefing** card — your own record on the map you're on, captioned with the active role/date scope
+- **Live** — the match you're in right now, updated as it plays: the team totals first (kills, damage,
+  healing), then the scoreboard, then a **Briefing** — your own record on the map you're on, captioned with the active role/date scope
   since it follows the hidden filter bar, plus the active targets scoped to the hero or role
   you're currently on (falling back to every active target when none match) — and **players you've met** — everyone on this roster you've shared a game
   with before, with your record **`with`** them when they're on your team this match and
@@ -96,7 +96,7 @@ account's per-role lines beneath it.
   relation for THIS match, the same team-first sort, and the whole row (not just the name)
   opens their history. The header states a real **mm:ss elapsed** clock instead of
   a coarse "started 12m ago". The kill feed is now labelled **Kill feed** (not the bare
-  "Recent") with its own **Hide** link, and a dim hint appears under the tally when it's off
+  "Recent") with its own **Turn off** button, and a dim hint appears under the tally when it's off
   with a **turn on** link back. Outside the screen: a green dot appears on the nav item while
   a match is running, joined by a small **kills chip** ("3–4", your team – the enemy) once both
   sides' deaths have been reported; the Overview header shows a **"Live · `<map>` ·
@@ -110,10 +110,14 @@ account's per-role lines beneath it.
   match →**, and **Grade it on Review →** when it's still ungraded. A match GEP delivered
   with no result at all reads **"The game didn't report a win or loss for this one"** with
   a **Set result on Review →** link instead.
-  Below the scoreboard, **kills, damage, healing and true damage totalled per team** — the side ahead on each line
+  **Arrange it your way:** every tile (Team totals, Scoreboard, Briefing, Players you've met, Kill feed)
+  can be dragged by its header, open or closed, and a click on its title closes it to one line; the grip
+  also moves with ↑ and ↓. Order and state are remembered, and **Settings → Appearance → Live screen**
+  offers the same list between matches, with a reset.
+  At the top, **kills, damage, healing and true damage totalled per team** — the side ahead on each line
   (more of each) is the brighter one. **True damage** is a team's damage minus the other team's
   healing (floored at 0): roughly how much of the damage wasn't healed away. All three are read off the game's own scoreboard, so
-  a team's kills line is exactly the sum of the **other** team's **D** column above it and
+  a team's kills line is exactly the sum of the **other** team's **D** column and
   they remain when the kill feed is off. Rows are ordered the way the game orders them: your
   team first, then tank, both DPS, both supports (the same ordering the stored match detail uses).
   **Players downed, not eliminations**: one death can credit up to five eliminations, so a team's

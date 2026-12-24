@@ -2233,6 +2233,100 @@ table.data tbody tr:focus-visible {
   letter-spacing: 0.05em;
 }
 
+/* Drag to reorder (components/sortable.ts). */
+.sortable {
+  position: relative;
+}
+[data-sort-handle] {
+  cursor: grab;
+  user-select: none;
+  touch-action: none;
+}
+.is-dragging {
+  position: relative;
+  z-index: 5;
+  box-shadow: var(--shadow-lg);
+}
+.is-dragging [data-sort-handle],
+.is-dragging [data-sort-handle] button {
+  cursor: grabbing;
+}
+.sort-grip {
+  flex: none;
+  width: 28px;
+  height: 32px;
+  border: none;
+  border-radius: var(--r-sm);
+  background: transparent;
+  color: var(--muted);
+  font-size: var(--fs-heading);
+  cursor: grab;
+}
+.sort-grip:hover {
+  color: var(--text);
+}
+
+/* Live's tiles: grip and title move and fold them, the body sits below. */
+.live-tile {
+  margin-bottom: 14px;
+}
+.live-tile-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin: -6px 0 6px -8px;
+}
+.live-tile.is-folded .live-tile-head {
+  margin-bottom: -6px;
+}
+.live-tile-handle {
+  display: flex;
+  flex: 1 1 auto;
+  align-items: center;
+}
+.live-tile-title {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: 8px;
+  min-height: 32px;
+  padding: 0 4px;
+  border: none;
+  background: transparent;
+  color: var(--text);
+  font: inherit;
+  font-size: var(--fs-heading);
+  font-weight: 600;
+  text-align: left;
+  cursor: inherit;
+}
+.live-tile-chev {
+  color: var(--muted);
+  font-size: var(--fs-body);
+}
+.live-order-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 6px 0;
+}
+.live-order-row.is-dragging {
+  border-radius: var(--r-sm);
+  background: var(--card);
+}
+.live-order + .hint {
+  margin-top: 10px;
+}
+.live-order-name {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: 6px;
+}
+
 /* Live-match team tally — your team | stat | enemy team, one row per stat.
    A three-column grid so the numbers line up on the centre labels regardless of
    how wide they get; `fmt` keeps damage/healing to a compact 12.4k form. */

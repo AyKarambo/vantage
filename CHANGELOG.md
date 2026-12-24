@@ -94,7 +94,9 @@ Releases before 0.32.0 predate this file. Their notes are auto-generated per PR 
 - **Heroes** groups your heroes into the ones that help you, the ones that are about even and the ones that cost you.
 - **Maps** shows your five best and five worst maps first. The map trends moved here from Trends.
 - **Matches** has one row above the list: search, a **Filter** button, grouping, and **Columns** (was "Customize view").
-- **Live** shows one "Before you queue" card between games and puts the scoreboard first during a match.
+- **Live** shows one "Before you queue" card between games and starts with the team totals during a match.
+- **Arrange Live your way.** Drag a tile by its header to move it and click its title to close it. Vantage remembers
+  both, and **Settings → Appearance → Live screen** has the same list.
 - **Review** keeps **Skip** on the card; **Delete match** and **Skip this day** are in the ⋯ menus.
 - **Settings** shows one category at a time, with every switch on the right.
 - **Plain numbers.** "points" and "games" are spelled out, dates look the same everywhere, and the text uses fewer sizes and one font.

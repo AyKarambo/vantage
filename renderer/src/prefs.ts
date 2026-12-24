@@ -5,6 +5,7 @@
  */
 import type { DashboardFilters, PlayerRelation } from '../../src/shared/contract';
 import { migrateLegacySeasonDays } from '../../src/core/season';
+import type { LiveTile } from './liveTiles';
 import type { WinrateScheme } from './winrateScheme';
 
 export interface HeroSortPref {
@@ -139,6 +140,10 @@ interface PrefsShape {
   pinnedLogFields: LogFieldKey[];
   /** Review's own pins — the fields that are a step of their own (falls back to {@link pinnedLogFields}). */
   pinnedReviewFields: LogFieldKey[];
+  /** Live's tiles from top to bottom. */
+  liveTileOrder: LiveTile[];
+  /** Live's tiles that are folded to their title. */
+  liveTilesFolded: LiveTile[];
 }
 
 const PREFIX = 'vantagePref.';
