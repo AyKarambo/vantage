@@ -1,35 +1,12 @@
 /**
- * Settings — a category rail on the left (UX board 09) with a search box that
- * understands everyday words ("zoom" finds Text size), General's cards on the
- * right, and Master Data (heroes/maps/seasons) as its own category.
+ * Settings — categories on the left, one category's card on the right (UX board
+ * 09). The search box looks through every category at once and understands
+ * everyday words ("zoom" finds Text size).
  */
-import { h, render } from '../../dom';
+import { h } from '../../dom';
 import { store, type SettingsSection } from '../../store';
 import { viewHead, type ViewContext } from '../view';
-import { generalTab } from './general';
-import { masterDataTab } from './masterData';
-
-type SettingsTab = 'general' | 'masterData';
-
-/**
- * The section rail (W1): every card on the General tab, in reading order —
- * clicking one switches to General (if needed) and scrolls/flashes that card
- * into view, the same idiom Maps' `highlight` param already uses for a map
- * bar. Each `key` must match a `data-settings-section` the card below it
- * carries (`general.ts`).
- */
-const SETTINGS_SECTIONS: ReadonlyArray<{ key: SettingsSection; label: string }> = [
-  { key: 'pro', label: 'Vantage Pro' },
-  { key: 'accounts', label: 'Accounts' },
-  { key: 'quickLog', label: 'Quick Log' },
-  { key: 'coaching', label: 'Coaching' },
-  { key: 'appBehavior', label: 'App behavior' },
-  { key: 'appearance', label: 'Appearance' },
-  { key: 'diagnostics', label: 'Diagnostics' },
-  { key: 'dataStorage', label: 'Data storage' },
-  { key: 'import', label: 'Import' },
-  ...(__DEV_TOOLS__ ? [{ key: 'developer' as const, label: 'Developer' }] : []),
-];
+import { settingsSections } from './general';
 
 /**
  * Everyday words for what the cards call something else — a search for the
@@ -80,102 +57,60 @@ export function settingsSearchTerms(query: string): string[] {
   return [q, ...(SYNONYMS[q] ?? [])];
 }
 
-// Module-level (not per-render) so a same-view remount — e.g. a master-data
-// edit calling store.refresh(), which gives the shell a new data snapshot and
-// re-invokes this view function — doesn't visibly snap the user back to
-// General mid-edit. `onLeftSettings` resets it the moment the user actually
-// navigates elsewhere, so re-entering Settings still always starts on General.
-let activeTab: SettingsTab = 'general';
-let onSettings = false;
-// The deep-link section already revealed for THIS visit (#339). `ViewParams.section`
-// survives every same-route re-render — a toggle's `ctx.refresh()`, a winrate-scheme
-// `store.rerender()` — and re-running the reveal on each one is what yanked the
-// page back up to that card after the shell had restored the scroll position.
-// Reset on leaving Settings, so the next arrival with a section reveals again.
-let revealedSection: SettingsSection | null = null;
+// Module-level (not per-render): a toggle's `ctx.refresh()` rebuilds this view,
+// and the player must stay on the category (and search) they were in.
+const START: SettingsSection = 'accounts';
+let current: SettingsSection = START;
+let query = '';
+// The deep-link section already opened for THIS visit (#339) — `ViewParams.section`
+// survives every same-route re-render and must not pull the player back.
+let openedLink: SettingsSection | null = null;
 store.subscribe((state) => {
   if (state.view !== 'settings') {
-    onSettings = false;
-    revealedSection = null;
+    current = START;
+    query = '';
+    openedLink = null;
   }
 });
 
-/** Scroll a General-tab card into view and flash it (W1) — mirrors Maps' `highlight` idiom, targeted by a stable data attribute instead of text matching. */
-function revealSection(root: HTMLElement, key: SettingsSection): void {
-  setTimeout(() => {
-    const target = root.querySelector<HTMLElement>(`[data-settings-section="${key}"]`);
-    if (!target) return;
-    target.scrollIntoView({ block: 'start' });
-    target.classList.add('is-highlighted');
-    setTimeout(() => target.classList.remove('is-highlighted'), 2400);
-  }, 0);
-}
-
 export function settings(ctx: ViewContext): HTMLElement {
-  if (!onSettings) {
-    activeTab = 'general';
-    onSettings = true;
+  const link = ctx.params.section;
+  if (link && link !== openedLink) {
+    openedLink = current = link;
+    query = '';
   }
 
-  const body = h('div', { class: 'stack settings-body', style: { gap: '18px' } });
-  const railItems: HTMLElement[] = [];
-  const markActive = (el: HTMLElement | null): void => { for (const b of railItems) b.classList.toggle('is-active', b === el); };
-  const draw = (tab: SettingsTab): void => {
-    activeTab = tab;
-    render(body, tab === 'general' ? generalTab(ctx) : masterDataTab(ctx));
-  };
-
-  const railItem = (label: string, onClick: () => void): HTMLElement => {
-    const el = h('button', { class: 'settings-rail-item', on: { click: () => { search.value = ''; markActive(el); onClick(); } } }, label);
-    railItems.push(el);
-    return el;
-  };
-
-  // Search filters General's cards in place: a card stays when its own text,
-  // or a synonym of the query, appears in it.
+  const sections = settingsSections(ctx);
+  const noMatch = h('div', { class: 'hint' });
   const search = h('input', {
-    class: 'vt-input settings-search', type: 'search', placeholder: 'Search settings', 'aria-label': 'Search settings',
+    class: 'vt-input settings-search', type: 'search', placeholder: 'Search settings', 'aria-label': 'Search settings', value: query,
+    on: { input: () => { query = search.value; show(); } },
   }) as HTMLInputElement;
-  const noMatch = h('div', { class: 'hint', style: { display: 'none' } });
-  search.addEventListener('input', () => {
-    if (activeTab !== 'general') draw('general');
-    markActive(null);
-    const terms = settingsSearchTerms(search.value);
+  const items = sections.map(({ key, label }) => h('button', {
+    class: 'settings-rail-item',
+    on: { click: () => { current = key; query = search.value = ''; show(); } },
+  }, label));
+
+  /** With a search, every card it hits; otherwise just the chosen category's. */
+  function show(): void {
+    const terms = settingsSearchTerms(query);
     let shown = 0;
-    // The outermost tagged cards only — Quick Log and Developer sit inside other cards.
-    const cards = [...body.querySelectorAll<HTMLElement>('[data-settings-section]')]
-      .filter((el) => !el.parentElement?.closest('[data-settings-section]'));
-    for (const el of cards) {
-      const text = el.textContent?.toLowerCase() ?? '';
-      const hit = !terms.length || terms.some((t) => text.includes(t));
-      el.style.display = hit ? '' : 'none';
-      if (hit) shown += 1;
-    }
-    noMatch.style.display = terms.length && !shown ? '' : 'none';
-    noMatch.textContent = `Nothing matches “${search.value.trim()}”.`;
-  });
-
-  const rail = h('nav', { class: 'settings-rail', 'aria-label': 'Settings categories' },
-    search,
-    ...SETTINGS_SECTIONS.map(({ key, label }) => railItem(label, () => {
-      if (activeTab !== 'general') draw('general');
-      revealSection(body, key);
-    })),
-    railItem('Master Data', () => draw('masterData')),
-  );
-  draw(activeTab);
-  if (activeTab === 'masterData') markActive(railItems[railItems.length - 1]);
-
-  // A deep link (About/FAQ's cross-links) — General is already the default
-  // tab, so this only needs to reveal the target card. Only on arrival (or a
-  // NEW section), never on a re-render of the same route.
-  if (ctx.params.section && ctx.params.section !== revealedSection) {
-    revealedSection = ctx.params.section;
-    revealSection(body, ctx.params.section);
+    sections.forEach(({ key, label, el }, i) => {
+      const text = `${label} ${el.textContent ?? ''}`.toLowerCase();
+      const visible = terms.length ? terms.some((t) => text.includes(t)) : key === current;
+      el.classList.toggle('hidden', !visible);
+      items[i].classList.toggle('is-active', !terms.length && key === current);
+      if (visible) shown += 1;
+    });
+    noMatch.classList.toggle('hidden', shown > 0);
+    noMatch.textContent = shown ? '' : `Nothing matches “${query.trim()}”.`;
   }
+  show();
 
   return h('div', { class: 'view' },
-    viewHead('Settings', 'Accounts, app behavior, coaching nudges, appearance, diagnostics'),
-    h('div', { class: 'settings-layout' }, rail, h('div', { style: { minWidth: '0' } }, noMatch, body)),
+    viewHead('Settings', 'Changes apply right away'),
+    h('div', { class: 'settings-layout' },
+      h('nav', { class: 'settings-rail', 'aria-label': 'Settings categories' }, search, ...items),
+      h('div', { class: 'stack', style: { minWidth: '0' } }, noMatch, ...sections.map((s) => s.el))),
   );
 }

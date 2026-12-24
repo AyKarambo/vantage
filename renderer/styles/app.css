@@ -1633,27 +1633,27 @@ table.factor-table .num {
   border-radius: 10px;
   font-size: 13px;
 }
-.mental-more > summary {
+.fold > summary {
   cursor: pointer;
   padding: 12px 2px;
   font-size: 13.5px;
   list-style: none;
 }
-.mental-more > summary::before {
+.fold > summary::before {
   content: '▸ ';
   color: var(--muted);
 }
-.mental-more[open] > summary::before {
+.fold[open] > summary::before {
   content: '▾ ';
 }
 /* A fold already is the box — its cards don't draw a second one inside. */
-.mental-more .card {
+.fold .card {
   padding: 0 0 8px;
   background: none;
   border: 0;
   box-shadow: none;
 }
-.mental-more[open] > summary {
+.fold[open] > summary {
   margin-bottom: 8px;
 }
 table.factor-table th,

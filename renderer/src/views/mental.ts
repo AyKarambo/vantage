@@ -43,7 +43,7 @@ export function mental(ctx: ViewContext): HTMLElement {
 function practiceLayout(ctx: ViewContext): HTMLElement {
   const mode = ctx.data.coachingSettings.practiceFocus;
   const more = (title: string, hint: string, ...body: HTMLElement[]): HTMLElement =>
-    h('details', { class: 'mental-more' },
+    h('details', { class: 'fold' },
       h('summary', null, title, ' ', h('span', { class: 'hint' }, hint)),
       h('div', { class: 'stack', style: { gap: '14px' } }, ...body));
   return h('div', { class: 'view' },

@@ -94,7 +94,7 @@
     // A greyed-out button must say why (UX board 10): a tooltip, or a hint
     // right next to it. "Loading…" labels explain themselves.
     if (el.matches('button') && (el.disabled || el.getAttribute('aria-disabled') === 'true') && !el.title && !el.textContent.includes('…')) {
-      const box = el.closest('.toggle-row, .field, .log-save-wrap') ?? el.parentElement;
+      const box = el.closest('.setting-row, .field, .log-save-wrap') ?? el.parentElement;
       const nearHint = box && [...box.querySelectorAll('.hint, .log-save-note, [aria-live]')].some((n) => n.textContent.trim());
       if (!nearHint) add('disabled-no-reason', el, 'greyed out with no tooltip or hint saying why');
     }

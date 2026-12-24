@@ -96,7 +96,7 @@ export function masterDataTab(ctx: ViewContext): HTMLElement {
   paint();
   return card(
     {
-      title: 'Master data',
+      title: 'Heroes, maps, seasons',
       info: 'Heroes, maps and seasons. Edit them here, or pull new heroes and maps from the online source — '
         + 'the OverFast API, a community mirror of Blizzard data. Only the request for the list leaves your machine.',
       actions: updateBtn,
