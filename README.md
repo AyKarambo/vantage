@@ -258,18 +258,13 @@ account's per-role lines beneath it.
   size is filled in automatically — new games only, never older history). Local, GEP-only,
   never exported. Players are matched on the name before the `#`, so two BattleTags
   sharing a name fold into one row, flagged with a ⚠.
-- **Maps** — winrate by game mode, then every map ranked best → worst; a **±SR** column/figure
-  (a mode card's value line, and the ranking table) beside the net wins wherever you've logged
-  one — a 3-loss map that cost −60% is a more urgent fix than one that cost −45%, and the data
-  was already there. **Each mode card is clickable** (H4) — filters the ranking below to that
-  mode and scrolls to it, staying in sync with the ranking's own **mode chip row**
-  (`All`/`Control`/`Escort`/…), and states its own **best · worst map** in one line, plus a
-  **close · decisive** round-margin split on Control/Clash/Flashpoint cards, whose score is an
-  actual round tally (H9). The old fixed
-  3-game floor is now a **min. games** chip row (`1+ · 3+ · 5+`, same pattern as Heroes/Players),
-  the subtitle says how many maps that floor is hiding, and the ranking's **Table** view gains a
-  **Mode** column. Rows stay one bar each — which maps are getting better or worse lives on
-  **Trends › Maps** (*Map form*). Games without a recorded map ('Unknown') never show up as a
+- **Maps** — winrate by game mode, then your **five best and five worst maps** (**Show all** lists
+  every one), then **Getting better or worse?**: every map with 6+ games, its recent half against its
+  earlier half — click one for its winrate over time and its record per season. Each mode card
+  states its own best and worst map and is **clickable**: it narrows the ranking to that mode,
+  clicking it again brings every mode back. How many games a map needs is a choice in the ranking's
+  header (1, 3 or 5), and the **Table** view adds mode, net wins, rank change and your rating.
+  Games without a recorded map ('Unknown') never show up as a
   game mode, here or on Trends. A cross-link from anywhere else in the app (the Overview scatter,
   a Focus row, a hero drawer's By-map rows, the palette) always lands on the map it points at now,
   even if it's below the current floor or outside the current mode filter — that filter state is
@@ -337,11 +332,9 @@ account's per-role lines beneath it.
   one game, F6) plus **when-you-tilt triggers** — by time of day, right after a loss vs
   a win, and by map — flag counts with leavers split by team, and a **break-reminder setting**
   (on/off + loss threshold) that fires a tray notification after N consecutive losses.
-- **Trends** — split into four tabs (remembered between visits): **Progress** (rank, winrate
-  over time, by season), **Maps** (by game mode, close games, and **Map form** — every map with
-  6+ games, its recent half vs its earlier half, listed as *getting better* / *getting worse*;
-  click one to open it on Maps), **Lineup** (role, account, solo vs grouped) and **Patterns**
-  (time of day, game # in session, game length). **Rank over time** leads Progress: one line per tracked (account, role)
+- **Trends** — split into three tabs (remembered between visits): **Progress** (rank, winrate
+  over time, by season), **Lineup** (role, account, solo vs grouped) and **Patterns**
+  (time of day, game # in session, game length, close games). **Rank over time** leads Progress: one line per tracked (account, role)
   you have a rank anchor for, plotted by real date so a stretch with no known rank (an open
   placement run, a pre-reset match) shows as a real gap rather than a guessed interpolation; a
   hollow point marks a reconstructed (rather than recorded or replayed) rank, and a small diamond

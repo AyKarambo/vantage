@@ -1201,50 +1201,6 @@ table.data tbody tr:focus-visible {
   border: 0;
 }
 
-/* Donut ---------------------------------------------------------------------- */
-.donut-wrap {
-  position: relative;
-  display: flex;
-  align-items: center;
-  gap: 26px;
-  flex-wrap: wrap;
-}
-.donut-box {
-  position: relative;
-  flex: 0 0 auto;
-}
-.donut-center {
-  position: absolute;
-  inset: 0;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  pointer-events: none;
-}
-.donut-center-val {
-  font-family: var(--font-mono);
-  font-size: 22px;
-  font-weight: 600;
-}
-.donut-center-lbl {
-  font-size: 11px;
-  color: var(--muted-2);
-  text-transform: uppercase;
-  letter-spacing: 0.1em;
-}
-.donut-legend {
-  flex: 1;
-  min-width: 220px;
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 6px 20px;
-}
-.donut-legend .legend-item {
-  font-size: 11.5px;
-  color: var(--text-2);
-}
-
 /* Activity heatmap (GitHub-style) -------------------------------------------
    Fluid: the week columns share the card's width (minmax(0, 1fr)) and every
    cell is square (aspect-ratio), so a 13-week window always fits its card
