@@ -87,6 +87,8 @@ Releases before 0.32.0 predate this file. Their notes are auto-generated per PR 
 - **Every screen is calmer.** Each one starts with what matters most; the rest is one click away.
 - **Targets** is a list with aligned columns: how often you hit a target and what that does to your winrate.
 - **Mental** starts with whether you did what you planned, then the three things that cost you most.
+- **Focus** ranks what costs you the most games on the left and explains the one you pick on the right.
+- **Readiness trend** is one clear line across the whole card.
 - **Heroes** groups your heroes into the ones that help you, the ones that are about even and the ones that cost you.
 - **Maps** shows your five best and five worst maps first. The map trends moved here from Trends.
 - **Matches** has one row above the list: search, a **Filter** button, grouping, and **Columns** (was "Customize view").

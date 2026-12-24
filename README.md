@@ -287,15 +287,15 @@ account's per-role lines beneath it.
   Matches), and recent games that open straight into that match's detail page.
 - **Focus** — the "what to work on" hub: your net-losing **roles, heroes and maps** in one
   list ranked by a sample-aware deficit — so a real, well-evidenced weakness outranks a
-  same-sized but noisy small sample. The **three costliest** lead as cards, each with a concrete
-  next step for its kind (a role: see which heroes and maps drag it down; a hero: warm up and
-  watch a replay; a map: run it in a custom game) and a full-size **Track as target**; the rest
-  follow as a quiet "Also costing you" list. Every entry carries a trend readout
+  same-sized but noisy small sample. The list on the left shows how much each one costs you as a
+  bar; the panel on the right holds the one you picked (the costliest to start with), with a
+  concrete next step for its kind (a role: see which heroes and maps drag it down; a hero: warm
+  up and watch a replay; a map: run it in a custom game) and **Track as target**. It carries a trend readout
   (improving/declining, with the point delta in whole points), the net SR swing beside the net wins when
   you've logged one, and — once you track it as a target — the winrate movement since you
-  flagged it; a map row also shows its top heroes' own W-L and an "Out of pool" tag if it's
-  outside the current competitive rotation. A hero row opens that
-  hero's drawer, a role row opens Trends scoped to it, and **Track as target** opens a small
+  flagged it; a map also shows its top heroes' own W-L and says "out of pool" if it's
+  outside the current competitive rotation. Buttons lead on to the games, the hero's drawer or
+  Trends scoped to the role, and **Track as target** opens a small
   popover explaining what it creates before pre-filling the builder's hero/role/map scope, not
   just the name — and links back to a target scoped that way directly, not just by matching
   its name.
@@ -399,9 +399,9 @@ account's per-role lines beneath it.
   (a signal's colour reads off the actual verdict, not its severity alone, so a genuinely-fired but
   score-offset load streak reads amber under a green band, not the same red a real "loaded" verdict
   gets, and "Steady"/"Fresh" headlines say so explicitly when a load signal still fired), a rest
-  recommendation, and the trend (faint per-day game columns, a hollow dot for a day you didn't play,
+  recommendation, and the trend (one line, a day's games on hover, a hollow dot for a day you didn't play,
   and dashed lines at the actual fresh/loaded cuts instead of a plain 0/50/100 grid) — every card
-  deep-links its own wiki article via a **"?"**. The verdict is **regime-aware**: a ⚡ stats / ⚡◎ hybrid / ◎
+  is explained behind the one **Help** button. The verdict is **regime-aware**: a ⚡ stats / ⚡◎ hybrid / ◎
   manual badge shows how much of the read rests on live match stats vs your own logs, blending
   continuously as coverage rises or falls (a patch-day GEP outage eases it toward manual and back —
   missing stats are never counted against you). On manual logs alone (today's norm, pending Overwolf

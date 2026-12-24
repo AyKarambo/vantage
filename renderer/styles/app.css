@@ -654,6 +654,10 @@
 .scatter-wrap {
   max-width: 960px;
 }
+/* Draws itself at the measured width, so it can fill the card. */
+.chart-wrap.chart-wrap--full {
+  max-width: none;
+}
 
 /* Overview ------------------------------------------------------------------ */
 
@@ -1956,52 +1960,101 @@ table.factor-table td.num {
   max-width: 760px;
 }
 
-/* Focus (UX board 08): the three costliest things as cards, then a quiet list. */
-.focus-top {
+/* Focus: the ranking on the left, the picked entry on the right. */
+.card.focus-card {
+  padding: 0;
+}
+.focus-split {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
-  gap: 12px;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr);
 }
-.focus-card {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 8px;
+.focus-list {
+  padding: 10px;
+  border-right: 1px solid var(--border);
 }
-.focus-card-kicker {
-  display: flex;
+.focus-detail {
+  padding: 22px 24px;
+}
+.focus-row {
+  display: grid;
+  grid-template-columns: 22px minmax(0, 1fr) auto;
+  column-gap: 10px;
+  row-gap: 8px;
   align-items: center;
-  gap: 8px;
-  font-size: var(--fs-caption);
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
+  width: 100%;
+  padding: 11px 12px;
+  border: none;
+  border-radius: var(--r-md);
+  background: transparent;
+  color: var(--text);
+  font: inherit;
+  font-size: var(--fs-body);
+  text-align: left;
+  cursor: pointer;
+}
+.focus-row:hover {
+  background: var(--surface-2);
+}
+.focus-row.is-on {
+  background: var(--accent-soft-2);
+}
+.focus-row-place {
   color: var(--muted);
 }
-.focus-card-place {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 22px;
-  height: 22px;
-  border-radius: 50%;
-  background: var(--accent-soft-2);
-  color: var(--accent-text);
-  font-weight: 700;
-  letter-spacing: 0;
+.focus-row-name {
+  font-weight: 600;
 }
-.focus-card-name {
+.focus-row-kind {
+  display: inline-block;
+  margin-left: 8px;
+  font-size: var(--fs-caption);
+  font-weight: 400;
+  color: var(--muted);
+}
+.focus-row-cost {
+  color: var(--loss-text);
+}
+.focus-row-bar {
+  grid-column: 2 / -1;
+  height: 4px;
+  border-radius: 2px;
+  background: var(--surface-3);
+  overflow: hidden;
+}
+.focus-row-bar > span {
+  display: block;
+  height: 100%;
+  border-radius: 2px;
+  background: var(--loss);
+}
+.focus-kicker {
+  font-size: var(--fs-caption);
+  color: var(--muted);
+}
+.focus-name {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 4px;
   font-size: var(--fs-display);
   font-weight: 600;
 }
-.focus-card-name .row-name {
-  font-size: var(--fs-display) !important;
-}
-.focus-card-cost {
-  font-size: var(--fs-heading);
-}
-.focus-card-step {
+.focus-step {
   line-height: 1.5;
-  flex: 1;
+}
+.focus-heroes {
+  display: grid;
+  gap: 6px;
+  max-width: 260px;
+}
+.focus-hero {
+  display: flex;
+  justify-content: space-between;
+}
+.focus-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
 }
 
 /* Readiness (UX board 07): one ring, one read, the evidence behind "Why …?". */
