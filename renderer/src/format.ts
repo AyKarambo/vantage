@@ -45,21 +45,17 @@ export const int = (n: number): string => Math.round(n).toLocaleString('en-US');
  * hyphen-minus a bare template string gives you) — Mental and the readiness
  * wiki hand-wrote U+2212 already; this is the one place every other signed
  * number in the app should come from, so a column never mixes both glyphs at
- * two widths in the mono font (K7).
+ * two widths (K7).
  */
 export const signed = (n: number): string => (n > 0 ? `+${n}` : n < 0 ? `−${Math.abs(n)}` : '0');
 
 /**
- * games(8) → "8 games"; games(1) → "1 game". The long form, for prose and
- * column headers — see {@link gamesShort} for the compact chart-label form.
+ * games(8) → "8 games"; games(1) → "1 game" — in prose, labels and tooltips.
  * K7: this quantity used to be spelled five different ways across the app
  * ('8g', '8 games', a bare 'G' header, 'Games together', 'Games' vs 'Rtg'
  * casing) — reach for one of these two instead of a template string.
  */
 export const games = (n: number): string => `${int(n)} game${n === 1 ? '' : 's'}`;
-
-/** gamesShort(8) → "8g" — chart labels and tooltips ONLY; prose wants {@link games}. */
-export const gamesShort = (n: number): string => `${int(n)}g`;
 
 /** duration(125) → "2h 5m"; duration(45) → "45m" — minutes to a compact hour+minute label (H5's Heroes Time column). */
 export const duration = (minutes: number): string => {
@@ -85,10 +81,7 @@ export const net = (n: number): string =>
 export const winrateVerdict = (winrate: number): string =>
   ({ win: 'Winning more than you lose', loss: 'Losing more than you win', mid: 'About even' })[wrState(winrate)];
 
-/** pts(18) → "+18 pts"; pts(-24) → "−24 pts" — a winrate-point delta (Mental's cost cards, target lift). */
-export const pts = (n: number): string => `${signed(n)} pts`;
-
-/** points(18) → "+18 points" — {@link pts} spelled out, for prose and table cells. */
+/** points(18) → "+18 points"; points(-24) → "−24 points" — a winrate-point delta. */
 export const points = (n: number): string => `${signed(n)} point${Math.abs(n) === 1 ? '' : 's'}`;
 
 /** ratio(0.76) → "0.76×" — always one decimal, the multiplier form used for load-vs-baseline reads. */
@@ -111,6 +104,17 @@ export const rankLabel = rankLabelOf;
 
 const DAY = 86400000;
 
+/**
+ * The app's one short date: "Dec 22", with the year only when it isn't this one.
+ * Takes a timestamp or a local `YYYY-MM-DD` day key; other text comes back as is.
+ */
+export function shortDate(when: number | string): string {
+  const d = new Date(typeof when === 'string' ? `${when}T12:00:00` : when);
+  if (Number.isNaN(d.getTime())) return String(when);
+  const year = d.getFullYear() === new Date().getFullYear() ? undefined : 'numeric' as const;
+  return d.toLocaleDateString(undefined, { month: 'short', day: 'numeric', year });
+}
+
 /** Short relative time: "just now", "3h", "2d", or a date. */
 export function relTime(ts: number, now = Date.now()): string {
   const diff = now - ts;
@@ -118,7 +122,7 @@ export function relTime(ts: number, now = Date.now()): string {
   if (diff < 3600000) return `${Math.floor(diff / 60000)}m`;
   if (diff < DAY) return `${Math.floor(diff / 3600000)}h`;
   if (diff < 7 * DAY) return `${Math.floor(diff / DAY)}d`;
-  return new Date(ts).toLocaleDateString(undefined, { month: 'short', day: 'numeric' });
+  return shortDate(ts);
 }
 
 /**

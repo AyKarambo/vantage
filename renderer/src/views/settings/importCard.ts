@@ -97,7 +97,7 @@ export function importCard(): HTMLElement {
 
   function confirmRemove(): void {
     openModal((close) => h('div', { class: 'stack', style: { gap: '14px', padding: '18px', width: '420px', maxWidth: '92vw' } },
-      h('div', { style: { fontSize: '15px', fontWeight: '600' } }, 'Remove imported matches?'),
+      h('div', { style: { fontSize: 'var(--fs-heading)', fontWeight: '600' } }, 'Remove imported matches?'),
       h('div', { class: 'hint' },
         `This deletes the ${count} match${count === 1 ? '' : 'es'} imported from a file. Live-tracked, hand-logged, ` +
         'and Notion-imported matches stay untouched — re-import the file any time to bring them back.'),
@@ -124,7 +124,7 @@ export function importCard(): HTMLElement {
     return h('div', { class: 'stack', style: { gap: '8px', marginTop: '2px' } },
       toggle,
       h('div', { class: 'hint' }, 'A Vantage import file is JSON with this shape:'),
-      h('pre', { class: 'mono u-dim', style: { fontSize: '11px', whiteSpace: 'pre-wrap', wordBreak: 'break-word', margin: '0' } }, IMPORT_FORMAT),
+      h('pre', { class: 'mono u-dim', style: { fontSize: 'var(--fs-caption)', whiteSpace: 'pre-wrap', wordBreak: 'break-word', margin: '0' } }, IMPORT_FORMAT),
       h('div', { class: 'hint' },
         'Each game needs matchId, timestamp (epoch ms), map, and result (Win / Loss / Draw). ' +
         'account, role, and gameType default to the envelope account, "tank", and "Competitive". ' +

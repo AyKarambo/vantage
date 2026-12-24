@@ -84,6 +84,16 @@ Releases before 0.32.0 predate this file. Their notes are auto-generated per PR 
 
 ### Changed
 
+- **Every screen is calmer.** Each one starts with what matters most; the rest is one click away.
+- **Targets** is a list with aligned columns: how often you hit a target and what that does to your winrate.
+- **Mental** starts with whether you did what you planned, then the three things that cost you most.
+- **Heroes** groups your heroes into the ones that help you, the ones that are about even and the ones that cost you.
+- **Maps** shows your five best and five worst maps first. The map trends moved here from Trends.
+- **Matches** has one row above the list: search, a **Filter** button, grouping, and **Columns** (was "Customize view").
+- **Live** shows one "Before you queue" card between games and puts the scoreboard first during a match.
+- **Review** keeps **Skip** on the card; **Delete match** and **Skip this day** are in the ⋯ menus.
+- **Settings** shows one category at a time, with every switch on the right.
+- **Plain numbers.** "points" and "games" are spelled out, dates look the same everywhere, and the text uses fewer sizes and one font.
 - **Sombra is a support.** The hero list and pickers now show Sombra under Support, matching what the game
   reports since Season 6.
 - **Grading a target is three big buttons.** Hit, Partial and Missed sit under the target's name across the whole

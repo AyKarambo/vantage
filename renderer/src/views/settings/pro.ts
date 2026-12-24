@@ -47,10 +47,10 @@ export function proCard(ctx: ViewContext): HTMLElement {
     ),
     purchaseHint(access),
     access.source === 'simulated'
-      ? h('div', { class: 'hint mono', style: { marginTop: '8px' } }, 'Simulated via OW_PRO_SIMULATE (dev)')
+      ? h('div', { class: 'hint num', style: { marginTop: '8px' } }, 'Simulated via OW_PRO_SIMULATE (dev)')
       : null,
     access.source === 'developer'
-      ? h('div', { class: 'hint mono', style: { marginTop: '8px' } }, 'Activated by developer key')
+      ? h('div', { class: 'hint num', style: { marginTop: '8px' } }, 'Activated by developer key')
       : null,
   );
 }

@@ -18,17 +18,17 @@ export function openUpdatePreview(preview: UpdatePreview, onApplied: (d: MasterD
     const checkRow = (text: string, sel: { hero?: HeroEntry; map?: MapEntry }): HTMLElement => {
       const cb = h('input', { type: 'checkbox', checked: 'checked' }) as HTMLInputElement;
       picks.push({ cb, ...sel });
-      return h('label', { style: { display: 'flex', gap: '8px', alignItems: 'center', fontSize: '13px' } }, cb, h('span', null, text));
+      return h('label', { style: { display: 'flex', gap: '8px', alignItems: 'center', fontSize: 'var(--fs-body)' } }, cb, h('span', null, text));
     };
 
     const groups: Node[] = [];
     if (preview.heroes.additions.length || preview.heroes.changes.length) {
-      groups.push(h('div', { style: { fontWeight: '600', fontSize: '13px', marginTop: '4px' } }, 'Heroes'));
+      groups.push(h('div', { style: { fontWeight: '600', fontSize: 'var(--fs-body)', marginTop: '4px' } }, 'Heroes'));
       for (const hentry of preview.heroes.additions) groups.push(checkRow(`+ ${hentry.name} · ${hentry.role}`, { hero: hentry }));
       for (const c of preview.heroes.changes) groups.push(checkRow(`~ ${c.to.name}: ${c.from.role} → ${c.to.role}`, { hero: c.to }));
     }
     if (preview.maps.additions.length || preview.maps.changes.length) {
-      groups.push(h('div', { style: { fontWeight: '600', fontSize: '13px', marginTop: '4px' } }, 'Maps'));
+      groups.push(h('div', { style: { fontWeight: '600', fontSize: 'var(--fs-body)', marginTop: '4px' } }, 'Maps'));
       for (const m of preview.maps.additions) groups.push(checkRow(`+ ${m.name} · ${m.mode}`, { map: m }));
       for (const c of preview.maps.changes) groups.push(checkRow(`~ ${c.to.name}: ${c.from.mode} → ${c.to.mode}`, { map: c.to }));
     }
@@ -45,7 +45,7 @@ export function openUpdatePreview(preview: UpdatePreview, onApplied: (d: MasterD
     };
 
     return h('div', { class: 'stack', style: { gap: '12px', padding: '18px', width: '460px', maxWidth: '92vw' } },
-      h('div', { style: { fontSize: '15px', fontWeight: '600' } }, 'Master data update'),
+      h('div', { style: { fontSize: 'var(--fs-heading)', fontWeight: '600' } }, 'Master data update'),
       h('div', { class: 'hint' }, 'New and changed entries from the online source. Untick anything you don’t want, then Accept.'),
       h('div', { class: 'stack', style: { gap: '6px', maxHeight: '46vh', overflowY: 'auto' } }, ...groups),
       h('div', { style: { display: 'flex', gap: '10px', marginTop: '4px' } },

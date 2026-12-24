@@ -192,7 +192,7 @@ export function logViewer(_ctx: ViewContext): HTMLElement {
   };
   drawScope();
 
-  const countHost = h('span', { class: 'u-dim', style: { fontSize: '11px' } });
+  const countHost = h('span', { class: 'u-dim', style: { fontSize: 'var(--fs-caption)' } });
   const drawCount = (): void => {
     countHost.textContent = `${visibleEntries().length} of ${entries.length} shown`;
   };

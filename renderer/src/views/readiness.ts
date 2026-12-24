@@ -136,9 +136,9 @@ function subscoreTile(label: string, sub: ReadinessSubscore, bounds: { min: numb
       h('div', { style: { position: 'absolute', left: `${zeroPct}%`, top: '0', bottom: '0', width: '1px', background: 'var(--border)' } }),
       h('div', { class: 'track-fill', style: { position: 'absolute', left: `${left}%`, width: `${width}%`, top: '0', bottom: '0', background: color } }),
     ),
-    h('div', { class: 'hint', style: { marginTop: '4px', fontSize: '11px' } },
+    h('div', { class: 'hint', style: { marginTop: '4px', fontSize: 'var(--fs-caption)' } },
       !sub.available ? (note ?? 'no usable data yet') : note ?? ''),
-    h('div', { class: 'u-dim', style: { fontSize: '11px', marginTop: '2px' } }, `${fmtBound(min)} … ${fmtBound(max)}`),
+    h('div', { class: 'u-dim', style: { fontSize: 'var(--fs-caption)', marginTop: '2px' } }, `${fmtBound(min)} … ${fmtBound(max)}`),
   );
 }
 
@@ -235,7 +235,7 @@ function scoreRing(score: number | null, meta: { label: string; color: string })
   if (filled > 0) svg.append(circle(meta.color, `${filled * C} ${C}`));
   return h('div', { class: 'readiness-ring', role: 'img', 'aria-label': score === null ? meta.label : `Readiness ${score} — ${meta.label}` },
     svg,
-    h('span', { class: 'readiness-ring-value mono', style: { color: score === null ? 'var(--muted)' : meta.color } }, score === null ? '–' : String(score)),
+    h('span', { class: 'readiness-ring-value num', style: { color: score === null ? 'var(--muted)' : meta.color } }, score === null ? '–' : String(score)),
   );
 }
 
@@ -244,7 +244,7 @@ function openWhyPanel(ctx: ViewContext): void {
   const r = ctx.data.readiness;
   const regime = REGIME_META[r.regime];
   openDrawer(() => h('div', { class: 'stack', style: { gap: '14px' } },
-    h('div', { class: 'card-title', style: { fontSize: '16px' } }, r.score !== null && r.confidence !== 'low' ? `Why ${r.score}?` : 'Why this read?'),
+    h('div', { class: 'card-title', style: { fontSize: 'var(--fs-heading)' } }, r.score !== null && r.confidence !== 'low' ? `Why ${r.score}?` : 'Why this read?'),
     showRegime(r.band) ? h('div', null, badge(regime.label, regime.kind)) : null,
     whyCard(ctx, r),
     subscoresCard(ctx),
@@ -280,7 +280,7 @@ function whyCard(ctx: ViewContext, r: ReadinessSummary): HTMLElement {
       ? h('div', { class: 'stack', style: { gap: '8px', marginTop: '4px' } },
           ...r.signals.map((s) => h('div', { style: { display: 'flex', alignItems: 'center', gap: '8px' } },
             h('span', { style: { width: '8px', height: '8px', borderRadius: '50%', background: sevColor(s.severity, r.band), flex: '0 0 auto' } }),
-            h('span', { style: { fontSize: '12.5px' } }, s.label),
+            h('span', { style: { fontSize: 'var(--fs-body)' } }, s.label),
           )))
       : h('div', { class: 'hint', style: { marginTop: '4px' } },
           r.band === 'insufficient-data'

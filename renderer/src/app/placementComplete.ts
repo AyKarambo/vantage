@@ -64,7 +64,7 @@ export function openPlacementComplete(opts: {
     };
 
     return h('div', { class: 'stack', style: { gap: '14px', padding: '18px', width: '440px', maxWidth: '92vw' } },
-      h('div', { style: { fontSize: '15px', fontWeight: '600' } },
+      h('div', { style: { fontSize: 'var(--fs-heading)', fontWeight: '600' } },
         `Placements complete — ${roleLabel(role)} on ${account}`),
       h('div', { class: 'hint' },
         'Enter the rank Overwatch is showing you right now — not a prediction. If you have played more on this ' +

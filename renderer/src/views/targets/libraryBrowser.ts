@@ -179,7 +179,7 @@ function libraryEntry(
     on: { click: () => customizeEntry(entry) },
   },
     h('div', { style: { display: 'flex', alignItems: 'center', gap: '7px' } },
-      h('span', { style: { fontWeight: '600', fontSize: '13px' } }, entry.name),
+      h('span', { style: { fontWeight: '600', fontSize: 'var(--fs-body)' } }, entry.name),
       entry.role !== 'All Roles' ? badge(entry.role, 'manual') : null,
       entry.mode === 'measured' ? badge('Measured', 'auto') : null,
     ),

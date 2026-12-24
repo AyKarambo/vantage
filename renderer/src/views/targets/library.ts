@@ -103,8 +103,8 @@ function archivedSection(list: TargetSummary[], ctx: ViewContext): HTMLElement {
     ...list.map((t) =>
       h('div', { style: { display: 'flex', alignItems: 'center', gap: '10px', padding: '7px 0' } },
         h('div', { class: 'row-main', style: { minWidth: '0' } },
-          h('div', { class: 'u-muted', style: { fontSize: '13px' } }, t.name),
-          h('div', { class: 'mono u-dim', style: { fontSize: '11px', marginTop: '2px' } }, t.rule),
+          h('div', { class: 'u-muted', style: { fontSize: 'var(--fs-body)' } }, t.name),
+          h('div', { class: 'num u-dim', style: { fontSize: 'var(--fs-caption)', marginTop: '2px' } }, t.rule),
         ),
         button('Restore', {
           variant: 'ghost',

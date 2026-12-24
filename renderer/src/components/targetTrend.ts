@@ -64,12 +64,12 @@ export function targetTrend(curve: TargetLearningCurve): HTMLElement {
     },
   },
     h('div', { style: { display: 'flex', alignItems: 'baseline', justifyContent: 'space-between', gap: '10px' } },
-      h('div', { style: { fontFamily: 'var(--font-head)', fontSize: '13px', fontWeight: '600' } }, HEADER),
+      h('div', { style: { fontFamily: 'var(--font-head)', fontSize: 'var(--fs-body)', fontWeight: '600' } }, HEADER),
       // Local-only affordance: opening the guide drawer is modal and never notifies
       // the store, so no re-render can land mid-click (the mid-press swallow, PR #36).
       inlineLink('? How to read this', {
         title: 'How to read this chart',
-        style: { fontSize: '11.5px', flex: '0 0 auto', whiteSpace: 'nowrap' },
+        style: { fontSize: 'var(--fs-caption)', flex: '0 0 auto', whiteSpace: 'nowrap' },
         onClick: () => openFocusTrendGuide(),
       }),
     ),
@@ -85,7 +85,7 @@ export function targetTrend(curve: TargetLearningCurve): HTMLElement {
           style: {
             marginTop: '10px', padding: '8px 10px', borderRadius: 'var(--r-sm)',
             background: 'var(--surface-3, rgba(255,255,255,0.04))', borderLeft: `2px solid ${PALETTE.mid}`,
-            color: PALETTE.mid, fontSize: '11.5px', lineHeight: '1.5', fontWeight: '500',
+            color: PALETTE.mid, fontSize: 'var(--fs-caption)', lineHeight: '1.5', fontWeight: '500',
           },
         }, `You’re hitting the target more often lately${curve.execCurrent != null ? ` (${pct(curve.execCurrent)})` : ''} — execution is climbing before winrate does. That’s the sign practice is landing; keep going.`)
       : null,
@@ -99,6 +99,6 @@ export function targetTrend(curve: TargetLearningCurve): HTMLElement {
         learningCurveChart(curve),
       ),
     ),
-    h('div', { class: 'hint', style: { marginTop: '10px', lineHeight: '1.5', fontSize: '11px' } }, FOOTNOTE),
+    h('div', { class: 'hint', style: { marginTop: '10px', lineHeight: '1.5', fontSize: 'var(--fs-caption)' } }, FOOTNOTE),
   );
 }

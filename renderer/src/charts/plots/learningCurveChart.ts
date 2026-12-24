@@ -13,7 +13,7 @@
 import { h } from '../../dom';
 import type { LearningCurvePoint, TargetLearningCurve } from '../../../../src/shared/contract';
 import { MIN_RENDER, MIN_VERDICT, ROLL_WINDOW } from '../../../../src/core/targets';
-import { pct } from '../../format';
+import { pct, shortDate } from '../../format';
 import { PALETTE } from '../../theme';
 import { svgEl, svgRoot, svgText } from '../svg';
 import { tooltipLayer } from '../tooltip';
@@ -38,10 +38,6 @@ interface Plotted {
   yHi: number;
   yLo: number;
 }
-
-/** Short "Mon D" date for the hover tooltip (calendar date lives here only). */
-const shortDate = (ts: number): string =>
-  new Date(ts).toLocaleDateString(undefined, { month: 'short', day: 'numeric' });
 
 /**
  * The Focus Trend chart. Renders one of three states by how many decided games
@@ -75,7 +71,7 @@ export function learningCurveChart(curve: TargetLearningCurve): HTMLElement {
   for (const g of [0, 0.5, 1]) {
     const y = yFrac(g);
     s.appendChild(svgEl('line', { x1: padL, y1: y, x2: W - padR, y2: y, stroke: PALETTE.grid, 'stroke-dasharray': g === 0.5 ? '4 4' : '0' }));
-    s.appendChild(svgText(padL - 6, y + 4, `${Math.round(g * 100)}%`, { anchor: 'end', mono: true, fill: PALETTE.dim }));
+    s.appendChild(svgText(padL - 6, y + 4, `${Math.round(g * 100)}%`, { anchor: 'end', fill: PALETTE.dim }));
   }
 
   // 2. Baseline reference — neutral cyan dashed line at your pre-flag winrate.
@@ -269,7 +265,7 @@ export const LEARNING_CURVE_COLUMNS: ChartTableColumn[] = [
 export function learningCurveRows(curve: TargetLearningCurve): ChartTableRow[] {
   return curve.points.map((p) => ({
     game: p.index,
-    date: new Date(p.timestamp).toISOString().slice(0, 10),
+    date: shortDate(p.timestamp),
     result: p.result,
     grade: p.grade ?? '–',
     roll: p.roll != null ? pct(p.roll) : '–',

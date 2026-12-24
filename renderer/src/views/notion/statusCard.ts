@@ -41,7 +41,7 @@ export function statusCard(s: NotionStatus | null): HTMLElement {
         dot('var(--dim)'),
         h('div', { class: 'row-main' },
           h('div', { class: 'row-name' }, 'Can’t verify database'),
-          h('div', { class: 'u-dim', style: { fontSize: '11.5px', marginTop: '2px' } }, s.transportError),
+          h('div', { class: 'u-dim', style: { fontSize: 'var(--fs-caption)', marginTop: '2px' } }, s.transportError),
         ),
       ),
     );
@@ -53,7 +53,7 @@ export function statusCard(s: NotionStatus | null): HTMLElement {
         dot('var(--loss)'),
         h('div', { class: 'row-main' },
           h('div', { class: 'row-name', style: { color: 'var(--loss-text)' } }, 'Database shape mismatch'),
-          h('div', { class: 'u-dim', style: { fontSize: '11.5px', marginTop: '2px' } },
+          h('div', { class: 'u-dim', style: { fontSize: 'var(--fs-caption)', marginTop: '2px' } },
             s.shapeIssues?.length ? `Missing: ${s.shapeIssues.join(', ')}` : 'One or more columns don’t match.'),
         ),
       ),
@@ -69,7 +69,7 @@ export function statusCard(s: NotionStatus | null): HTMLElement {
         dot('var(--win)'),
         h('div', { class: 'row-main' },
           h('div', { class: 'row-name', style: { color: 'var(--win-text)' } }, 'Connected to Notion'),
-          h('div', { class: 'u-dim', style: { fontSize: '11.5px', marginTop: '2px' } },
+          h('div', { class: 'u-dim', style: { fontSize: 'var(--fs-caption)', marginTop: '2px' } },
             s.databaseTitle ? `${s.databaseTitle} — ${syncSummary(s)}` : syncSummary(s)),
         ),
         // W6 — the only "open my database" link used to be buried in the tray
@@ -95,7 +95,7 @@ export function statusCard(s: NotionStatus | null): HTMLElement {
       dot('var(--dim)'),
       h('div', { class: 'row-main' },
         h('div', { class: 'row-name' }, 'Not connected'),
-        h('div', { class: 'u-dim', style: { fontSize: '11.5px', marginTop: '2px' } }, reason),
+        h('div', { class: 'u-dim', style: { fontSize: 'var(--fs-caption)', marginTop: '2px' } }, reason),
       ),
     ),
   );

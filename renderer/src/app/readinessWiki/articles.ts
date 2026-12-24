@@ -25,7 +25,7 @@ function bandList(): HTMLElement {
   return h('div', { style: { display: 'flex', flexDirection: 'column', gap: '7px', margin: '4px 0 6px' } },
     ...BANDS.map((b) => h('div', { style: { display: 'flex', alignItems: 'center', gap: '9px' } },
       h('span', { style: { width: '10px', height: '10px', borderRadius: '50%', background: b.color, flex: '0 0 auto' } }),
-      h('span', { style: { fontSize: '12.5px', fontWeight: '600', minWidth: '92px' } }, b.label),
+      h('span', { style: { fontSize: 'var(--fs-body)', fontWeight: '600', minWidth: '92px' } }, b.label),
       h('span', { class: 'hint' }, b.note),
     )),
   );
@@ -65,7 +65,7 @@ export const ARTICLES: WikiArticle[] = [
     blurb: 'The three families that push the score, and their weights.',
     plain: () => h('div', null,
       wikiPara('Three things move your score up or down from a neutral middle:'),
-      h('ul', { style: { margin: '0 0 10px', paddingLeft: '18px', fontSize: '13px', lineHeight: '1.7', color: 'var(--text-2)' } },
+      h('ul', { style: { margin: '0 0 10px', paddingLeft: '18px', fontSize: 'var(--fs-body)', lineHeight: '1.7', color: 'var(--text-2)' } },
         h('li', null, h('b', null, 'Training load'), ' — how much you’re playing and resting.'),
         h('li', null, h('b', null, 'Results vs your usual'), ' — your wins and stats against your own baseline.'),
         h('li', null, h('b', null, 'Self-report'), ' — tilt and how you rate your own play.'),

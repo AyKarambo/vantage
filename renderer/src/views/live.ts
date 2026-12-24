@@ -253,14 +253,14 @@ function briefingCard(p: LiveMatchPayload, ctx: ViewContext): HTMLElement | null
             // all-time record when it's actually narrower.
             h('div', { class: 'row-meta' }, filterScopeCaption(ctx)),
           ),
-          h('span', { class: 'mono', style: { color: wrColor(record.winrate) } },
+          h('span', { class: 'num', style: { color: wrColor(record.winrate) } },
             `${record.wins}W ${record.losses}L · ${pct(record.winrate)}`),
-          h('span', { class: 'u-dim', style: { fontSize: '11px' } }, 'Open map →'),
+          h('span', { class: 'u-dim', style: { fontSize: 'var(--fs-caption)' } }, 'Open map →'),
         )
       : h('div', { class: 'hint' }, `First time on ${p.map} in range.`),
     active.length
       ? h('div', { class: 'stack', style: { gap: '6px', marginTop: '10px' } },
-          h('div', { class: 'u-muted', style: { fontSize: '11px' } }, 'Active targets'),
+          h('div', { class: 'u-muted', style: { fontSize: 'var(--fs-caption)' } }, 'Active targets'),
           ...active.slice(0, 4).map((t) => targetRow(t, ctx)),
         )
       : null,
@@ -349,7 +349,7 @@ function justFinishedCard(p: LiveMatchPayload, ctx: ViewContext): HTMLElement {
           h('div', { class: 'row-meta' }, found.heroes.join(', ') || '—'),
         ),
         found.eliminations !== undefined
-          ? h('span', { class: 'mono u-dim', style: { fontSize: '11px' }, title: 'Eliminations / Assists / Deaths' },
+          ? h('span', { class: 'num u-dim', style: { fontSize: 'var(--fs-caption)' }, title: 'Eliminations / Assists / Deaths' },
               `${found.eliminations}/${found.assists}/${found.deaths}`)
           : null,
       ),
@@ -441,8 +441,8 @@ function targetRow(t: TargetSummary, ctx: ViewContext): HTMLElement {
     style: { padding: '2px 0', cursor: 'pointer' },
     on: { click: () => ctx.navigate('targetDetail', { targetId: t.id }) },
   },
-    h('div', { class: 'row-main', style: { fontSize: '12.5px' } }, t.name),
-    h('span', { class: 'mono', style: { fontSize: '12px' } }, t.attempts ? pct(t.hitRate) : 'New'),
+    h('div', { class: 'row-main', style: { fontSize: 'var(--fs-body)' } }, t.name),
+    h('span', { class: 'num', style: { fontSize: 'var(--fs-body)' } }, t.attempts ? pct(t.hitRate) : 'New'),
   );
 }
 
@@ -515,7 +515,7 @@ function tallyRow(r: TallyRow): Node[] {
   const text = (n: number): string => (r.compact ? fmt(n) : String(n));
   const value = (n: number, tone: string, leads: boolean): HTMLElement =>
     h('div', {
-      class: 'mono live-tally-value',
+      class: 'num live-tally-value',
       style: { color: tone, opacity: leads ? '1' : '0.5', fontWeight: leads ? '600' : '500' },
     }, text(n));
   const yoursLeads = r.yours >= r.theirs;
@@ -567,7 +567,7 @@ function knownPlayersCard(
     const unknownRows = withRelation.filter((x) => x.withYou === undefined);
     const section = (title: string, rows: typeof withRelation): Node[] => rows.length
       ? [
-          h('div', { class: 'review-section-label', style: { fontSize: '11px', marginTop: '10px', marginBottom: '6px' } }, title),
+          h('div', { class: 'review-section-label', style: { fontSize: 'var(--fs-caption)', marginTop: '10px', marginBottom: '6px' } }, title),
           ...rows.map(({ r, withYou }) => playerRow(r, withYou, heroOf.get(r.name), ctx)),
         ]
       : [];
@@ -594,7 +594,7 @@ function playerRow(r: PlayerRecord, withYou: boolean | undefined, currentHero: s
   }
   if (!stats.length) {
     // Met, but never in a game with a decided result and a known team relation.
-    stats.push(h('span', { class: 'u-dim', style: { fontSize: '11.5px' } }, 'no decided games together'));
+    stats.push(h('span', { class: 'u-dim', style: { fontSize: 'var(--fs-caption)' } }, 'no decided games together'));
   }
   // A player you generally LOSE against as the enemy is worth flagging (S7) —
   // "watch out for this one", not a winrate-scheme colour (this is a warning,
@@ -619,11 +619,11 @@ function playerRow(r: PlayerRecord, withYou: boolean | undefined, currentHero: s
     }, withYou === undefined ? '—' : withYou ? RELATION_LABEL.with.short : RELATION_LABEL.against.short),
     h('div', { class: 'row-main', style: { minWidth: '0' } },
       inlineLink(r.name, {
-        style: { fontSize: '13px' },
+        style: { fontSize: 'var(--fs-body)' },
         onClick: () => ctx.navigate('playerHistory', { playerName: r.name }),
       }),
-      h('div', { class: 'u-dim', style: { fontSize: '11px', marginTop: '2px' } }, metaBits.join(' · ')),
-      usualLine ? h('div', { class: 'u-dim', style: { fontSize: '11px', marginTop: '1px' } }, usualLine) : null,
+      h('div', { class: 'u-dim', style: { fontSize: 'var(--fs-caption)', marginTop: '2px' } }, metaBits.join(' · ')),
+      usualLine ? h('div', { class: 'u-dim', style: { fontSize: 'var(--fs-caption)', marginTop: '1px' } }, usualLine) : null,
     ),
     h('div', { style: { display: 'flex', gap: '6px', alignItems: 'center', flexWrap: 'wrap' } }, ...stats),
   );
@@ -635,14 +635,14 @@ function feedCard(p: LiveMatchPayload, setKillFeed: (enabled: boolean) => void):
     h('div', { style: { display: 'flex', justifyContent: 'space-between', alignItems: 'baseline' } },
       h('div', { class: 'review-section-label' }, 'Kill feed'),
       h('button', {
-        class: 'btn btn--ghost', style: { padding: '2px 8px', fontSize: '11px' },
+        class: 'btn btn--ghost', style: { padding: '2px 8px', fontSize: 'var(--fs-caption)' },
         on: { click: () => setKillFeed(false) },
       }, 'Hide'),
     ),
     h('div', { class: 'stack', style: { gap: '4px', marginTop: '4px' } },
       ...p.feed.map((k) => h('div', {
         class: 'u-dim',
-        style: { fontSize: '11.5px', display: 'flex', gap: '6px', alignItems: 'baseline' },
+        style: { fontSize: 'var(--fs-caption)', display: 'flex', gap: '6px', alignItems: 'baseline' },
       },
         h('span', {
           style: {

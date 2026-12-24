@@ -10,7 +10,7 @@
 import { h } from '../dom';
 import type { DashboardData, FocusEntry, FocusProgress } from '../../../src/shared/contract';
 import { MAP_MIN_GAMES, rankFocusAcross } from '../../../src/core/analytics';
-import { games, net, pct, roleLabel, signed } from '../format';
+import { games, net, pct, roleLabel, signed, points, shortDate } from '../format';
 import { wrColor } from '../theme';
 import { button, card, emptyState, unlockHint } from '../components/primitives';
 import { TREND_META } from '../components/trendArrow';
@@ -115,24 +115,24 @@ function focusRow(ctx: ViewContext, e: FocusEntry): HTMLElement {
   return h('div', null,
     h('div', { style: { display: 'flex', alignItems: 'baseline', justifyContent: 'space-between', gap: '10px' } },
       h('div', { style: { display: 'flex', gap: '8px', alignItems: 'baseline', minWidth: '0', flexWrap: 'wrap' } },
-        h('span', { class: 'u-dim', style: { fontSize: '11px', minWidth: '34px' } }, DIMENSION_LABEL[e.dimension]),
+        h('span', { class: 'u-dim', style: { fontSize: 'var(--fs-caption)', minWidth: '34px' } }, DIMENSION_LABEL[e.dimension]),
         entryLink(ctx, e),
         // H1: a map outside the current competitive pool still gets a row
         // (history stays visible) but is flagged rather than treated as a
         // live weakness — practicing it wouldn't move a real queue.
         e.inPool === false ? h('span', { class: 'tag', title: 'Not in the current competitive map pool' }, 'Out of pool') : null,
-        e.dimension === 'map' && e.mode ? h('span', { class: 'u-dim', style: { fontSize: '11px' } }, e.mode) : null,
+        e.dimension === 'map' && e.mode ? h('span', { class: 'u-dim', style: { fontSize: 'var(--fs-caption)' } }, e.mode) : null,
         trendPill(e),
       ),
       h('div', { style: { display: 'flex', gap: '12px', alignItems: 'baseline' } },
-        h('span', { class: 'is-loss mono', style: { fontSize: '13px' } }, net(-e.net)),
+        h('span', { class: 'is-loss num', style: { fontSize: 'var(--fs-body)' } }, net(-e.net)),
         // Net SR (C2) beside net wins — display only, the ranking stays the
         // sample-aware deficit (H1).
         e.srNet !== undefined
-          ? h('span', { class: `mono ${e.srNet >= 0 ? 'is-win' : 'is-loss'}`, style: { fontSize: '11px' } }, `${signed(Math.round(e.srNet))}%`)
+          ? h('span', { class: `num ${e.srNet >= 0 ? 'is-win' : 'is-loss'}`, style: { fontSize: 'var(--fs-caption)' } }, `${signed(Math.round(e.srNet))}%`)
           : null,
-        h('span', { class: 'mono', style: { color: wrColor(e.winrate) } }, pct(e.winrate)),
-        h('span', { class: 'u-dim', style: { fontSize: '11px' } }, games(e.games)),
+        h('span', { class: 'num', style: { color: wrColor(e.winrate) } }, pct(e.winrate)),
+        h('span', { class: 'u-dim', style: { fontSize: 'var(--fs-caption)' } }, games(e.games)),
       ),
     ),
     e.progress ? progressLine(e.progress) : null,
@@ -150,13 +150,13 @@ function entryLink(ctx: ViewContext, e: FocusEntry, withMapsLink = false): HTMLE
     return h('span', { style: { display: 'inline-flex', gap: '8px', alignItems: 'baseline' } },
       inlineLink(e.key, {
         class: 'row-name',
-        style: { fontSize: '13.5px' },
+        style: { fontSize: 'var(--fs-body)' },
         title: `Open your ${e.key} matches`,
         onClick: () => ctx.navigate('matches', { map: e.key }),
       }),
       withMapsLink ? inlineLink('↗ Maps', {
         class: 'u-dim',
-        style: { fontSize: '11px' },
+        style: { fontSize: 'var(--fs-caption)' },
         title: `See ${e.key} on the Maps ranking`,
         onClick: () => ctx.navigate('maps', { highlight: e.key }),
       }) : null,
@@ -165,7 +165,7 @@ function entryLink(ctx: ViewContext, e: FocusEntry, withMapsLink = false): HTMLE
   if (e.dimension === 'hero') {
     return inlineLink(e.key, {
       class: 'row-name',
-      style: { fontSize: '13.5px' },
+      style: { fontSize: 'var(--fs-body)' },
       title: `Open the ${e.key} drawer`,
       onClick: () => openHeroDrawer(ctx, e.key),
     });
@@ -173,7 +173,7 @@ function entryLink(ctx: ViewContext, e: FocusEntry, withMapsLink = false): HTMLE
   // role
   return inlineLink(roleLabel(e.key), {
     class: 'row-name',
-    style: { fontSize: '13.5px' },
+    style: { fontSize: 'var(--fs-body)' },
     title: `Open Trends scoped to ${roleLabel(e.key)}`,
     onClick: () => { ctx.setFilter({ role: e.key }); ctx.navigate('trends'); },
   });
@@ -184,12 +184,12 @@ function entryLink(ctx: ViewContext, e: FocusEntry, withMapsLink = false): HTMLE
  *  that hero's own drawer. */
 function heroRecordLine(ctx: ViewContext, e: FocusEntry): HTMLElement | null {
   if (!e.heroes?.length) return null;
-  return h('div', { class: 'u-dim', style: { fontSize: '11px', marginTop: '4px' } },
+  return h('div', { class: 'u-dim', style: { fontSize: 'var(--fs-caption)', marginTop: '4px' } },
     'with ',
     ...e.heroes.flatMap((hr, i) => [
       i > 0 ? ' · ' : '',
       inlineLink(`${hr.hero} ${hr.wins}-${hr.losses}`, {
-        style: { fontSize: '11px' },
+        style: { fontSize: 'var(--fs-caption)' },
         title: `Open the ${hr.hero} drawer`,
         onClick: () => openHeroDrawer(ctx, hr.hero),
       }),
@@ -203,8 +203,8 @@ function trendPill(e: FocusEntry): HTMLElement | null {
   if (!e.trend) return null;
   const meta = TREND_META[e.trend];
   // Whole points (UX board 08): "−33.3 pts" on a handful of games claims a precision the sample doesn't have.
-  const text = e.trendPts === undefined || e.trend === 'flat' ? meta.label : `${signed(Math.round(e.trendPts))} pts lately`;
-  return h('span', { class: 'mono', style: { color: meta.color, fontSize: '11px' } }, `${meta.arrow} ${text}`);
+  const text = e.trendPts === undefined || e.trend === 'flat' ? meta.label : `${points(Math.round(e.trendPts))} lately`;
+  return h('span', { class: 'num', style: { color: meta.color, fontSize: 'var(--fs-caption)' } }, `${meta.arrow} ${text}`);
 }
 
 /**
@@ -213,16 +213,16 @@ function trendPill(e: FocusEntry): HTMLElement | null {
  * games), or an honest "tracking since" line while the sample is still small.
  */
 function progressLine(p: FocusProgress): HTMLElement {
-  const since = new Date(p.since).toLocaleDateString(undefined, { month: 'short', day: 'numeric' });
+  const since = shortDate(p.since);
   const games = `${p.gamesSince} game${p.gamesSince === 1 ? '' : 's'} since`;
   if (p.deltaPts === undefined) {
-    return h('div', { class: 'hint', style: { marginTop: '5px', fontSize: '11.5px' } },
+    return h('div', { class: 'hint', style: { marginTop: '5px', fontSize: 'var(--fs-caption)' } },
       `◎ tracking “${p.targetName}” since ${since} · ${games}`);
   }
   const up = p.deltaPts >= 0;
-  return h('div', { class: 'hint', style: { marginTop: '5px', fontSize: '11.5px' } },
-    h('span', { class: `mono ${up ? 'is-win' : 'is-loss'}` },
-      `${up ? '▴' : '▾'} ${Math.abs(p.deltaPts)} pts`),
+  return h('div', { class: 'hint', style: { marginTop: '5px', fontSize: 'var(--fs-caption)' } },
+    h('span', { class: `num ${up ? 'is-win' : 'is-loss'}` },
+      `${up ? '▴' : '▾'} ${points(p.deltaPts)}`),
     ` since you flagged it (${since}) · ${games}`,
   );
 }

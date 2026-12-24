@@ -241,7 +241,7 @@ export class App {
   },
     this.avatarEl,
     h('div', { class: 'row-main' }, this.accountNameEl, this.accountSubEl),
-    h('span', { class: 'u-dim', style: { fontSize: '11px' } }, '▾'),
+    h('span', { class: 'u-dim', style: { fontSize: 'var(--fs-caption)' } }, '▾'),
   );
   /** Each screen's sidebar button — a section's screens all map to its one entry. */
   private readonly navButtons = new Map<ViewId, HTMLButtonElement>();
@@ -467,7 +467,7 @@ export class App {
         this.statusLabel, this.busySpin, this.staleLink, this.demoBadge, this.devBadge,
         h('button', {
           class: 'statusbar-link',
-          style: { marginLeft: 'auto', background: 'none', border: 'none', color: 'var(--text-2)', cursor: 'pointer', font: 'inherit', fontSize: '11.5px' },
+          style: { marginLeft: 'auto', background: 'none', border: 'none', color: 'var(--text-2)', cursor: 'pointer', font: 'inherit', fontSize: 'var(--fs-caption)' },
           title: 'Help & FAQ — the intro tour is still one click away from there',
           on: { click: () => store.setView('faq') },
         }, 'Help'),
@@ -783,8 +783,8 @@ export class App {
   private errorCard(error: string): HTMLElement {
     return h('div', { class: 'view' },
       h('div', { class: 'card', style: { maxWidth: '460px', margin: '60px auto', textAlign: 'center' } },
-        h('div', { style: { fontSize: '15px', fontWeight: '600', marginBottom: '6px' } }, 'Couldn’t load the dashboard'),
-        h('div', { class: 'u-muted', style: { fontSize: '12px', marginBottom: '14px' } }, error),
+        h('div', { style: { fontSize: 'var(--fs-heading)', fontWeight: '600', marginBottom: '6px' } }, 'Couldn’t load the dashboard'),
+        h('div', { class: 'u-muted', style: { fontSize: 'var(--fs-body)', marginBottom: '14px' } }, error),
         button('Retry', { variant: 'primary', onClick: () => void store.refresh() }),
       ),
     );
@@ -988,7 +988,7 @@ export class App {
     const killsText = kills ? `${kills.yours}–${kills.theirs}` : null;
     const title = [p!.map, clock, killsText ? `kills ${killsText} (your team – enemy team)` : undefined]
       .filter(Boolean).join(' · ') || 'A match is in progress';
-    // A small mono kills chip beside the dot, only once both sides have
+    // A small kills chip beside the dot, only once both sides have
     // reported deaths — the same `deathsKnown` gate and `liveTeamKills` flip the
     // Live screen's own tally uses, so the two can never disagree on a number.
     const chipText = killsText;
@@ -998,13 +998,13 @@ export class App {
       const chip = existing.querySelector('.nav-live-deaths');
       if (chipText) {
         if (chip) chip.textContent = chipText;
-        else dot.before(h('span', { class: 'nav-live-deaths mono' }, chipText));
+        else dot.before(h('span', { class: 'nav-live-deaths num' }, chipText));
       } else {
         chip?.remove();
       }
     } else {
       btn.append(h('span', { class: 'nav-live-indicator', title },
-        chipText ? h('span', { class: 'nav-live-deaths mono' }, chipText) : null,
+        chipText ? h('span', { class: 'nav-live-deaths num' }, chipText) : null,
         h('span', { class: 'nav-live-dot' }),
       ));
     }
@@ -1190,7 +1190,7 @@ export class App {
       // S3: named the actual rule instead of a bare "no session yet" — the
       // gap threshold is a real, user-configurable number nothing here used
       // to surface.
-      return h('div', { class: 'u-muted', style: { fontSize: '11.5px', marginTop: '4px', lineHeight: '1.4' }, title: tip },
+      return h('div', { class: 'u-muted', style: { fontSize: 'var(--fs-caption)', marginTop: '4px', lineHeight: '1.4' }, title: tip },
         state.data?.sessionMode.mode === 'training'
           ? `No games in the last ${gapText} — your next game starts a training sitting`
           : `No games in the last ${gapText} — your next game starts a new sitting`);
@@ -1203,15 +1203,15 @@ export class App {
       ...clickableRow(() => store.setView('matches', { day: s.date })),
     },
       h('div', { style: { display: 'flex', alignItems: 'baseline', gap: '8px' } },
-        h('span', { class: 'mono', style: { fontSize: '17px', fontWeight: '600' } }, `${s.wins}–${s.losses}`),
-        h('span', { style: { fontSize: '11px', color: 'var(--win-text)' } }, `${signed(s.wins - s.losses)} net`),
-        h('span', { class: 'u-muted', style: { fontSize: '11px' } }, `· ${pct(s.winrate)}`),
+        h('span', { class: 'num', style: { fontSize: 'var(--fs-heading)', fontWeight: '600' } }, `${s.wins}–${s.losses}`),
+        h('span', { style: { fontSize: 'var(--fs-caption)', color: 'var(--win-text)' } }, `${signed(s.wins - s.losses)} net`),
+        h('span', { class: 'u-muted', style: { fontSize: 'var(--fs-caption)' } }, `· ${pct(s.winrate)}`),
       ),
       // Streak + top map (S3) — the Session payload always carried these;
       // nothing here used to read them.
       h('div', { style: { display: 'flex', alignItems: 'baseline', gap: '8px', marginTop: '3px' } },
-        h('span', { class: `mono ${s.streak.type === 'W' ? 'is-win' : s.streak.type === 'L' ? 'is-loss' : 'u-dim'}`, style: { fontSize: '11px' } }, streakText(s.streak)),
-        topMap ? h('span', { class: 'u-dim', style: { fontSize: '11px' } }, `${topMap.key} ×${topMap.games}`) : null,
+        h('span', { class: `num ${s.streak.type === 'W' ? 'is-win' : s.streak.type === 'L' ? 'is-loss' : 'u-dim'}`, style: { fontSize: 'var(--fs-caption)' } }, streakText(s.streak)),
+        topMap ? h('span', { class: 'u-dim', style: { fontSize: 'var(--fs-caption)' } }, `${topMap.key} ×${topMap.games}`) : null,
       ),
     );
   }
@@ -1232,10 +1232,10 @@ A game counts as hit when every target you worked on in it was a Hit. Execution:
       ...clickableRow(() => store.setView('matches', { day: date })),
     },
       h('div', { style: { display: 'flex', alignItems: 'baseline', gap: '8px' } },
-        h('span', { class: 'mono', style: { fontSize: '17px', fontWeight: '600' } }, t.graded ? `${t.hitGames}/${t.graded}` : '—'),
-        h('span', { class: 'u-muted', style: { fontSize: '11px' } }, t.graded ? 'targets hit' : 'nothing graded yet'),
+        h('span', { class: 'num', style: { fontSize: 'var(--fs-heading)', fontWeight: '600' } }, t.graded ? `${t.hitGames}/${t.graded}` : '—'),
+        h('span', { class: 'u-muted', style: { fontSize: 'var(--fs-caption)' } }, t.graded ? 'targets hit' : 'nothing graded yet'),
         t.score != null
-          ? h('span', { class: 'mono', style: { fontSize: '11px', color: wrHsl(t.score) } }, `· ${pct(t.score)}`)
+          ? h('span', { class: 'num', style: { fontSize: 'var(--fs-caption)', color: wrHsl(t.score) } }, `· ${pct(t.score)}`)
           : null,
       ),
       t.score != null
@@ -1244,9 +1244,9 @@ A game counts as hit when every target you worked on in it was a Hit. Execution:
         : null,
       h('div', { style: { display: 'flex', alignItems: 'baseline', gap: '8px', marginTop: '3px', flexWrap: 'wrap' } },
         t.attempts
-          ? h('span', { class: 'mono u-dim', style: { fontSize: '11px', whiteSpace: 'nowrap' } }, `${t.hits} hit · ${t.partials} partial · ${t.misses} miss`)
+          ? h('span', { class: 'num u-dim', style: { fontSize: 'var(--fs-caption)', whiteSpace: 'nowrap' } }, `${t.hits} hit · ${t.partials} partial · ${t.misses} miss`)
           : null,
-        ungraded ? h('span', { style: { fontSize: '11px', color: 'var(--accent-text)' } }, `${ungraded} to grade`) : null,
+        ungraded ? h('span', { style: { fontSize: 'var(--fs-caption)', color: 'var(--accent-text)' } }, `${ungraded} to grade`) : null,
       ),
     );
   }
@@ -1412,7 +1412,7 @@ A game counts as hit when every target you worked on in it was a Hit. Execution:
         ...rows.map(([k, v, warn]) =>
           h('div', { class: `gep-popover-row${warn ? ' is-warn' : ''}` },
             h('span', { class: 'u-muted' }, k),
-            h('span', { class: 'mono' }, v),
+            h('span', { class: 'num' }, v),
           ),
         ),
         h('div', { class: 'gep-popover-actions' },
@@ -1506,14 +1506,14 @@ A game counts as hit when every target you worked on in it was a Hit. Execution:
   private openCheatsheet(): void {
     openModal(() =>
       h('div', { class: 'cheatsheet' },
-        h('h3', { style: { fontSize: '15px', marginBottom: '12px' } }, 'Keyboard shortcuts'),
+        h('h3', { style: { fontSize: 'var(--fs-heading)', marginBottom: '12px' } }, 'Keyboard shortcuts'),
         ...shortcutGroups().map((g) =>
           h('div', null,
             h('div', { class: 'nav-group' }, g.group),
             ...g.items.map((s) =>
               h('div', { class: 'cheatsheet-row' },
                 h('span', { class: 'kbd' }, comboLabel(s.combo)),
-                h('span', { class: 'u-muted', style: { fontSize: '12px' } }, s.description),
+                h('span', { class: 'u-muted', style: { fontSize: 'var(--fs-body)' } }, s.description),
               ),
             ),
           ),

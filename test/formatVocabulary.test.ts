@@ -1,11 +1,11 @@
 import { describe, it, expect } from 'vitest';
-import { games, gamesShort, net, pts, ratio, signed, winrateVerdict, RELATION_LABEL } from '../renderer/src/format';
+import { games, net, points, ratio, shortDate, signed, winrateVerdict, RELATION_LABEL } from '../renderer/src/format';
 import { clockText, formatPlayedTime, parsePlayedTime } from '../renderer/src/format';
 
 /**
  * K7: one spelling per quantity. `signed` switches to the real minus sign
  * (U+2212) so it can't drift from Mental/the readiness wiki, which already
- * hand-wrote it; `games`/`net`/`pts`/`ratio` are the vocabulary every view
+ * hand-wrote it; `games`/`net`/`points`/`ratio` are the vocabulary every view
  * should reach for instead of a template string.
  */
 describe('format.ts — one vocabulary (K7)', () => {
@@ -19,11 +19,6 @@ describe('format.ts — one vocabulary (K7)', () => {
     expect(games(1)).toBe('1 game');
     expect(games(8)).toBe('8 games');
     expect(games(0)).toBe('0 games');
-  });
-
-  it('gamesShort() is the compact chart-label form', () => {
-    expect(gamesShort(8)).toBe('8g');
-    expect(gamesShort(1)).toBe('1g');
   });
 
   it('net() says a win/loss differential in plain words', () => {
@@ -41,9 +36,17 @@ describe('format.ts — one vocabulary (K7)', () => {
     expect(winrateVerdict(0.45)).toBe('Losing more than you win');
   });
 
-  it('pts() signs and labels a winrate-point delta', () => {
-    expect(pts(18)).toBe('+18 pts');
-    expect(pts(-24)).toBe('−24 pts');
+  it('points() signs and labels a winrate-point delta', () => {
+    expect(points(18)).toBe('+18 points');
+    expect(points(-1)).toBe('−1 point');
+  });
+
+  it('shortDate() names the year only when it is not this one', () => {
+    const year = new Date().getFullYear();
+    expect(shortDate(`${year}-03-05`)).not.toContain(String(year));
+    expect(shortDate('2020-03-05')).toContain('2020');
+    expect(shortDate(new Date(2020, 2, 5).getTime())).toBe(shortDate('2020-03-05'));
+    expect(shortDate('Week 1')).toBe('Week 1');
   });
 
   it('ratio() always shows one decimal with the multiplier sign', () => {

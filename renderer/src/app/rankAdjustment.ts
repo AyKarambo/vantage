@@ -17,7 +17,7 @@ import { button, segmented } from '../components/primitives';
 import { openModal } from '../components/overlay';
 import { infoTip } from '../components/infoTip';
 import { toast } from '../components/toast';
-import { signed, toDatetimeLocal } from '../format';
+import { signed, toDatetimeLocal, shortDate } from '../format';
 import { ROLE_ORDER } from '../roleStatus';
 import { store } from '../store';
 
@@ -78,7 +78,7 @@ export function openRankAdjustment(opts: RankAdjustmentDialogOpts = {}): void {
     let adjustments: RankAdjustment[] = [];
 
     const amount = h('input', {
-      class: 'vt-input mono', type: 'number', step: '1', min: '1', max: String(MAX_ADJUSTMENT_PCT),
+      class: 'vt-input num', type: 'number', step: '1', min: '1', max: String(MAX_ADJUSTMENT_PCT),
       placeholder: 'e.g. 18', 'aria-label': 'Rank % refunded', inputmode: 'numeric',
     }) as HTMLInputElement;
     const when = h('input', {
@@ -137,7 +137,7 @@ export function openRankAdjustment(opts: RankAdjustmentDialogOpts = {}): void {
           ? mine.map((a) => h('div', { class: 'rank-adj-row' },
               h('span', { class: 'u-dim' }, shortDate(a.at)),
               h('span', null, ROLE_NAME[a.role]),
-              h('span', { class: 'mono' }, `${signed(a.deltaPct)}%`),
+              h('span', { class: 'num' }, `${signed(a.deltaPct)}%`),
               button('Remove', {
                 variant: 'ghost',
                 title: 'Undo this adjustment — you can bring it back from the toast.',
@@ -188,7 +188,7 @@ export function openRankAdjustment(opts: RankAdjustmentDialogOpts = {}): void {
 
     return h('div', { class: 'stack', style: { gap: '14px', padding: '18px', width: '420px', maxWidth: '92vw' } },
       h('div', { style: { display: 'flex', alignItems: 'center', gap: '6px' } },
-        h('div', { style: { fontSize: '15px', fontWeight: '600' } }, 'Cheater compensation'),
+        h('div', { style: { fontSize: 'var(--fs-heading)', fontWeight: '600' } }, 'Cheater compensation'),
         infoTip(
           'When Overwatch bans a cheater from one of your matches, it gives back the rank % you lost. '
           + 'Enter that amount here: it moves your computed rank like a match ±% would (including promotions and '
@@ -210,11 +210,6 @@ export function openRankAdjustment(opts: RankAdjustmentDialogOpts = {}): void {
       listHost,
     );
   }, { onDismiss: back, panelClass: 'modal-card--rank-adj' });
-}
-
-/** "Nov 5, 2026" — compact enough for a list row. */
-function shortDate(ts: number): string {
-  return new Date(ts).toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' });
 }
 
 function field(label: string, control: Node): HTMLElement {

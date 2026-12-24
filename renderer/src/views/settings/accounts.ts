@@ -116,7 +116,7 @@ export function accountsCard(ctx: ViewContext): HTMLElement {
             ? pill('main', 'accent', { title: 'Readiness treats this as your main — most played, recently active. Games on other accounts move that read less.' })
             : null,
         ),
-        h('div', { class: 'acct-grid-sub mono' }, subLine),
+        h('div', { class: 'acct-grid-sub num' }, subLine),
       ),
       // "0" next to a status bar saying "140 games" read as a bug (UX board 09):
       // demo games are never counted on your own accounts, so say that instead.
@@ -144,7 +144,7 @@ export function accountsCard(ctx: ViewContext): HTMLElement {
         render(nameHost,
           h('div', { class: 'acct-details-kv' },
             h('span', { class: 'u-dim' }, 'Display name'), h('span', null, a.label),
-            h('span', { class: 'u-dim' }, 'BattleTag'), h('span', { class: 'mono' }, a.kind === 'unknown' ? '—' : a.battleTag)),
+            h('span', { class: 'u-dim' }, 'BattleTag'), h('span', { class: 'num' }, a.kind === 'unknown' ? '—' : a.battleTag)),
           a.kind === 'configured' ? button('Rename…', { variant: 'soft', onClick: editName }) : null,
           a.kind === 'unlabeled' ? button('Give it a name…', { variant: 'soft', onClick: labelName }) : null,
         );
@@ -193,7 +193,7 @@ export function accountsCard(ctx: ViewContext): HTMLElement {
       render(body,
         h('div', null,
           h('div', { class: 'acct-details-title' }, a.label),
-          h('div', { class: 'u-dim mono', style: { fontSize: '12px' } }, `${subLine} · ${a.games} game${a.games === 1 ? '' : 's'}`)),
+          h('div', { class: 'u-dim num', style: { fontSize: 'var(--fs-body)' } }, `${subLine} · ${a.games} game${a.games === 1 ? '' : 's'}`)),
         section('Ranks', h('div', { class: 'stack', style: { gap: '8px' } },
           h('div', { class: 'hint' }, 'Rank is tracked per role. Set where you are, fix an anchor, or manage placements.'),
           button('Manage ranks…', { variant: 'soft', onClick: () => { close(); openManageRanks(a.label, changed); } }))),
@@ -242,7 +242,7 @@ export function accountsCard(ctx: ViewContext): HTMLElement {
     const noun = a.games === 1 ? 'match' : 'matches';
     const who = a.kind === 'unknown' ? 'with no captured BattleTag' : `logged under “${a.label}”`;
     openModal((close) => h('div', { class: 'stack', style: { gap: '14px', padding: '18px', width: '420px', maxWidth: '92vw' } },
-      h('div', { style: { fontSize: '15px', fontWeight: '600' } }, 'Delete account data?'),
+      h('div', { style: { fontSize: 'var(--fs-heading)', fontWeight: '600' } }, 'Delete account data?'),
       h('div', { class: 'hint' },
         `This permanently deletes ${a.games} ${noun} ${who}, along with any rank anchors for it. This can’t be undone.`),
       h('div', { style: { display: 'flex', gap: '10px', marginTop: '4px' } },
@@ -568,7 +568,7 @@ function openSetRank(account: string, ranks: RankSummary[], flow: RanksFlow): vo
     paint();
 
     return h('div', { class: 'stack', style: { gap: '14px', padding: '18px', width: '440px', maxWidth: '92vw' } },
-      h('div', { style: { fontSize: '15px', fontWeight: '600' } }, `Set rank — ${account}`,
+      h('div', { style: { fontSize: 'var(--fs-heading)', fontWeight: '600' } }, `Set rank — ${account}`,
         infoTip('Set your current rank once; logged competitive matches move it from here. Editing re-anchors from '
           + 'the value you enter.', { label: 'How the rank anchor works' })),
       h('div', { class: 'hint' }, 'A negative % means you’re in rank protection.'),
@@ -608,7 +608,7 @@ function openBackdateStart(account: string, role: Role, flow: RanksFlow, replace
     .slice(0, 15);
 
   openModal((close) => h('div', { class: 'stack', style: { gap: '14px', padding: '18px', width: '460px', maxWidth: '92vw' } },
-    h('div', { style: { fontSize: '15px', fontWeight: '600' } },
+    h('div', { style: { fontSize: 'var(--fs-heading)', fontWeight: '600' } },
       `${replacesRun ? 'Move placements to start from' : 'Start placements from'} — ${roleLabel(role)} on ${account}`),
     h('div', { class: 'hint' }, 'Pick the match that was your first placement.',
       infoTip('It and every later competitive match on this track count toward the run; their logged ±% stays in '
@@ -652,7 +652,7 @@ function openBackdateStart(account: string, role: Role, flow: RanksFlow, replace
 
 function numField(value: string, onChange: (v: string) => void): HTMLInputElement {
   return h('input', {
-    class: 'vt-input mono', type: 'number', step: '1', value, placeholder: '0–100, or -19 if protected',
+    class: 'vt-input num', type: 'number', step: '1', value, placeholder: '0–100, or -19 if protected',
     on: { input: (e) => onChange((e.target as HTMLInputElement).value) },
   }) as HTMLInputElement;
 }

@@ -3,7 +3,7 @@ import { h } from '../dom';
 import type { Group, Momentum, Role, RankSeriesPoint, ScoreSplit, StreakStats, TrendGroup } from '../../../src/shared/contract';
 import { sessionFade, bucketStart, decided } from '../../../src/core/analytics';
 import { shortRankLabelOf } from '../../../src/core/rankDisplay';
-import { roleLabel, signed } from '../format';
+import { roleLabel, signed, games, points } from '../format';
 import { horizontalBars, lineChart, rankChart, type WrPoint, type RankSeries } from '../charts/plots';
 import { card, segmented, statBox, unlockHint } from '../components/primitives';
 import { chartCard } from '../components/chartCard';
@@ -249,9 +249,9 @@ function momentumStrip(m: Momentum | null, byWeek: boolean): HTMLElement | null 
   const unit = byWeek ? (span === 1 ? 'week' : 'weeks') : (span === 1 ? 'day' : 'days');
   const deltaColor = m.deltaPts > 0 ? PALETTE.win : m.deltaPts < 0 ? PALETTE.loss : PALETTE.muted;
   return h('div', { style: { display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: '10px', marginBottom: '10px' } },
-    statBox(pct(m.recent.winrate), `last ${span} ${unit} · ${m.recent.games}g`),
-    statBox(pct(m.previous.winrate), `previous ${span} ${unit} · ${m.previous.games}g`),
-    statBox(h('span', { style: { color: deltaColor } }, `${signed(m.deltaPts)} pts`), 'change'),
+    statBox(pct(m.recent.winrate), `last ${span} ${unit} · ${games(m.recent.games)}`),
+    statBox(pct(m.previous.winrate), `previous ${span} ${unit} · ${games(m.previous.games)}`),
+    statBox(h('span', { style: { color: deltaColor } }, points(m.deltaPts)), 'change'),
   );
 }
 
@@ -354,8 +354,8 @@ function closeGamesCard(s: ScoreSplit): HTMLElement | null {
   if (!total) return null;
   return card({ title: 'Close games', sub: 'Control, Clash & Flashpoint only · round margin' },
     h('div', { style: { display: 'grid', gridTemplateColumns: 'repeat(2, 1fr)', gap: '10px' } },
-      statBox(pct(s.close.winrate), `close (1 round) · ${s.close.games}g`),
-      statBox(pct(s.decisive.winrate), `decisive (2+ rounds) · ${s.decisive.games}g`),
+      statBox(pct(s.close.winrate), `close (1 round) · ${games(s.close.games)}`),
+      statBox(pct(s.decisive.winrate), `decisive (2+ rounds) · ${games(s.decisive.games)}`),
     ),
     s.close.games >= 5 && s.close.winrate < s.decisive.winrate
       ? h('div', { class: 'hint', style: { marginTop: '10px', lineHeight: '1.5' } },

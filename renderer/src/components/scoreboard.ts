@@ -106,11 +106,11 @@ function totalRow(mine: TeamTotal, other: TeamTotal | null, columns: string, has
 }
 
 function totalCell(value: number | undefined, otherValue: number | undefined, col: StatColumn): HTMLElement {
-  if (value == null) return h('span', { class: 'sb-cell mono u-dim' }, '–');
+  if (value == null) return h('span', { class: 'sb-cell num u-dim' }, '–');
   // Deaths leads the other way — fewer is ahead, same direction as the
   // per-row is-best-neutral highlight (M4).
   const leads = otherValue == null || (col.best === 'min' ? value <= otherValue : value >= otherValue);
-  return h('span', { class: `sb-cell mono${leads ? '' : ' is-total-behind'}` }, col.compact ? fmt(value) : String(value));
+  return h('span', { class: `sb-cell num${leads ? '' : ' is-total-behind'}` }, col.compact ? fmt(value) : String(value));
 }
 
 interface TeamBlock {
@@ -173,5 +173,5 @@ function statCell(value: number | undefined, col: StatColumn, best: number | und
   // it in the same win-green as top damage, so it gets a neutral bold instead
   // (M4): still a highlight, but not one that reads as "good" via colour.
   const cls = isBest ? (col.best === 'min' ? ' is-best-neutral' : ' is-best') : '';
-  return h('span', { class: `sb-cell mono${cls}` }, text);
+  return h('span', { class: `sb-cell num${cls}` }, text);
 }

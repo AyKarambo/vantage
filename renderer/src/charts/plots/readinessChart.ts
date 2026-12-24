@@ -7,6 +7,7 @@
  * is a small, fixed, illustrative curve — labelled as such — of the training-
  * theory idea the feature borrows.
  */
+import { prettyDay, shortDate } from '../../format';
 import { h } from '../../dom';
 import type { ReadinessTrendPoint } from '../../../../src/shared/contract';
 import { PALETTE } from '../../theme';
@@ -106,7 +107,7 @@ export function readinessChart(points: ReadinessTrendPoint[]): HTMLElement {
     }));
     const hit = svgEl('circle', { cx, cy, r: 11, fill: 'transparent', tabindex: 0 }); // K8
     hit.style.cursor = 'pointer';
-    tips.attach(hit, `${p.date} · readiness ${p.score} · ${p.games} game${p.games === 1 ? '' : 's'}`);
+    tips.attach(hit, `${prettyDay(p.date)} · readiness ${p.score} · ${p.games} game${p.games === 1 ? '' : 's'}`);
     s.appendChild(hit);
   });
 
@@ -116,7 +117,7 @@ export function readinessChart(points: ReadinessTrendPoint[]): HTMLElement {
   const last = n - 1;
   points.forEach((p, i) => {
     const stepped = i % step === 0 && last - i >= step / 2;
-    if (stepped || i === last) s.appendChild(svgText(xAt(i), H - padB + 16, p.date.slice(5), { size: 9 }));
+    if (stepped || i === last) s.appendChild(svgText(xAt(i), H - padB + 16, shortDate(p.date), { size: 9 }));
   });
 
   wrap.append(s, tips.tip);

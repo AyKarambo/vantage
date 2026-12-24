@@ -63,7 +63,7 @@ export function maps(ctx: ViewContext): HTMLElement {
     : sortByWinrate(modeScoped);
 
   const rankingControls = h('div', { style: { display: 'flex', gap: '6px', alignItems: 'center' } },
-    h('span', { class: 'u-dim', style: { fontSize: '11px' } }, 'at least'),
+    h('span', { class: 'u-dim', style: { fontSize: 'var(--fs-caption)' } }, 'at least'),
     ...MIN_GAMES_STEPS.map((n) => chip(n === 1 ? '1 game' : `${n} games`, minMapGames === n, () => {
       prefs.set('minMapGames', n);
       store.rerender();
@@ -221,18 +221,18 @@ function modeCard(g: Group, active: boolean, bestWorst: { best?: string; worst?:
     ...clickableRow(onSelect),
   },
     h('div', { style: { display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', marginBottom: '9px' } },
-      h('div', { style: { fontWeight: '600', fontSize: '13.5px' } }, g.key),
-      h('div', { class: 'mono', style: { fontSize: '15px', color: wrColor(g.winrate) } }, pct(g.winrate)),
+      h('div', { style: { fontWeight: '600', fontSize: 'var(--fs-body)' } }, g.key),
+      h('div', { class: 'num', style: { fontSize: 'var(--fs-heading)', color: wrColor(g.winrate) } }, pct(g.winrate)),
     ),
     // The plain "net wins" value fits the default 34px column; the "wins ·
     // SR%" pair (once srNet exists) doesn't — statbar-value is a fixed-width,
-    // non-wrapping mono column with no overflow clipping, so a summed SR%
+    // non-wrapping column with no overflow clipping, so a summed SR%
     // over a season/all-time range (easily 3 digits) bled out past the
     // card's own edge instead of just looking cramped. 84px comfortably
     // covers a 3-digit-both-sides "-999 · -999%" worst case.
     statBar({ label: games(g.games), frac: g.winrate, color: wrColor(g.winrate), valueText, ...(g.srNet !== undefined ? { valueWidth: 84 } : {}) }),
     bestWorst.best
-      ? h('div', { class: 'hint', style: { marginTop: '8px', fontSize: '11px' } },
+      ? h('div', { class: 'hint', style: { marginTop: '8px', fontSize: 'var(--fs-caption)' } },
           bestWorst.best === bestWorst.worst
             ? `Only map so far: ${bestWorst.best}`
             : `Best ${bestWorst.best} · Worst ${bestWorst.worst}`)

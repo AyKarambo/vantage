@@ -68,8 +68,8 @@ function headerCard(t: TargetSummary, ctx: ViewContext): HTMLElement {
       h('span', { style: { flex: '1' } }),
       sparkline(t.spark, { width: 150, height: 34, color: accent, fill: true }),
       h('div', { style: { textAlign: 'right', width: '56px', flex: '0 0 auto' } },
-        h('div', { class: 'mono', style: { fontSize: '16px', fontWeight: '600' } }, t.attempts ? pct(t.hitRate) : 'New'),
-        h('div', { class: 'u-dim', style: { fontSize: '11px' } }, `${t.hits} / ${t.attempts}`),
+        h('div', { class: 'num', style: { fontSize: 'var(--fs-heading)', fontWeight: '600' } }, t.attempts ? pct(t.hitRate) : 'New'),
+        h('div', { class: 'u-dim', style: { fontSize: 'var(--fs-caption)' } }, `${t.hits} / ${t.attempts}`),
       ),
     ),
     winSplit('win when hit', t.winWhenHit, t.hitDecided, PALETTE.win, PALETTE.winText),
@@ -115,19 +115,19 @@ function attemptRow(a: OrderedAttempt, unit: string, ctx: ViewContext): HTMLElem
       },
     },
   },
-    h('span', { class: 'u-dim', style: { fontSize: '11px', width: '48px', flex: '0 0 auto' } }, relTime(a.timestamp)),
-    h('span', { class: 'row-main', style: { fontSize: '12.5px', minWidth: '0', flex: '1' } }, a.map),
+    h('span', { class: 'u-dim', style: { fontSize: 'var(--fs-caption)', width: '48px', flex: '0 0 auto' } }, relTime(a.timestamp)),
+    h('span', { class: 'row-main', style: { fontSize: 'var(--fs-body)', minWidth: '0', flex: '1' } }, a.map),
     resultPill(a.result),
     g
       ? h('span', {
           style: {
-            fontSize: '11px', fontWeight: '700', padding: '2px 8px', borderRadius: 'var(--r-sm)',
+            fontSize: 'var(--fs-caption)', fontWeight: '700', padding: '2px 8px', borderRadius: 'var(--r-sm)',
             background: g.bg, color: g.fg, flex: '0 0 auto',
           },
         }, g.label)
-      : h('span', { class: 'u-dim', style: { fontSize: '11px', flex: '0 0 auto' } }, 'ungraded'),
+      : h('span', { class: 'u-dim', style: { fontSize: 'var(--fs-caption)', flex: '0 0 auto' } }, 'ungraded'),
     a.value != null
-      ? h('span', { class: 'mono u-dim', style: { fontSize: '11px', width: '70px', textAlign: 'right', flex: '0 0 auto' } },
+      ? h('span', { class: 'num u-dim', style: { fontSize: 'var(--fs-caption)', width: '70px', textAlign: 'right', flex: '0 0 auto' } },
           `${a.value.toLocaleString('en-US')} ${unit}`)
       : null,
   );

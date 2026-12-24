@@ -20,7 +20,7 @@ export function sittingRecapCard(r: SittingRecap, onDismiss: () => void): HTMLEl
   const tile = (label: string, value: string, sub: string, accent = false): HTMLElement =>
     h('div', { class: `recap-tile${accent ? ' recap-tile--accent' : ''}` },
       h('div', { class: 'review-section-label', style: { margin: '0' } }, label),
-      h('div', { class: 'mono', style: { fontSize: '22px', marginTop: '6px' } }, value),
+      h('div', { class: 'num', style: { fontSize: 'var(--fs-display)', marginTop: '6px' } }, value),
       h('div', { class: 'hint' }, sub),
     );
   const c = r.checkIn;
@@ -45,7 +45,7 @@ export function sittingRecapCard(r: SittingRecap, onDismiss: () => void): HTMLEl
     tile('Check-in', c ? CHECK_IN_LABELS[c.mood] : '—', checkInText),
     tile('Result', `${r.wins}–${r.losses}${r.draws ? `–${r.draws}` : ''}`, r.srDelta !== undefined ? `${r.srDelta > 0 ? '+' : ''}${r.srDelta}% SR` : 'win / loss'),
   ),
-  h('div', { class: 'hint', style: { marginTop: '10px', fontSize: '12.5px' } }, sentence(r)),
+  h('div', { class: 'hint', style: { marginTop: '10px', fontSize: 'var(--fs-body)' } }, sentence(r)),
   );
 }
 

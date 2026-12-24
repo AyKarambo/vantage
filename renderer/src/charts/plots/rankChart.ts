@@ -94,7 +94,7 @@ export function rankChart(series: RankSeries[]): HTMLElement {
   for (const tick of divisionTicks(lo, hi)) {
     const y = yAt(tick);
     s.appendChild(svgEl('line', { x1: padL, y1: y, x2: W - padR, y2: y, stroke: PALETTE.grid }));
-    s.appendChild(svgText(padL - 6, y + 4, shortRankLabelOf(pointsToRank(tick).tier, pointsToRank(tick).division), { anchor: 'end', mono: true, size: 9 }));
+    s.appendChild(svgText(padL - 6, y + 4, shortRankLabelOf(pointsToRank(tick).tier, pointsToRank(tick).division), { anchor: 'end', size: 9 }));
   }
 
   const tips = tooltipLayer(wrap);

@@ -22,7 +22,7 @@ export function scenarioTile(s: CuratedScenario, opts: { closest?: boolean } = {
   return h('div', { class: `wiki-scenario${opts.closest ? ' is-closest' : ''}` },
     opts.closest ? h('div', { class: 'wiki-closest-tag', style: { marginBottom: '4px' } }, 'Closest to you') : null,
     h('div', { class: 'wiki-scenario-title' }, s.title),
-    h('div', { style: { fontSize: '12.5px', color: 'var(--text-2)', lineHeight: '1.55' } }, s.plain),
+    h('div', { style: { fontSize: 'var(--fs-body)', color: 'var(--text-2)', lineHeight: '1.55' } }, s.plain),
     h('div', { class: 'wiki-scenario-teaches' }, s.teaches),
   );
 }

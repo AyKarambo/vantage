@@ -250,7 +250,7 @@ function subtitle(recentCount: number, gradeCount: number, needsResultCount: num
 function demoNoticeCard(): HTMLElement {
   return card({ variant: 'raised', class: 'review-demo-notice' },
     h('div', { style: { display: 'flex', alignItems: 'center', gap: '10px' } },
-      h('span', { class: 'u-muted', style: { fontSize: '18px' } }, '◌'),
+      h('span', { class: 'u-muted', style: { fontSize: 'var(--fs-display)' } }, '◌'),
       h('div', null,
         h('div', { style: { fontWeight: '600' } }, "These are demo games — grading here is practice only"),
         h('div', { class: 'hint' }, "Nothing you grade or edit here is saved. Log or track a real game to start your own inbox."),
@@ -352,8 +352,8 @@ function needsResultRow(m: PendingMatch): HTMLElement {
   return h('div', { class: 'review-row' },
     h('span', { class: 'review-auto', title: 'auto-detected — GEP didn’t confirm a result' }, '⚡'),
     h('div', { class: 'row-main', style: { minWidth: '0' } },
-      h('div', { style: { fontSize: '13px' } }, m.map),
-      h('div', { class: 'u-dim', style: { fontSize: '11px', marginTop: '2px' } },
+      h('div', { style: { fontSize: 'var(--fs-body)' } }, m.map),
+      h('div', { class: 'u-dim', style: { fontSize: 'var(--fs-caption)', marginTop: '2px' } },
         `${m.heroes[0] ?? '—'} · ${roleLabel(m.role)} · ${relTime(m.timestamp)}`),
       queuePick
         ? h('div', {
@@ -418,7 +418,7 @@ function openNoReadPopover(anchor: HTMLElement, ctx: ViewContext): void {
     const body = h('div', { class: 'stack', style: { gap: '10px', minWidth: '220px' } });
     const paint = (): void => {
       render(body,
-        h('div', { class: 'u-muted', style: { fontSize: '11px' } }, 'Skip reviewing older games'),
+        h('div', { class: 'u-muted', style: { fontSize: 'var(--fs-caption)' } }, 'Skip reviewing older games'),
         h('div', { class: 'stack', style: { gap: '4px' } },
           ...NO_READ_AGES.map((a) => chip(a.label, a.minAgeDays === minAgeDays, () => {
             minAgeDays = a.minAgeDays;
@@ -474,14 +474,14 @@ async function applyNoRead(ctx: ViewContext, minAgeDays: number): Promise<void> 
 /** Where the targets come from — a reminder that they're set on the Targets page. */
 function activeStrip(active: TargetSummary[]): HTMLElement {
   return h('div', { class: 'review-active' },
-    h('span', { class: 'u-muted', style: { fontSize: '11.5px' } }, 'Active targets'),
+    h('span', { class: 'u-muted', style: { fontSize: 'var(--fs-caption)' } }, 'Active targets'),
     ...(active.length
       // Measured (⚡) targets grade themselves from stats — this strip is the
       // one place a player sees every active target at a glance, so it should
       // say the same thing the cards below it do (R4): a self-rated target is
       // something YOU do, a measured one is something the app already knows.
       ? active.map((t) => badge(t.name, t.mode === 'measured' ? 'auto' : 'manual'))
-      : [h('span', { class: 'u-dim', style: { fontSize: '11.5px' } }, 'none yet — add some on the Targets page')]),
+      : [h('span', { class: 'u-dim', style: { fontSize: 'var(--fs-caption)' } }, 'none yet — add some on the Targets page')]),
   );
 }
 
@@ -504,8 +504,8 @@ function reviewDayHeader(g: DayGroup<MatchRow>, open: boolean): HTMLElement {
   const header = h('div', { class: 'day-header review-day-header' },
     h('span', { class: 'review-day-chevron' }, open ? '▾' : '▸'),
     h('span', { class: 'day-header-label' }, prettyDay(g.label)),
-    h('span', { class: 'mono u-muted', style: { fontSize: '11px' } }, `${g.items.length} game${g.items.length === 1 ? '' : 's'}`),
-    h('span', { class: 'mono u-dim', style: { fontSize: '11px' } }, `${g.wins}-${g.losses}`),
+    h('span', { class: 'num u-muted', style: { fontSize: 'var(--fs-caption)' } }, `${g.items.length} game${g.items.length === 1 ? '' : 's'}`),
+    h('span', { class: 'num u-dim', style: { fontSize: 'var(--fs-caption)' } }, `${g.wins}-${g.losses}`),
     h('span', { style: { marginLeft: 'auto' } }, noRead),
   );
   header.addEventListener('click', () => {
@@ -683,8 +683,8 @@ function collapsed(ctx: ViewContext, m: MatchRow, active: TargetSummary[], onOpe
     h('span', { class: 'review-auto', title: 'auto-detected' }, '⚡'),
     resultPill(m.result),
     h('div', { class: 'row-main', style: { minWidth: '0' } },
-      h('div', { style: { fontSize: '13px' } }, m.map),
-      h('div', { class: 'u-dim', style: { fontSize: '11px', marginTop: '2px' } },
+      h('div', { style: { fontSize: 'var(--fs-body)' } }, m.map),
+      h('div', { class: 'u-dim', style: { fontSize: 'var(--fs-caption)', marginTop: '2px' } },
         `${m.heroes[0] ?? '—'} · ${roleLabel(m.role)} · ${relTime(m.timestamp)} · ${m.account}`),
     ),
     grid,
@@ -1018,14 +1018,14 @@ function expanded(
     h('div', { class: 'review-card-head' },
       h('span', { class: 'badge badge--auto' }, '⚡ tracked'),
       resultPill(m.result),
-      h('span', { style: { fontSize: '13.5px', fontWeight: '600' } }, m.map),
-      h('span', { class: 'u-dim', style: { fontSize: '12px' } },
+      h('span', { style: { fontSize: 'var(--fs-body)', fontWeight: '600' } }, m.map),
+      h('span', { class: 'u-dim', style: { fontSize: 'var(--fs-body)' } },
         `· ${m.heroes[0] ?? '—'} · ${roleLabel(m.role)} · ${relTime(m.timestamp)} · ${m.account}${metaExtra ? ` · ${metaExtra}` : ''}`),
       // Not a navigate-the-whole-row click (unlike a Matches row) — the card
       // is full of its own controls, so only this explicit link leaves it.
       inlineLink('Open match ›', {
         class: 'review-open-match',
-        style: { marginLeft: 'auto', fontSize: '12px' },
+        style: { marginLeft: 'auto', fontSize: 'var(--fs-body)' },
         title: 'Open this match’s full detail page — scoreboard, per-hero stats, player history',
         onClick: () => ctx.navigate('matchDetail', { matchId: m.matchId }),
       }),
@@ -1096,10 +1096,10 @@ function measuredResultRow(
     : '⚡ no stat this match';
   return h('div', { class: 'review-target' },
     h('div', { class: 'row-main', style: { minWidth: '0' } },
-      h('div', { style: { fontSize: '13px' } }, t.name),
-      h('div', { class: 'mono u-dim', style: { fontSize: '11px', marginTop: '2px' } }, t.rule),
+      h('div', { style: { fontSize: 'var(--fs-body)' } }, t.name),
+      h('div', { class: 'num u-dim', style: { fontSize: 'var(--fs-caption)', marginTop: '2px' } }, t.rule),
     ),
-    h('div', { class: 'u-muted', style: { fontSize: '12px', whiteSpace: 'nowrap' } }, body),
+    h('div', { class: 'u-muted', style: { fontSize: 'var(--fs-body)', whiteSpace: 'nowrap' } }, body),
   );
 }
 

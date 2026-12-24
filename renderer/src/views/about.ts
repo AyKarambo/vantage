@@ -27,7 +27,7 @@ const REPO_URL = 'https://github.com/AyKarambo/vantage';
 export function about(_ctx: ViewContext): HTMLElement {
   // Version-dependent nodes are created up front and filled once getAppInfo
   // resolves (same fetch-then-paint pattern the Settings cards use).
-  const versionEl = h('span', { class: 'mono', style: { fontSize: '13px', color: 'var(--text-2)' } }, 'Version …');
+  const versionEl = h('span', { class: 'num', style: { fontSize: 'var(--fs-body)', color: 'var(--text-2)' } }, 'Version …');
   const buildBody = h('div', { class: 'stack', style: { gap: '2px', marginTop: '4px' } }, h('div', { class: 'hint' }, 'Loading…'));
   const copyBtn = button('Copy diagnostics', { variant: 'soft', disabled: true, title: 'Copy version + build info for a bug report' });
   const reportBtn = button('Report a bug', {
@@ -109,8 +109,8 @@ function identityCard(versionEl: HTMLElement): HTMLElement {
     h('div', { style: { display: 'flex', alignItems: 'center', gap: '14px' } },
       h('span', { class: 'brand-mark', style: { width: '38px', height: '38px', flex: '0 0 auto' } }),
       h('div', { style: { minWidth: '0' } },
-        h('div', { style: { fontSize: '20px', fontWeight: '700', lineHeight: '1.1' } }, 'Vantage'),
-        h('div', { class: 'u-muted', style: { fontSize: '12.5px', marginTop: '2px' } }, 'Account-safe Overwatch stats coach'),
+        h('div', { style: { fontSize: 'var(--fs-display)', fontWeight: '700', lineHeight: '1.1' } }, 'Vantage'),
+        h('div', { class: 'u-muted', style: { fontSize: 'var(--fs-body)', marginTop: '2px' } }, 'Account-safe Overwatch stats coach'),
       ),
       h('div', { style: { marginLeft: 'auto', textAlign: 'right' } }, versionEl),
     ),
@@ -132,10 +132,10 @@ function promiseCard(): HTMLElement {
 
 function promiseItem(icon: string, title: string, body: string): HTMLElement {
   return h('div', { style: { display: 'flex', gap: '10px', alignItems: 'flex-start' } },
-    h('span', { style: { fontSize: '16px', lineHeight: '1.3', flex: '0 0 auto' } }, icon),
+    h('span', { style: { fontSize: 'var(--fs-heading)', lineHeight: '1.3', flex: '0 0 auto' } }, icon),
     h('div', null,
-      h('div', { style: { fontSize: '13px', fontWeight: '600' } }, title),
-      h('div', { class: 'u-muted', style: { fontSize: '12px', marginTop: '1px' } }, body),
+      h('div', { style: { fontSize: 'var(--fs-body)', fontWeight: '600' } }, title),
+      h('div', { class: 'u-muted', style: { fontSize: 'var(--fs-body)', marginTop: '1px' } }, body),
     ),
   );
 }
@@ -171,10 +171,10 @@ function infoRow(r: AboutRow): HTMLElement {
   return h('div', {
     style: {
       display: 'flex', justifyContent: 'space-between', gap: '12px',
-      padding: '3px 0', fontSize: '12.5px', borderBottom: '1px solid var(--border)',
+      padding: '3px 0', fontSize: 'var(--fs-body)', borderBottom: '1px solid var(--border)',
     },
   },
     h('span', { class: 'u-muted' }, r.label),
-    h('span', { class: 'mono', style: { textAlign: 'right', wordBreak: 'break-all' } }, r.value),
+    h('span', { class: 'num', style: { textAlign: 'right', wordBreak: 'break-all' } }, r.value),
   );
 }

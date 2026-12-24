@@ -193,7 +193,7 @@ function whoTheyAreBand(d: PlayerMatchHistory): HTMLElement | null {
       : null,
     d.form.length
       ? h('div', { style: { display: 'flex', alignItems: 'center', gap: '4px', flexWrap: 'wrap' } },
-          h('span', { class: 'u-dim', style: { fontSize: '11px', marginRight: '2px' } }, `Last ${d.form.length}`),
+          h('span', { class: 'u-dim', style: { fontSize: 'var(--fs-caption)', marginRight: '2px' } }, `Last ${d.form.length}`),
           ...d.form.map((r) => resultPill(r)))
       : null,
   );
@@ -231,13 +231,13 @@ const RANK_DERIVED_TITLE =
  * division change that never happened.
  */
 function rankCell(r: PlayerSharedMatch['rank']): Node {
-  if (!r) return h('span', { class: 'mono u-muted', title: 'Not a competitive match.' }, '—');
+  if (!r) return h('span', { class: 'num u-muted', title: 'Not a competitive match.' }, '—');
   if (r.tier == null || r.division == null) {
-    return h('span', { class: 'mono u-muted', title: RANK_BLANK_REASON[r.note] }, '—');
+    return h('span', { class: 'num u-muted', title: RANK_BLANK_REASON[r.note] }, '—');
   }
   const label = `${rankLabel(r.tier, r.division)} · ${Math.round(r.progressPct ?? 0)}%`;
-  if (r.note === 'stored') return h('span', { class: 'mono', title: RANK_STORED_TITLE }, label);
-  return h('span', { class: 'mono u-muted', title: RANK_DERIVED_TITLE },
+  if (r.note === 'stored') return h('span', { class: 'num', title: RANK_STORED_TITLE }, label);
+  return h('span', { class: 'num u-muted', title: RANK_DERIVED_TITLE },
     label, h('span', { class: 'u-dim' }, ' est.'));
 }
 
@@ -341,6 +341,6 @@ function matchColumns(opts: { showAccount: boolean; showRank: boolean }): Array<
   ];
   if (opts.showAccount) cols.push({ key: 'account', label: 'Account', text: true, get: (m) => m.account, render: (m) => h('span', { class: 'u-muted' }, m.account) });
   if (opts.showRank) cols.push({ key: 'rank', label: 'Your rank', get: () => null, sortable: false, render: (m) => rankCell(m.rank) });
-  cols.push({ key: 'when', label: 'When', get: (m) => m.timestamp, render: (m) => h('span', { class: 'u-dim mono' }, relTime(m.timestamp)) });
+  cols.push({ key: 'when', label: 'When', get: (m) => m.timestamp, render: (m) => h('span', { class: 'u-dim num' }, relTime(m.timestamp)) });
   return cols;
 }

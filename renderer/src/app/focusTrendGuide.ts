@@ -33,7 +33,7 @@ function lineLegend(color: string, dashed: boolean, name: string, note: string):
   });
   return h('div', { style: { display: 'flex', alignItems: 'center', gap: '9px', margin: '5px 0' } },
     rule,
-    h('span', { style: { fontSize: '12.5px', fontWeight: '600', color, minWidth: '62px' } }, name),
+    h('span', { style: { fontSize: 'var(--fs-body)', fontWeight: '600', color, minWidth: '62px' } }, name),
     h('span', { class: 'hint' }, note),
   );
 }
@@ -53,7 +53,7 @@ function phaseList(): HTMLElement {
   return h('div', { style: { display: 'flex', flexDirection: 'column', gap: '7px', margin: '4px 0 6px' } },
     ...PHASES.map((p) => h('div', { style: { display: 'flex', alignItems: 'center', gap: '9px' } },
       h('span', { style: { width: '10px', height: '10px', borderRadius: '50%', background: p.color, flex: '0 0 auto' } }),
-      h('span', { style: { fontSize: '12.5px', fontWeight: '600', minWidth: '108px' } }, p.label),
+      h('span', { style: { fontSize: 'var(--fs-body)', fontWeight: '600', minWidth: '108px' } }, p.label),
       h('span', { class: 'hint' }, p.note),
     )),
   );
