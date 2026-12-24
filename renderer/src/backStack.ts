@@ -35,6 +35,7 @@ export const PARAM_KINDS: Required<{ [K in keyof ViewParams]: ParamKind }> = {
   map: 'route',
   playerName: 'route',
   targetId: 'route',
+  account: 'route',
   // maps.ts re-runs its scroll-and-flash on every render while this is set.
   highlight: 'effect',
   // "open the builder pre-filled".
@@ -135,6 +136,7 @@ export function routeParams(p: ViewParams): ViewParams {
   if (p.map !== undefined) out.map = p.map;
   if (p.playerName !== undefined) out.playerName = p.playerName;
   if (p.targetId !== undefined) out.targetId = p.targetId;
+  if (p.account !== undefined) out.account = p.account;
   return out;
 }
 
@@ -217,6 +219,7 @@ export const VIEW_TITLES: Record<ViewId, string> = {
   players: 'Players',
   playerHistory: 'the player',
   targetDetail: 'the target',
+  accountDetail: 'the account',
   maps: 'Maps',
   heroes: 'Heroes',
   focus: 'Focus',
@@ -234,5 +237,6 @@ export const VIEW_TITLES: Record<ViewId, string> = {
 /** The ← button's tooltip / aria noun. */
 export function entryLabel(e: BackEntry): string {
   if (e.view === 'playerHistory' && e.params.playerName) return e.params.playerName;
+  if (e.view === 'accountDetail' && e.params.account) return e.params.account;
   return VIEW_TITLES[e.view];
 }

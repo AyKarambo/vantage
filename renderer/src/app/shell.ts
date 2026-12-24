@@ -57,6 +57,7 @@ import { trends } from '../views/trends';
 import { readiness } from '../views/readiness';
 import { targets } from '../views/targets';
 import { targetDetail } from '../views/targets/detail';
+import { accountDetail } from '../views/accountDetail';
 import { notion } from '../views/notion';
 import { review } from '../views/review';
 import { ensureFeed as ensureLogFeed, logViewer, pauseFollow, subscribeLogStats, type LogStats } from '../views/logViewer';
@@ -77,9 +78,9 @@ import { changelogSince, shouldShowWhatsNew } from '../../../src/core/whatsNew';
 import { CHANGELOG } from '../generated/changelog';
 import { sessionModeToggle, setSessionMode, trainingAvailable } from '../components/sessionModeToggle';
 
-// matchDetail, playerHistory and targetDetail are parameterized views: registered
+// matchDetail, playerHistory, targetDetail and accountDetail are parameterized views: registered
 // here (routable) but not in NAV — the sidebar keeps their parent list highlighted.
-const VIEWS: Record<ViewId, ViewRender> = { overview, live, review, matches, matchDetail, players, playerHistory, targetDetail, maps, heroes, focus, mental, trends, readiness, targets, notion, logs: logViewer, settings, about, faq };
+const VIEWS: Record<ViewId, ViewRender> = { overview, live, review, matches, matchDetail, players, playerHistory, targetDetail, accountDetail, maps, heroes, focus, mental, trends, readiness, targets, notion, logs: logViewer, settings, about, faq };
 
 /** Views that suppress the global filter bar — their data is account-agnostic
  *  (readiness tracks the player, not a per-account selection) or otherwise
@@ -87,7 +88,7 @@ const VIEWS: Record<ViewId, ViewRender> = { overview, live, review, matches, mat
  *  playerHistory is a cross-history drill-down over the full local index — the
  *  all-time record under Players, whose own list IS filter-scoped. faq
  *  is static help copy, unaffected by any filter. */
-const FILTERLESS_VIEWS: ReadonlySet<ViewId> = new Set(['readiness', 'about', 'playerHistory', 'faq', 'live', 'settings', 'logs']);
+const FILTERLESS_VIEWS: ReadonlySet<ViewId> = new Set(['readiness', 'about', 'playerHistory', 'faq', 'live', 'settings', 'accountDetail', 'logs']);
 
 /** Readiness shares its tab strip with filtered screens, so its bar stays mounted
  *  with a reason in it — dropping it would make the tabs jump. Every other
@@ -1687,10 +1688,11 @@ A game counts as hit when every target you worked on in it was a Hit. Execution:
   }
 }
 
-function routeKey(view: ViewId, { matchId, playerName, targetId }: ViewParams): string {
+function routeKey(view: ViewId, { matchId, playerName, targetId, account }: ViewParams): string {
   if (matchId) return `${view}:${matchId}`;
   if (playerName) return `${view}:@${playerName}`;
   if (targetId) return `${view}:#${targetId}`;
+  if (account) return `${view}:~${account}`;
   return view;
 }
 

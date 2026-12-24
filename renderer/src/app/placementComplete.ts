@@ -19,67 +19,70 @@ import { placementPicker, nudgedInput } from '../components/srControls';
 import { field, optionalLabel } from '../components/formField';
 import { roleLabel } from '../format';
 
-export function openPlacementComplete(opts: {
+interface PlacementCompleteOpts {
   account: string;
   role: Role;
   /** The run's latest prediction, prefilled as the starting guess — the player corrects it to what the game actually showed. */
   suggestion?: { tier: string; division: number };
   /** Runs after a successful confirm, once the dialog has already closed — the caller refreshes. */
   onDone: () => void;
-  /** Runs when the player walks away (Escape / backdrop) — nothing was written; the run stays awaiting. */
-  onDismiss?: () => void;
-}): void {
-  const { account, role, suggestion, onDone, onDismiss } = opts;
+}
 
-  openModal((close) => {
-    const state = {
-      tier: suggestion?.tier ?? 'Gold',
-      division: suggestion?.division ?? 3,
-      // Blank, not '0': straight out of placements the game usually shows no
-      // percentage at all, so leaving this untouched must omit `progressPct`
-      // entirely rather than write a 0 that looks like a real reading.
-      pct: '',
-    };
-
-    // No re-render needed: unlike accounts.ts's openSetRank (which re-seeds
-    // per role), nothing else here changes tier/division out from under the
-    // picker, so it's built once.
-    const picker = placementPicker({
-      tier: state.tier,
-      division: state.division,
-      onTier: (v) => (state.tier = v),
-      onDivision: (v) => (state.division = v),
-    });
-
-    // L2: the shared wheel-nudged input (±1, Shift for ±5) — this field used
-    // to be a bare number input with no nudge at all.
-    const pctInput = nudgedInput(state.pct, 'usually blank or 0', (v) => (state.pct = v));
-
-    const confirm = (): void => {
-      const pct = state.pct.trim();
-      void bridge.completePlacementRun({
-        account, role, tier: state.tier, division: state.division,
-        ...(pct !== '' ? { progressPct: Number(pct) } : {}),
-      }).then(() => { close(); onDone(); });
-    };
-
-    return h('div', { class: 'stack', style: { gap: '14px', padding: '18px', width: '440px', maxWidth: '92vw' } },
+export function openPlacementComplete(opts: PlacementCompleteOpts): void {
+  const { account, role, onDone } = opts;
+  openModal((close) =>
+    h('div', { class: 'stack', style: { gap: '14px', padding: '18px', width: '440px', maxWidth: '92vw' } },
       h('div', { style: { fontSize: 'var(--fs-heading)', fontWeight: '600' } },
         `Placements complete — ${roleLabel(role)} on ${account}`),
-      h('div', { class: 'hint' },
-        'Enter the rank Overwatch is showing you right now — not a prediction. If you have played more on this ' +
-        'track since your tenth placement, that rank already includes those matches, so Vantage takes it as-is ' +
-        'rather than re-applying them. Dismissing this writes nothing; the run stays open and you can finish it later.'),
-      field('Revealed rank', picker),
-      field(optionalLabel('% into division', '— optional, straight out of placements it’s usually 0 or blank'), pctInput),
-      h('div', { style: { display: 'flex', gap: '10px', marginTop: '4px' } },
-        button('Confirm', { variant: 'primary', onClick: confirm }),
-        // Cancel is a dismissal too: nothing is written either way, and the
-        // caller's "come back to where I was" hook applies to both exits.
-        button('Cancel', { variant: 'ghost', onClick: () => { close(); onDismiss?.(); } }),
-      ),
-    );
-  }, { onDismiss });
+      placementCompleteForm({ ...opts, onDone: () => { close(); onDone(); }, onCancel: close }),
+    ));
+}
+
+/** The dialog's body on its own — the account screen shows it in place instead. */
+export function placementCompleteForm(opts: PlacementCompleteOpts & { onCancel: () => void }): HTMLElement {
+  const { account, role, suggestion, onDone, onCancel } = opts;
+  const state = {
+    tier: suggestion?.tier ?? 'Gold',
+    division: suggestion?.division ?? 3,
+    // Blank, not '0': straight out of placements the game usually shows no
+    // percentage at all, so leaving this untouched must omit `progressPct`
+    // entirely rather than write a 0 that looks like a real reading.
+    pct: '',
+  };
+
+  // No re-render needed: nothing else here changes tier/division out from under the
+  // picker, so it's built once.
+  const picker = placementPicker({
+    tier: state.tier,
+    division: state.division,
+    onTier: (v) => (state.tier = v),
+    onDivision: (v) => (state.division = v),
+  });
+
+  // L2: the shared wheel-nudged input (±1, Shift for ±5) — this field used
+  // to be a bare number input with no nudge at all.
+  const pctInput = nudgedInput(state.pct, 'usually blank or 0', (v) => (state.pct = v));
+
+  const confirm = (): void => {
+    const pct = state.pct.trim();
+    void bridge.completePlacementRun({
+      account, role, tier: state.tier, division: state.division,
+      ...(pct !== '' ? { progressPct: Number(pct) } : {}),
+    }).then(onDone);
+  };
+
+  return h('div', { class: 'stack', style: { gap: '14px' } },
+    h('div', { class: 'hint' },
+      'Enter the rank Overwatch is showing you right now — not a prediction. If you have played more on this ' +
+      'track since your tenth placement, that rank already includes those matches, so Vantage takes it as-is ' +
+      'rather than re-applying them. Dismissing this writes nothing; the run stays open and you can finish it later.'),
+    field('Revealed rank', picker),
+    field(optionalLabel('% into division', '— optional, straight out of placements it’s usually 0 or blank'), pctInput),
+    h('div', { style: { display: 'flex', gap: '10px', marginTop: '4px' } },
+      button('Confirm', { variant: 'primary', onClick: confirm }),
+      button('Cancel', { variant: 'ghost', onClick: onCancel }),
+    ),
+  );
 }
 
 /**
@@ -113,30 +116,27 @@ export async function maybeConfirmPlacementRank(opts: {
   role?: Role;
   /** Runs after a successful confirm, once the dialog has already closed. */
   onDone: () => void;
-  /** Runs when the dialog was shown but dismissed without a confirm. */
-  onDismiss?: () => void;
 }): Promise<boolean> {
-  const { account, role, onDone, onDismiss } = opts;
+  const { account, role, onDone } = opts;
   let awaiting: PlacementRunSummary[];
   try {
-    awaiting = (await bridge.getPlacements()).filter((p) => p.awaitingRank);
+  awaiting = (await bridge.getPlacements()).filter((p) => p.awaitingRank);
   } catch {
-    // A failed read must not break the caller's own save/close flow — the run
-    // stays awaiting and every surface still shows its "confirm your rank" call
-    // to action, so nothing is lost but this one prompt.
-    return false;
+  // A failed read must not break the caller's own save/close flow — the run
+  // stays awaiting and every surface still shows its "confirm your rank" call
+  // to action, so nothing is lost but this one prompt.
+  return false;
   }
   const run =
-    account !== undefined && role !== undefined
-      ? awaiting.find((p) => p.account === account && p.role === role)
-      : awaiting[0];
+  account !== undefined && role !== undefined
+    ? awaiting.find((p) => p.account === account && p.role === role)
+    : awaiting[0];
   if (!run) return false;
   openPlacementComplete({
-    account: run.account,
-    role: run.role,
-    ...(run.latestPrediction ? { suggestion: run.latestPrediction } : {}),
-    onDone,
-    ...(onDismiss ? { onDismiss } : {}),
+  account: run.account,
+  role: run.role,
+  ...(run.latestPrediction ? { suggestion: run.latestPrediction } : {}),
+  onDone,
   });
   return true;
 }

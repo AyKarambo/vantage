@@ -1960,19 +1960,20 @@ table.factor-table td.num {
   max-width: 760px;
 }
 
-/* Focus: the ranking on the left, the picked entry on the right. */
-.card.focus-card {
+/* A list on the left, the picked entry on the right: Focus and an account. */
+.card.split-card {
   padding: 0;
 }
-.focus-split {
+.split {
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr);
 }
-.focus-list {
+.split-list {
   padding: 10px;
   border-right: 1px solid var(--border);
 }
-.focus-detail {
+.split-detail {
+  outline: none;
   padding: 22px 24px;
 }
 .focus-row {
@@ -1981,6 +1982,8 @@ table.factor-table td.num {
   column-gap: 10px;
   row-gap: 8px;
   align-items: center;
+}
+.split-row {
   width: 100%;
   padding: 11px 12px;
   border: none;
@@ -1992,16 +1995,16 @@ table.factor-table td.num {
   text-align: left;
   cursor: pointer;
 }
-.focus-row:hover {
+.split-row:hover {
   background: var(--surface-2);
 }
-.focus-row.is-on {
+.split-row.is-on {
   background: var(--accent-soft-2);
 }
 .focus-row-place {
   color: var(--muted);
 }
-.focus-row-name {
+.split-row-name {
   font-weight: 600;
 }
 .focus-row-kind {
@@ -2031,7 +2034,7 @@ table.factor-table td.num {
   font-size: var(--fs-caption);
   color: var(--muted);
 }
-.focus-name {
+.split-title {
   display: flex;
   align-items: center;
   gap: 10px;

@@ -1,7 +1,7 @@
 /**
  * The one-line status for a single (account, role) track — whichever of "no
  * rank yet", "ranked", or "in placements" applies. Shared by Settings →
- * Accounts (one row per role, with action buttons) and the account-switcher
+ * an account's own screen (one row per role) and the account-switcher
  * popover (a compact per-role listing, read-only) so the "which state wins"
  * branching lives in exactly one place instead of being copied per surface.
  */
@@ -49,7 +49,7 @@ export function roleStatus(
 /**
  * The fixed order every per-role listing walks — queue order as the game shows
  * it, the 6v6 queues last. Settings → Accounts uses it both for the compact
- * per-account summary and for the manage-ranks modal's rows.
+ * per-account summary and for the account screen's rows.
  */
 export const ROLE_ORDER: readonly Role[] = ['tank', 'damage', 'support', 'openQ', 'tank6', 'damage6', 'support6'];
 
@@ -78,7 +78,7 @@ export interface RoleSummaryChip {
  * Deliberately terser than {@link roleStatus}: a run's prediction is dropped
  * (only the counter, plus "confirm rank" once it is waiting on the player)
  * and long tier names are shortened via {@link tierShort}. The full text
- * lives in the manage-ranks modal, one click away.
+ * lives on the account's screen, one click away.
  *
  * Takes any mix of accounts and filters by `account` itself, so a caller can
  * hand it the whole `getRanks()` / `getPlacements()` result.

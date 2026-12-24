@@ -29,8 +29,8 @@ export function focus(ctx: ViewContext): HTMLElement {
   if (!ranked.length) return h('div', { class: 'view' }, head, focusEmptyCard(ctx, d));
 
   const worst = Math.max(...ranked.map((e) => e.net));
-  const listHost = h('div', { class: 'focus-list' });
-  const detailHost = h('div', { class: 'focus-detail' });
+  const listHost = h('div', { class: 'split-list' });
+  const detailHost = h('div', { class: 'split-detail' });
   const paint = (): void => {
     const picked = ranked.find((e) => idOf(e) === pickedId) ?? ranked[0];
     render(listHost, ...ranked.map((e, i) => focusRow(e, i + 1, worst, e === picked, () => {
@@ -43,7 +43,7 @@ export function focus(ctx: ViewContext): HTMLElement {
   paint();
 
   return h('div', { class: 'view' }, head,
-    card({ class: 'focus-card' }, h('div', { class: 'focus-split' }, listHost, detailHost)));
+    card({ class: 'split-card' }, h('div', { class: 'split' }, listHost, detailHost)));
 }
 
 const DIMENSION_LABEL: Record<FocusEntry['dimension'], string> = { role: 'Role', hero: 'Hero', map: 'Map' };
@@ -63,9 +63,9 @@ const kindOf = (e: FocusEntry): string =>
 
 /** A list row: place, name, and how much it costs as a bar measured against the costliest entry. */
 function focusRow(e: FocusEntry, place: number, worst: number, on: boolean, pick: () => void): HTMLElement {
-  return h('button', { class: `focus-row${on ? ' is-on' : ''}`, 'aria-pressed': String(on), on: { click: pick } },
+  return h('button', { class: `split-row focus-row${on ? ' is-on' : ''}`, 'aria-pressed': String(on), on: { click: pick } },
     h('span', { class: 'focus-row-place num' }, String(place)),
-    h('span', { class: 'focus-row-name' }, nameOf(e), h('span', { class: 'focus-row-kind' }, kindOf(e))),
+    h('span', { class: 'split-row-name' }, nameOf(e), h('span', { class: 'focus-row-kind' }, kindOf(e))),
     h('span', { class: 'focus-row-cost num' }, net(-e.net)),
     h('span', { class: 'focus-row-bar' }, h('span', { style: { width: `${Math.round((e.net / worst) * 100)}%` } })),
   );
@@ -80,7 +80,7 @@ function focusDetail(ctx: ViewContext, e: FocusEntry): HTMLElement {
   return h('div', { class: 'stack', style: { gap: '18px' } },
     h('div', null,
       h('div', { class: 'focus-kicker' }, kindOf(e)),
-      h('div', { class: 'focus-name' }, e.dimension === 'role' ? roleIcon(e.key as Role) : null, nameOf(e))),
+      h('div', { class: 'split-title' }, e.dimension === 'role' ? roleIcon(e.key as Role) : null, nameOf(e))),
     h('div', { class: 'stat-grid' },
       statBox(h('span', { style: { color: wrColor(e.winrate) } }, pct(e.winrate)), 'winrate'),
       statBox(`${e.wins}–${e.losses}`, `in ${games(e.games)}${draws ? ` · ${draws} ${draws === 1 ? 'draw' : 'draws'}` : ''}`),

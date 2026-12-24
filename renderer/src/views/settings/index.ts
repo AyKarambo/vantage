@@ -24,7 +24,7 @@ const SYNONYMS: Record<string, string[]> = {
   color: ['appearance', 'winrate colours', 'colour'],
   colour: ['appearance', 'color'],
   sr: ['skill rating', 'rank'],
-  rank: ['skill rating', 'manage ranks'],
+  rank: ['skill rating', 'accounts'],
   battletag: ['account'],
   alt: ['account'],
   smurf: ['account'],
