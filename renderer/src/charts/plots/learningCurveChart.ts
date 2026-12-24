@@ -253,7 +253,7 @@ export function practiceJSchematic(): SVGSVGElement {
 /** The Chart⇄Table alternative: one row per game since the flag. */
 export const LEARNING_CURVE_COLUMNS: ChartTableColumn[] = [
   { key: 'game', label: 'game #' },
-  { key: 'date', label: 'date' },
+  { key: 'date', label: 'date', render: (v) => shortDate(v as string) },
   { key: 'result', label: 'result' },
   { key: 'grade', label: 'grade' },
   { key: 'roll', label: 'rolling %' },
@@ -265,7 +265,7 @@ export const LEARNING_CURVE_COLUMNS: ChartTableColumn[] = [
 export function learningCurveRows(curve: TargetLearningCurve): ChartTableRow[] {
   return curve.points.map((p) => ({
     game: p.index,
-    date: shortDate(p.timestamp),
+    date: new Date(p.timestamp).toISOString().slice(0, 10),
     result: p.result,
     grade: p.grade ?? '–',
     roll: p.roll != null ? pct(p.roll) : '–',

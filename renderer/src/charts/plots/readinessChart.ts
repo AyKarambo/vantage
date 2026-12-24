@@ -7,7 +7,7 @@
  * is a small, fixed, illustrative curve — labelled as such — of the training-
  * theory idea the feature borrows.
  */
-import { prettyDay, shortDate } from '../../format';
+import { prettyDay, dayTicks } from '../../format';
 import { h } from '../../dom';
 import type { ReadinessTrendPoint } from '../../../../src/shared/contract';
 import { PALETTE } from '../../theme';
@@ -115,10 +115,9 @@ export function readinessChart(points: ReadinessTrendPoint[]): HTMLElement {
   // drop a stepped label that would overprint the always-drawn last one.
   const step = Math.ceil(n / 8);
   const last = n - 1;
-  points.forEach((p, i) => {
-    const stepped = i % step === 0 && last - i >= step / 2;
-    if (stepped || i === last) s.appendChild(svgText(xAt(i), H - padB + 16, shortDate(p.date), { size: 9 }));
-  });
+  const ticks = points.map((_, i) => i).filter((i) => i === last || (i % step === 0 && last - i >= step / 2));
+  const labels = dayTicks(ticks.map((i) => points[i].date));
+  ticks.forEach((i, k) => s.appendChild(svgText(xAt(i), H - padB + 16, labels[k], { size: 9 })));
 
   wrap.append(s, tips.tip);
   return wrap;

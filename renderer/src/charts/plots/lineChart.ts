@@ -2,7 +2,7 @@
 import { h } from '../../dom';
 import type { SeasonEntry } from '../../../../src/shared/contract';
 import { PALETTE } from '../../theme';
-import { pct, games, prettyDay, shortDate } from '../../format';
+import { pct, games, prettyDay, dayTicks } from '../../format';
 import { svgEl, svgRoot, svgText } from '../svg';
 import { tooltipLayer } from '../tooltip';
 import { emptyChart, type WrPoint } from './shared';
@@ -128,11 +128,9 @@ export function lineChart(
   // that would sit right next to the last one (they'd overprint, e.g. "06-3007-01").
   const step = Math.ceil(points.length / 8);
   const last = points.length - 1;
-  points.forEach((p, i) => {
-    const stepped = i % step === 0 && last - i >= step / 2;
-    if (!(stepped || i === last)) return;
-    s.appendChild(svgText(xAt(i), bot + 16, shortDate(p.label), { size: 9 }));
-  });
+  const ticks = points.map((_, i) => i).filter((i) => i === last || (i % step === 0 && last - i >= step / 2));
+  const labels = dayTicks(ticks.map((i) => points[i].label));
+  ticks.forEach((i, n) => s.appendChild(svgText(xAt(i), bot + 16, labels[n], { size: 9 })));
   wrap.append(s, tips.tip);
   return wrap;
 }

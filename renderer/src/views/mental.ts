@@ -12,7 +12,7 @@ import type { CheckInMood, MatchFlagKey, RatedSide, TiltBucket, WinrateSide } fr
 import { CHECK_IN_ENERGY_LABELS, CHECK_IN_LABELS, CHECK_IN_SLEEP_LABELS } from '../../../src/shared/contract';
 import { COST_MIN_SAMPLE, tiltTrendDirection, type TiltTrendDirection } from '../../../src/core/mentalAnalytics';
 import { confidenceTier } from '../../../src/core/confidence';
-import { pct, games, prettyDay } from '../format';
+import { pct, games, prettyDay, points, shortDate, signed } from '../format';
 import { PALETTE } from '../theme';
 import { lineChart, type WrPoint } from '../charts/plots';
 import { badge, card, statBar, statBox, unlockHint } from '../components/primitives';
@@ -187,10 +187,9 @@ function costRow(label: string, verdict: Node | string, detail: Node | string, t
 }
 
 /** The signed cost verdict: winning `cost` points less reads as a red −N points. */
-function costVerdict(cost: number, unit = ' points'): Node | string {
-  if (cost > 0) return h('span', { class: 'is-loss' }, `−${cost}${unit}`);
-  if (cost < 0) return h('span', { class: 'is-win' }, `+${-cost}${unit}`);
-  return 'even';
+function costVerdict(cost: number, say = points): Node | string {
+  if (!cost) return 'even';
+  return h('span', { class: cost > 0 ? 'is-loss' : 'is-win' }, say(-cost));
 }
 
 /** A two-sided winrate split row (good side vs bad side), gated on both
@@ -258,7 +257,7 @@ function perfRow(p: { calm: RatedSide; tilted: RatedSide }): HTMLElement {
     );
   }
   const drop = Math.round(p.calm.avg - p.tilted.avg);
-  return costRow('Performance when tilted', h('span', null, costVerdict(drop, ''), ' / 100 self-rating'),
+  return costRow('Performance when tilted', h('span', null, costVerdict(drop, signed), ' / 100 self-rating'),
     `${p.calm.avg} calm · ${p.tilted.avg} tilted`,
     `mean self-rating ${p.calm.avg} calm vs ${p.tilted.avg} tilted`);
 }
@@ -302,7 +301,7 @@ function trendsCard(ctx: ViewContext): HTMLElement {
     title: 'Tilt trend',
     sub: 'share of games flagged tilted, per day',
     columns: [
-      { key: 'label', label: 'Day' },
+      { key: 'label', label: 'Day', render: (v) => shortDate(v as string) },
       { key: 'rate', label: 'Tilted', render: (v) => pct(v as number) },
       { key: 'games', label: 'Games' },
     ],

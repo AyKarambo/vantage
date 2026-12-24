@@ -3,7 +3,7 @@ import { h } from '../dom';
 import type { Group, Momentum, Role, RankSeriesPoint, ScoreSplit, StreakStats, TrendGroup } from '../../../src/shared/contract';
 import { sessionFade, bucketStart, decided } from '../../../src/core/analytics';
 import { shortRankLabelOf } from '../../../src/core/rankDisplay';
-import { roleLabel, signed, games, points } from '../format';
+import { roleLabel, signed, games, points, shortDate } from '../format';
 import { horizontalBars, lineChart, rankChart, type WrPoint, type RankSeries } from '../charts/plots';
 import { card, segmented, statBox, unlockHint } from '../components/primitives';
 import { chartCard } from '../components/chartCard';
@@ -57,7 +57,7 @@ function progress(ctx: ViewContext): Node[] {
       title: 'Winrate over time',
       sub: `${byWeek ? 'by week' : 'by day'} · bold line = 7-${byWeek ? 'week' : 'day'} rolling average`,
       columns: [
-        { key: 'label', label: byWeek ? 'Week' : 'Day' },
+        { key: 'label', label: byWeek ? 'Week' : 'Day', render: (v) => shortDate(v as string) },
         { key: 'winrate', label: 'Winrate', render: (v) => pct(v as number) },
         { key: 'games', label: 'Games' },
         { key: 'rolling', label: byWeek ? '7w avg' : '7d avg', render: (v) => pct(v as number) },
@@ -149,7 +149,7 @@ function rankTrendCard(ctx: ViewContext): HTMLElement | null {
     title: 'Rank',
     sub: multi ? 'per account · role, this range' : 'this range',
     columns: [
-      { key: 'label', label: 'Date' },
+      { key: 'label', label: 'Date', render: (v) => shortDate(v as string) },
       ...(multi ? [{ key: 'track', label: 'Track' }] : []),
       { key: 'rank', label: 'Rank' },
       { key: 'change', label: '±', render: (v) => (v == null ? '—' : signed(v as number)) },

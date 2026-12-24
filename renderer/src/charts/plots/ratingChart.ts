@@ -1,5 +1,5 @@
 /** Self-rated performance (0–100) over time, with a rolling average overlay. */
-import { games, prettyDay, shortDate } from '../../format';
+import { games, prettyDay, dayTicks } from '../../format';
 import { h } from '../../dom';
 import { PALETTE } from '../../theme';
 import { svgEl, svgRoot, svgText } from '../svg';
@@ -72,11 +72,9 @@ export function ratingChart(points: RatingPoint[], onSelect?: (label: string) =>
 
   const step = Math.ceil(points.length / 8);
   const last = points.length - 1;
-  points.forEach((p, i) => {
-    const stepped = i % step === 0 && last - i >= step / 2;
-    if (!(stepped || i === last)) return;
-    s.appendChild(svgText(xAt(i), bot + 16, shortDate(p.label), { size: 9 }));
-  });
+  const ticks = points.map((_, i) => i).filter((i) => i === last || (i % step === 0 && last - i >= step / 2));
+  const labels = dayTicks(ticks.map((i) => points[i].label));
+  ticks.forEach((i, n) => s.appendChild(svgText(xAt(i), bot + 16, labels[n], { size: 9 })));
   wrap.append(s, tips.tip);
   return wrap;
 }

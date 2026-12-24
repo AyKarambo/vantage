@@ -5,7 +5,7 @@ import { dayKey, dayPartAt, MAP_MIN_GAMES, splitUnknownMap, decided } from '../.
 import { COST_MIN_SAMPLE } from '../../../src/core/mentalAnalytics';
 import { READINESS_TUNING } from '../../../src/core/readiness';
 import { isStale } from '../../../src/core/staleness';
-import { dateLong, games, greeting, int, net, pct, relTime, roleLabel, shortMapName, signed, streakText, winrateVerdict, wrState } from '../format';
+import { dateLong, games, greeting, int, net, pct, relTime, roleLabel, shortMapName, signed, streakText, winrateVerdict, wrState, points } from '../format';
 import { placementParts, rankParts } from '../../../src/core/rankDisplay';
 import { wrColor, wrHsl } from '../theme';
 import { scatterChart, sparkline, type ScatterPoint } from '../charts/plots';
@@ -348,7 +348,7 @@ function kpiRow(ctx: ViewContext): HTMLElement {
   const prevDecided = prev ? decided(prev.overall) : 0;
   const curDecided = decided(d.overall);
   const winrateSub = prev && prevDecided && curDecided
-    ? `vs ${prev.label}: ${signed(Math.round((d.overall.winrate - prev.overall.winrate) * 1000) / 10)} points`
+    ? `vs ${prev.label}: ${points(Math.round((d.overall.winrate - prev.overall.winrate) * 1000) / 10)}`
     : undefined;
   const gamesSub = prev ? `vs ${prev.label}: ${signed(d.overall.games - prev.overall.games)} games` : undefined;
   // O4: every KPI now drills down somewhere — the spec's old "no per-KPI
@@ -359,7 +359,7 @@ function kpiRow(ctx: ViewContext): HTMLElement {
   // numbers — Winrate absorbs the old Games tile (its W-L-D is the sub-line),
   // and the period comparisons stay one hover away in the tooltip.
   const trendText = trendDelta != null
-    ? `${trendDelta >= 0 ? '▴' : '▾'} ${Math.round(Math.abs(trendDelta))} points over the last 5 ${bucketWord}`
+    ? `${trendDelta >= 0 ? '▴' : '▾'} ${points(Math.round(trendDelta))} over the last 5 ${bucketWord}`
     : undefined;
   const record = `${d.overall.wins}W · ${d.overall.losses}L${d.overall.draws > 0 ? ` · ${d.overall.draws}D` : ''} · ${games(d.overall.games)}`;
   return h('div', { class: 'kpi-row' },

@@ -109,10 +109,23 @@ const DAY = 86400000;
  * Takes a timestamp or a local `YYYY-MM-DD` day key; other text comes back as is.
  */
 export function shortDate(when: number | string): string {
-  const d = new Date(typeof when === 'string' ? `${when}T12:00:00` : when);
+  const d = toDate(when);
   if (Number.isNaN(d.getTime())) return String(when);
-  const year = d.getFullYear() === new Date().getFullYear() ? undefined : 'numeric' as const;
-  return d.toLocaleDateString(undefined, { month: 'short', day: 'numeric', year });
+  return d.toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: yearUnless(d, new Date().getFullYear()) });
+}
+
+const toDate = (when: number | string): Date => new Date(typeof when === 'string' ? `${when}T12:00:00` : when);
+const yearUnless = (d: Date, known: number): 'numeric' | undefined => (d.getFullYear() === known ? undefined : 'numeric');
+
+/** Axis labels for a run of days (timestamps or `YYYY-MM-DD` keys): the year only where it changes, not on every tick. */
+export function dayTicks(days: Array<number | string>): string[] {
+  let year = new Date().getFullYear();
+  return days.map((day) => {
+    const d = toDate(day);
+    const text = d.toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: yearUnless(d, year) });
+    year = d.getFullYear();
+    return text;
+  });
 }
 
 /** Short relative time: "just now", "3h", "2d", or a date. */
@@ -202,7 +215,7 @@ export function prettyDay(label: string): string {
   const d = new Date(`${label}T12:00:00`);
   return Number.isNaN(d.getTime())
     ? label
-    : d.toLocaleDateString(undefined, { weekday: 'short', month: 'short', day: 'numeric' });
+    : d.toLocaleDateString(undefined, { weekday: 'short', month: 'short', day: 'numeric', year: yearUnless(d, new Date().getFullYear()) });
 }
 
 /**

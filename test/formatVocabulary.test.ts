@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { games, net, points, ratio, shortDate, signed, winrateVerdict, RELATION_LABEL } from '../renderer/src/format';
+import { dayTicks, games, net, points, ratio, shortDate, signed, winrateVerdict, RELATION_LABEL } from '../renderer/src/format';
 import { clockText, formatPlayedTime, parsePlayedTime } from '../renderer/src/format';
 
 /**
@@ -47,6 +47,11 @@ describe('format.ts — one vocabulary (K7)', () => {
     expect(shortDate('2020-03-05')).toContain('2020');
     expect(shortDate(new Date(2020, 2, 5).getTime())).toBe(shortDate('2020-03-05'));
     expect(shortDate('Week 1')).toBe('Week 1');
+  });
+
+  it('dayTicks() names a year once, where it changes', () => {
+    const labels = dayTicks(['2020-12-20', '2020-12-28', '2021-01-05', '2021-01-13']);
+    expect(labels.map((l) => /20\d\d/.test(l))).toEqual([true, false, true, false]);
   });
 
   it('ratio() always shows one decimal with the multiplier sign', () => {

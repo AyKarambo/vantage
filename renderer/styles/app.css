@@ -1600,7 +1600,7 @@
   overflow-x: auto;
 }
 table.factor-table {
-  min-width: 620px;
+  min-width: 560px;
 }
 table.factor-table .statbar-label {
   display: none;
