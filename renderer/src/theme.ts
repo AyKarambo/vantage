@@ -91,9 +91,6 @@ export const CATEGORICAL = [
   '#d18875', '#a975d1', '#75d182', '#d1c875', '#d175d1',
 ] as const;
 
-/** Muted slate for a grouped "Other" slice — recedes behind the coloured ones. */
-export const OTHER_COLOR = '#5c576b';
-
 /** Categorical winrate colour (bars, pills, text states). */
 export function wrColor(winrate: number): string {
   if (winrate >= 0.55) return PALETTE.win;
