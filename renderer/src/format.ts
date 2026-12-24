@@ -88,6 +88,9 @@ export const winrateVerdict = (winrate: number): string =>
 /** pts(18) → "+18 pts"; pts(-24) → "−24 pts" — a winrate-point delta (Mental's cost cards, target lift). */
 export const pts = (n: number): string => `${signed(n)} pts`;
 
+/** points(18) → "+18 points" — {@link pts} spelled out, for prose and table cells. */
+export const points = (n: number): string => `${signed(n)} point${Math.abs(n) === 1 ? '' : 's'}`;
+
 /** ratio(0.76) → "0.76×" — always one decimal, the multiplier form used for load-vs-baseline reads. */
 export const ratio = (n: number): string => `${n.toFixed(1)}×`;
 
