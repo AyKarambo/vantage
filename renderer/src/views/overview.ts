@@ -7,7 +7,7 @@ import { READINESS_TUNING } from '../../../src/core/readiness';
 import { isStale } from '../../../src/core/staleness';
 import { dateLong, games, greeting, int, net, pct, relTime, roleLabel, shortMapName, signed, streakText, winrateVerdict, wrState } from '../format';
 import { placementParts, rankParts } from '../../../src/core/rankDisplay';
-import { PALETTE, wrColor, wrHsl } from '../theme';
+import { wrColor, wrHsl } from '../theme';
 import { scatterChart, sparkline, type ScatterPoint } from '../charts/plots';
 import { button, calendarHeatmap, card, kpiCard, statBar, statBox, unlockHint } from '../components/primitives';
 import { clickableRow } from '../components/clickableRow';
@@ -702,38 +702,6 @@ function activityCard(ctx: ViewContext): HTMLElement {
     calendarHeatmap(d.calendar, (date) => ctx.navigate('matches', { day: date })),
     h('div', { class: 'hint', style: { marginTop: '11px', lineHeight: '1.45' } },
       'games/day · colour = winrate · click a day to open its matches'),
-  );
-}
-
-const READINESS_META: Record<string, { label: string; color: string }> = {
-  fresh: { label: 'Fresh', color: PALETTE.win },
-  steady: { label: 'Steady', color: PALETTE.win },
-  loaded: { label: 'Loaded', color: PALETTE.mid },
-  'in-the-hole': { label: 'In the hole', color: PALETTE.loss },
-  recovering: { label: 'Recovering', color: PALETTE.accentBright },
-  rusty: { label: 'Rusty', color: PALETTE.info },
-  'insufficient-data': { label: 'Not enough data', color: PALETTE.muted },
-};
-
-/** Compact readiness card — only when the feature is on; deep-links to the
- *  screen. For the Live screen's idle "before you queue" briefing (S1). */
-export function readinessCard(ctx: ViewContext): HTMLElement | null {
-  const d = ctx.data;
-  // Readiness is Vantage Pro (#337): no teaser without access — the nav badge is the only hint.
-  if (!d.pro.full || !d.readinessSettings.enabled) return null;
-  const r = d.readiness;
-  const meta = READINESS_META[r.band] ?? READINESS_META['insufficient-data'];
-  const showScore = r.score !== null && r.confidence !== 'low';
-  return card({ title: 'Readiness', style: { flex: '1' } },
-    h('div', { style: { display: 'flex', alignItems: 'center', gap: '9px', marginTop: '2px' } },
-      h('span', { style: { width: '11px', height: '11px', borderRadius: '50%', background: meta.color, flex: '0 0 auto' } }),
-      h('span', { style: { fontSize: 'var(--fs-heading)', fontWeight: '600' } }, meta.label),
-      showScore ? h('span', { class: 'mono', style: { marginLeft: 'auto', fontSize: 'var(--fs-heading)', color: meta.color } }, String(r.score)) : null,
-    ),
-    h('div', { class: 'hint', style: { marginTop: '9px', lineHeight: '1.45' } }, r.recommendationText || r.headline),
-    h('div', { style: { marginTop: '10px' } },
-      button('Open readiness →', { variant: 'soft', class: 'btn--block', onClick: () => ctx.navigate('readiness') }),
-    ),
   );
 }
 

@@ -2521,6 +2521,18 @@ table.data tbody tr:focus-visible {
   max-width: 280px;
 }
 
+/* How the list looks sits at the row's end, apart from what it contains. */
+.matches-view-controls {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-left: auto;
+}
+.match-mode {
+  font-size: 12px;
+  color: var(--muted);
+}
+
 /* Density (W7) — Compact tightens the app's most-repeated spacing (card
    padding, table-row padding, KPI tiles, horizontal-bar tracks) so more fits
    on screen; Comfortable (the default) is today's untouched spacing. Applied

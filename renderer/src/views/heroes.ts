@@ -18,7 +18,7 @@ import { dataTable, type Column } from '../components/table';
 import { infoTip } from '../components/infoTip';
 import { inlineLink } from '../components/inlineLink';
 import { openDrawer } from '../components/overlay';
-import { trendArrow } from '../components/trendArrow';
+import { TREND_META, trendArrow } from '../components/trendArrow';
 import { scopeCaption, viewHead, type ViewContext } from './view';
 import { skeletonLines } from '../components/skeleton';
 
@@ -316,7 +316,10 @@ function heroCard(ctx: ViewContext, r: HeroSummary): HTMLElement {
     h('div', { class: 'hero-card-head' },
       h('span', { class: 'tag tag--role' }, roleIcon(r.role)),
       h('span', { class: 'hero-card-name' }, r.hero),
-      trendArrow(r.trend),
+      // Only a change is worth a mark; every card saying "steady" is noise.
+      r.trend && r.trend !== 'flat'
+        ? h('span', { style: { color: TREND_META[r.trend].color, fontSize: '12px' }, title: `${TREND_META[r.trend].label} — recent games against earlier ones` }, TREND_META[r.trend].arrow)
+        : null,
     ),
     h('div', { class: 'hero-card-stats' },
       h('span', { class: 'hero-card-wr', style: { color: r.games >= CARD_MIN_GAMES ? wrColor(r.winrate) : 'var(--muted)' } }, pct(r.winrate)),

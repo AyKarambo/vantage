@@ -36,6 +36,7 @@ import { breakChip } from '../components/breakChip';
 import { sittingRecapCard } from '../components/sittingRecap';
 import { partyPicker, loadPartyContext } from '../components/partyPicker';
 import { toast } from '../components/toast';
+import { menuButton } from '../components/menuButton';
 import { openPopover } from '../components/popover';
 import { inlineLink } from '../components/inlineLink';
 import { store } from '../store';
@@ -493,16 +494,13 @@ function daySection(g: DayGroup<MatchRow>, itemByMatchId: Map<string, ReviewItem
   ];
 }
 
-/** A day header (R3): record + game count, a click anywhere to expand/collapse, and a "Skip day" action for that day alone. */
+/** A day header (R3): record + game count, a click anywhere to expand/collapse, and "Skip this day" in its menu. */
 function reviewDayHeader(g: DayGroup<MatchRow>, open: boolean): HTMLElement {
-  const noRead = button('Skip day', {
-    variant: 'ghost',
+  const noRead = menuButton('Day actions', [{
+    label: 'Skip this day',
     title: `Clear all ${g.items.length} of ${prettyDay(g.label)}'s games from the inbox without grading them`,
-  });
-  noRead.addEventListener('click', (e) => {
-    e.stopPropagation();
-    void markDayNoRead(g);
-  });
+    run: () => void markDayNoRead(g),
+  }]);
   const header = h('div', { class: 'day-header review-day-header' },
     h('span', { class: 'review-day-chevron' }, open ? '▾' : '▸'),
     h('span', { class: 'day-header-label' }, prettyDay(g.label)),
@@ -1046,17 +1044,17 @@ function expanded(
       // destroys a recorded game. Same words on one screen for two very
       // different blast radii would teach the wrong reflex.
       // Undo instead of confirm (UX board 10) — the delete toast's Undo restores it.
-      button('Delete match', {
-        variant: 'ghost',
+      menuButton('More actions', [{
+        label: 'Delete match',
         title: `Delete your ${m.map} ${m.result.toLowerCase()} from your history — you can undo it`,
-        onClick: () => {
+        run: () => {
           // Only drop the keyboard hook if it still points at THIS card. It is
           // module-level and last-writer-wins, so a second expanded card would
           // otherwise lose H/P/M/S when this one is deleted.
           if (kbHook?.el === el) kbHook = null;
           void deleteMatch(m, () => {});
         },
-      }),
+      }]),
     ),
   );
 

@@ -1092,19 +1092,21 @@
    stationary cursor mid-scroll, but dim until the row or the button itself is
    hovered, so it never competes with the row's own content. */
 .match-row-menu {
+  flex: 0 0 auto;
   width: 28px;
   height: 28px;
   border: none;
   background: transparent;
-  color: var(--muted-2);
+  color: var(--muted);
   border-radius: var(--r-sm);
   font-size: 14px;
   line-height: 1;
-  opacity: 0.35;
+  opacity: 0.6;
   transition: opacity var(--dur) var(--ease), background var(--dur) var(--ease), color var(--dur) var(--ease);
 }
-.match-row:hover .match-row-menu {
-  opacity: 0.75;
+.match-row:hover .match-row-menu,
+.review-day-header:hover .match-row-menu {
+  opacity: 1;
 }
 .match-row-menu:hover,
 .match-row-menu:focus-visible {
@@ -1656,6 +1658,11 @@ table.factor-table .num {
 .fold[open] > summary {
   margin-bottom: 8px;
 }
+.load-numbers {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+  gap: 10px;
+}
 table.factor-table th,
 table.factor-table td {
   text-align: left;
@@ -2137,6 +2144,12 @@ table.factor-table td.num {
 }
 .review-older:hover {
   border-color: var(--accent-soft-2);
+}
+
+.queue-line {
+  display: grid;
+  grid-template-columns: 90px minmax(0, 1fr);
+  gap: 12px;
 }
 
 /* Settings (UX board 09): categories + search on the left, the cards on the right. */

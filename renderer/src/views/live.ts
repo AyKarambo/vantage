@@ -21,7 +21,7 @@
  * reads 1–0 instead — and, flipped to kills, higher is better on every line.
  */
 import { h, render } from '../dom';
-import type { DashboardData, LiveMatchPayload, PlayerRecord, TargetSummary } from '../../../src/shared/contract';
+import type { LiveMatchPayload, PlayerRecord, TargetSummary } from '../../../src/shared/contract';
 import { dayPartAt, decided } from '../../../src/core/analytics';
 import { clockElapsedMs, liveTrueDamage, liveTeamKills } from '../../../src/core/liveMatch';
 import { bridge } from '../bridge';
@@ -30,9 +30,8 @@ import { getGepStatus, subscribeGepStatus } from '../gepStatus';
 import { scoreboard } from '../components/scoreboard';
 import { button, card, emptyState, pill, resultPill, segmented } from '../components/primitives';
 import { inlineLink } from '../components/inlineLink';
-import { clockText, fmt, games, matchClock, net, pct, relTime, roleLabel, RELATION_LABEL } from '../format';
+import { clockText, fmt, matchClock, pct, relTime, roleLabel, RELATION_LABEL } from '../format';
 import { wrColor } from '../theme';
-import { readinessCard } from './overview';
 import { stopRuleLine } from '../components/stopRuleLine';
 import { checkInPrompt } from '../components/checkInPrompt';
 import { viewHead, type ViewContext } from './view';
@@ -178,9 +177,9 @@ function sections(
       : null;
     return [
       viewHead('Live', idleSubtitle(p)),
-      justFinished ?? idleCard(p),
-      ...preQueueCards(ctx),
-    ];
+      justFinished,
+      beforeYouQueueCard(ctx),
+    ].filter((n): n is HTMLElement => n != null);
   }
   // The scoreboard and team totals follow the round picker; the briefing and
   // known-players cards only need who is playing, so keep `p`.
@@ -192,8 +191,6 @@ function sections(
   return [
     viewHead('Live', liveSubtitle(p)),
     getGepStatus()?.state === 'stale' ? staleCard(ctx) : null,
-    briefingCard(p, ctx),
-    tallyCard(shown, killFeedEnabled, setKillFeed),
     card({ variant: 'raised' },
       h('div', { style: { display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '8px' } },
         h('div', { class: 'review-section-label' }, round ? `Scoreboard · round ${round.number}` : 'Scoreboard'),
@@ -215,6 +212,8 @@ function sections(
         ? scoreboard(shown.roster, (name) => ctx.navigate('playerHistory', { playerName: name }))
         : h('div', { class: 'hint' }, 'Waiting for the game to report the scoreboard…'),
     ),
+    tallyCard(shown, killFeedEnabled, setKillFeed),
+    briefingCard(p, ctx),
     knownPlayersCard(p, records, recordsLoading, ctx),
     p.feed.length ? feedCard(p, setKillFeed) : null,
   ].filter((n): n is HTMLElement => n != null);
@@ -307,7 +306,8 @@ export function liveClockText(p: LiveMatchPayload, now = Date.now()): string {
 }
 
 function idleSubtitle(p: LiveMatchPayload | null): string {
-  return p?.endedAt ? `Last match ended ${relTime(p.endedAt)}` : 'Nothing in progress';
+  const last = p?.endedAt ? `last match ended ${relTime(p.endedAt)}` : 'the scoreboard appears when one starts';
+  return `No match running — ${last}`;
 }
 
 /** Prepended to the live-match branch while the feed has gone quiet (S6) —
@@ -321,15 +321,6 @@ function staleCard(ctx: ViewContext): HTMLElement {
       inlineLink('Open Logs →', { onClick: () => ctx.navigate('logs') }),
     ),
   );
-}
-
-function idleCard(p: LiveMatchPayload | null): HTMLElement {
-  return card({ variant: 'raised' }, emptyState(
-    p?.endedAt
-      ? 'That match is over — it’s in Matches now. This screen fills in again the moment the next one starts.'
-      : 'No match in progress. Queue up and this fills in live — the scoreboard, and who on it you’ve played with before.',
-    true,
-  ));
 }
 
 /** How long after a match ends {@link justFinishedCard} replaces the plain idle copy (S2). */
@@ -399,65 +390,47 @@ function justFinishedCard(p: LiveMatchPayload, ctx: ViewContext): HTMLElement {
 }
 
 /**
- * The idle screen's "before you queue" briefing (S1): everything a player
- * would otherwise gather from four different screens before their next
- * game, assembled from data the dashboard snapshot already carries — no new
- * IPC. Live is filterless (`FILTERLESS_VIEWS`), so these read the unscoped
- * shape of each field rather than pretending the hidden filter bar applies.
+ * The idle screen (S1): everything worth knowing before the next game on ONE
+ * card — how the day stands, whether to play at all, when to stop, what to work
+ * on. Live is filterless (`FILTERLESS_VIEWS`), so these read the unscoped shape
+ * of each field rather than pretending the hidden filter bar applies.
  */
-function preQueueCards(ctx: ViewContext): HTMLElement[] {
+function beforeYouQueueCard(ctx: ViewContext): HTMLElement {
   const d = ctx.data;
-  const cards: HTMLElement[] = [];
-
-  const sensor = getGepStatus()?.sensor;
-  if (d.isSample || sensor !== 'gep') {
-    cards.push(card({ variant: 'raised' },
-      h('div', { class: 'hint', style: { lineHeight: '1.5' } },
-        d.isSample
-          ? 'You’re on demo data — this screen only fills in from Overwatch’s own game feed, so sample data never produces a live match. '
-          : 'Live tracking needs Overwolf’s Game Events feed and Dev Mode approval. ',
-        inlineLink('What live tracking needs →', { onClick: () => ctx.navigate('faq') }),
-      ),
-    ));
-  }
-
-  cards.push(beforeYouQueueCard(d, ctx));
-  const rc = readinessCard(ctx);
-  if (rc) cards.push(rc);
-  const priority = d.focusMaps.filter((f) => f.net > 0).slice(0, 3);
-  if (priority.length) cards.push(priorityCard(priority, ctx));
-
-  return cards;
-}
-
-/** This sitting, the time-of-day read, and the targets worth executing tonight. */
-function beforeYouQueueCard(d: DashboardData, ctx: ViewContext): HTMLElement {
   const s = d.session;
   const active = gradableTargets(d);
   const dayPart = dayPartAt(new Date().getHours());
   const window = d.timeOfDay.find((g) => g.key === dayPart);
+  const maps = d.focusMaps.filter((f) => f.net > 0).slice(0, 3);
+  // Readiness is Vantage Pro (#337): no teaser without access.
+  const ready = d.pro.full && d.readinessSettings.enabled ? d.readiness.recommendationText || d.readiness.headline : null;
+  const line = (label: string, body: Node | string): HTMLElement =>
+    h('div', { class: 'queue-line' }, h('span', { class: 'u-dim' }, label), h('span', null, body));
 
   return card({ variant: 'raised', title: 'Before you queue' },
-    s
-      ? h('div', { class: 'row', style: { padding: '2px 0', cursor: 'pointer' }, on: { click: () => ctx.navigate('matches', { day: s.date }) } },
-          h('div', { class: 'row-main' },
-            h('div', { class: 'row-name' }, `${s.wins}W ${s.losses}L this sitting`),
-            h('div', { class: 'row-meta' }, `${net(s.wins - s.losses)} · ${s.topMaps[0]?.key ?? 'no repeats yet'}`),
-          ),
-          h('span', { class: 'u-dim', style: { fontSize: '11px' } }, 'Open today’s matches →'),
-        )
-      : h('div', { class: 'hint' }, 'No games yet today — this fills in once you’ve logged your first.'),
-    h('div', { class: 'hint', style: { marginTop: '10px', lineHeight: '1.5' } },
+    h('div', { class: 'stack', style: { gap: '8px' } },
+      s ? line('Today', inlineLink(`${s.wins} won, ${s.losses} lost`, { onClick: () => ctx.navigate('matches', { day: s.date }) })) : null,
+      ready ? line('Readiness', inlineLink(ready, { onClick: () => ctx.navigate('readiness') })) : null,
       window && decided(window) >= 5
-        ? `It’s ${dayPart.toLowerCase()} — you’re ${pct(window.winrate)} over ${decided(window)} decided ${dayPart.toLowerCase()} games.`
-        : `It’s ${dayPart.toLowerCase()} — not enough ${dayPart.toLowerCase()} games yet to say how you do then.`),
-    h('div', { style: { marginTop: '10px' } }, checkInPrompt(ctx)),
+        ? line(dayPart, `You win ${pct(window.winrate)} of your ${dayPart.toLowerCase()} games (${decided(window)} so far)`)
+        : null,
+      maps.length
+        ? line('Weak maps', h('span', null, ...maps.flatMap((m, i) => [
+            i ? ', ' : '', inlineLink(m.key, { onClick: () => ctx.navigate('matches', { map: m.key }) }), ` ${pct(m.winrate)}`])))
+        : null,
+    ),
     stopRuleLine(ctx),
+    h('div', { style: { marginTop: '10px' } }, checkInPrompt(ctx)),
     active.length
-      ? h('div', { class: 'stack', style: { gap: '6px', marginTop: '10px' } },
-          h('div', { class: 'u-muted', style: { fontSize: '11px' } }, 'Focus this game'),
+      ? h('div', { class: 'stack', style: { gap: '6px', marginTop: '14px' } },
+          h('div', { class: 'field-label' }, 'Focus this game'),
           ...active.slice(0, 3).map((t) => targetRow(t, ctx)),
         )
+      : null,
+    d.isSample || getGepStatus()?.sensor !== 'gep'
+      ? h('div', { class: 'hint', style: { marginTop: '14px' } },
+          d.isSample ? 'Demo data never produces a live match. ' : 'Live tracking needs Overwolf’s game events. ',
+          inlineLink('What live tracking needs →', { onClick: () => ctx.navigate('faq') }))
       : null,
   );
 }
@@ -470,25 +443,6 @@ function targetRow(t: TargetSummary, ctx: ViewContext): HTMLElement {
   },
     h('div', { class: 'row-main', style: { fontSize: '12.5px' } }, t.name),
     h('span', { class: 'mono', style: { fontSize: '12px' } }, t.attempts ? pct(t.hitRate) : 'New'),
-  );
-}
-
-/** The season's net-losing maps — the same read as Overview's scatter callout,
- *  compacted to a plain card since Live has no scatter chart to sit beside. */
-function priorityCard(items: DashboardData['focusMaps'], ctx: ViewContext): HTMLElement {
-  return card({ variant: 'raised', title: 'Top priority' },
-    h('div', { class: 'stack', style: { gap: '8px' } },
-      ...items.map((m) => h('div', {
-        class: 'row', style: { cursor: 'pointer' },
-        on: { click: () => ctx.navigate('matches', { map: m.key }) },
-      },
-        h('div', { class: 'row-main' },
-          h('div', { class: 'row-name' }, m.key),
-          h('div', { class: 'row-meta' }, `${games(m.games)} · ${net(m.wins - m.losses)}`),
-        ),
-        h('span', { class: 'mono', style: { fontSize: '13px', color: wrColor(m.winrate) } }, pct(m.winrate)),
-      )),
-    ),
   );
 }
 
