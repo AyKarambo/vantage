@@ -92,7 +92,7 @@ export function maps(ctx: ViewContext): HTMLElement {
       })
     : null;
   const ranking = showAll ? bars(ranked) : split
-    ? h('div', { class: 'grid-2' },
+    ? h('div', { class: 'map-ends' },
         h('div', null, h('div', { class: 'field-label' }, 'Best'), bars(solid.slice(0, ENDS))),
         h('div', null, h('div', { class: 'field-label' }, 'Worst'), bars(solid.slice(-ENDS).reverse())))
     : bars(solid);

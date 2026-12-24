@@ -880,7 +880,8 @@ table.data tbody tr:focus-visible {
 }
 .hbar-row {
   display: grid;
-  grid-template-columns: 160px 1fr 78px;
+  /* The last column fits "100% · 999 games", so every bar ends at the same place. */
+  grid-template-columns: 160px 1fr 96px;
   align-items: center;
   gap: 12px;
 }
@@ -918,6 +919,7 @@ table.data tbody tr:focus-visible {
   font-variant-numeric: tabular-nums;
   font-size: var(--fs-caption);
   text-align: right;
+  white-space: nowrap;
   color: var(--muted);
 }
 /* Below-floor rows (F4) — coexist with qualified rows instead of vanishing
@@ -925,6 +927,12 @@ table.data tbody tr:focus-visible {
 .hbar-row--dim .hbar-label,
 .hbar-row--dim .hbar-value {
   opacity: 0.6;
+}
+/* Maps' Best and Worst: side by side while the bars keep a readable length. */
+.map-ends {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(360px, 100%), 1fr));
+  gap: 14px;
 }
 /* Compact variant for narrow cards with short labels (Trends breakdowns): a
    left-aligned label column instead of the wide right-aligned one for map names. */
