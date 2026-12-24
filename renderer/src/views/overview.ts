@@ -15,7 +15,6 @@ import { inlineLink } from '../components/inlineLink';
 import { practiceTargetButton } from '../components/practiceTargetButton';
 import { checkInPrompt } from '../components/checkInPrompt';
 import { openPlacementComplete } from '../app/placementComplete';
-import { openManageRanks } from './settings/accounts';
 import { getLiveMatch, subscribeLiveMatch } from '../liveMatch';
 import { bridge } from '../bridge';
 import { prefs } from '../prefs';
@@ -432,7 +431,7 @@ function rankKpi(ctx: ViewContext): HTMLElement {
       // O4: this branch has no action button of its own — the anchored
       // account is already known, so the drill-down skips the "which
       // account" guess the winrate-heuristic branch below needs.
-      onClick: () => openManageRanks(r.account, () => ctx.refresh()),
+      onClick: () => ctx.navigate('accountDetail', { account: r.account }),
     });
   }
   // No anchored rank — but check for an open run before falling back to the
@@ -471,7 +470,7 @@ function rankKpi(ctx: ViewContext): HTMLElement {
     value: est.rankLabel,
     delta: { text: 'Estimated from your winrate' },
     ...(targetAccount
-      ? { action: { label: 'Set rank', run: () => openManageRanks(targetAccount, () => ctx.refresh()) } }
+      ? { action: { label: 'Set rank', run: () => ctx.navigate('accountDetail', { account: targetAccount }) } }
       : {}),
   });
 }

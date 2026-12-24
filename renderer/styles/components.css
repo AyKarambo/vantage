@@ -2252,80 +2252,110 @@ table.data tbody tr:focus-visible {
   text-align: center;
 }
 
-/* Accounts manager — list grid + manage-ranks modal */
-/* One grid for the whole list: header and rows are `display: contents`, so
-   every row's cells share the same four tracks and the actions column is as
-   wide as the widest row — that is what keeps names, counts, chips and buttons
-   vertically aligned across accounts of different kinds. Cells stretch to the
-   row height (the grid default) and centre their own content, so the per-cell
-   top border draws one continuous separator instead of a stepped one. */
-.acct-grid {
-  display: grid;
-  grid-template-columns: minmax(0, 1.4fr) 70px minmax(0, 1.6fr) auto;
-  column-gap: 14px;
-  align-items: stretch;
+/* Settings › Accounts: one row per account, the whole row leads on. */
+.acct-rows {
+  display: flex;
+  flex-direction: column;
 }
-.acct-grid-head,
-.acct-grid-row {
-  display: contents;
-}
-.acct-grid-head > * {
-  font-size: var(--fs-caption);
-  color: var(--muted-2);
-  text-transform: uppercase;
-  letter-spacing: 0.07em;
-  padding-bottom: 6px;
-}
-.acct-grid-row > * {
+.acct-nav {
   display: flex;
   align-items: center;
+  gap: 14px;
+  width: calc(100% + 20px);
+  min-height: 44px;
+  margin: 0 -10px;
+  padding: 10px;
+  border: none;
+  border-radius: var(--r-md);
+  background: transparent;
+  color: var(--text);
+  font: inherit;
+  font-size: var(--fs-body);
+  text-align: left;
+  cursor: pointer;
+}
+.acct-nav:hover {
+  background: var(--surface-2);
+}
+.acct-nav-name {
+  flex: 1 0 auto;
+  font-weight: 600;
+}
+.acct-nav-line {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.acct-nav-sub {
+  display: block;
+  margin-top: 2px;
+  font-size: var(--fs-caption);
+  font-weight: 400;
+  color: var(--muted);
+}
+.acct-nav-value {
   min-width: 0;
-  padding: 8px 0;
+  color: var(--muted);
+  text-align: right;
+}
+.acct-nav-chev {
+  color: var(--muted);
+}
+/* The add form sits above the list until the account is saved. */
+.acct-form {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 10px;
+  margin-bottom: 12px;
+}
+/* The account screen: rows of the split's left side, forms on its right. */
+.acct-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 42px;
+}
+.acct-row.is-danger .split-row-name {
+  color: var(--loss-text);
+}
+.acct-more {
+  padding: 6px 0;
+}
+.acct-more > summary {
+  padding-left: 12px;
+}
+.acct-manage {
+  margin-top: 6px;
+  padding-top: 6px;
   border-top: 1px solid var(--border);
 }
-.acct-grid-name-cell {
-  flex-direction: column;
-  align-items: flex-start;
-  justify-content: center;
-  gap: 2px;
+.acct-rank-form {
+  display: grid;
+  grid-template-columns: 1.4fr 1fr 1fr;
+  gap: 10px;
+  max-width: 420px;
 }
-.acct-grid-name,
-.acct-grid-sub {
-  max-width: 100%;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+.acct-rank-form :is(select, input) {
+  width: 100%;
 }
-.acct-grid-name-line {
+.acct-action {
   display: flex;
   align-items: center;
-  gap: 6px;
-  min-width: 0;
-  max-width: 100%;
+  justify-content: space-between;
+  gap: 16px;
 }
-.acct-grid-name {
-  font-size: var(--fs-body);
-  font-weight: 600;
-  min-width: 0;
+.acct-action .btn {
+  flex: none;
 }
-.acct-grid-sub {
-  font-size: var(--fs-caption);
-  color: var(--dim);
-}
-.acct-grid-games {
-  justify-content: flex-end;
-  text-align: right;
-  font-variant-numeric: tabular-nums;
-  font-size: var(--fs-body);
-  color: var(--text-2);
-}
-.acct-grid-head > .acct-grid-games {
-  font-family: inherit;
-  font-size: var(--fs-caption);
-  color: var(--muted-2);
+.acct-back {
+  margin-bottom: 14px;
 }
 .acct-role-summary {
+  display: flex;
   flex-wrap: wrap;
+  justify-content: flex-end;
   gap: 4px 8px;
 }
 .acct-role-chip {
@@ -2337,9 +2367,7 @@ table.data tbody tr:focus-visible {
   border: 1px solid var(--border);
   color: var(--text-2);
   white-space: nowrap;
-  /* nowrap without these meant an over-long chip painted OVER the actions
-     column instead of clipping — its track is a minmax(0, 1.6fr) whose
-     minimum is zero, so there is no floor to protect it. */
+  /* An over-long chip clips instead of painting over the name beside it. */
   overflow: hidden;
   text-overflow: ellipsis;
   max-width: 100%;
@@ -2349,115 +2377,8 @@ table.data tbody tr:focus-visible {
   border-color: var(--accent-border);
   color: var(--accent-text-2);
 }
-.acct-role-chip.is-empty {
-  padding-left: 0;
-  background: transparent;
-  border-color: transparent;
-  color: var(--dim);
-}
-.acct-grid-actions {
-  justify-content: flex-end;
-  flex-wrap: wrap;
-  gap: 6px;
-}
-.acct-grid-actions .btn {
-  padding: 5px 10px;
-  font-size: var(--fs-caption);
-}
-/* Inline edit / label forms take the whole row, so their fields line up with
-   the add-account form below rather than squeezing into the name column. */
-.acct-grid-form {
-  grid-column: 1 / -1;
-  flex-wrap: wrap;
-  align-items: flex-end;
-  gap: 8px;
-}
-.acct-add-form {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: flex-end;
-  gap: 8px;
-  padding-top: 12px;
-  border-top: 1px solid var(--border);
-}
 .acct-form-field {
   min-width: 160px;
-}
-
-/* Manage-ranks modal: all four roles for one account, one grid row each —
-   role | status | actions — with a drifted run's recount note spanning under
-   the status and actions columns. */
-.modal-card--ranks {
-  width: 760px;
-  max-width: 94vw;
-}
-.rank-modal {
-  gap: 14px;
-  padding: 18px;
-}
-.rank-modal-head {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 10px;
-}
-.rank-modal-title {
-  font-size: var(--fs-heading);
-  font-weight: 600;
-}
-.rank-modal-rows {
-  display: flex;
-  flex-direction: column;
-}
-.rank-modal-row {
-  display: grid;
-  /* role | rank (fixed, never squeezed by the buttons) | actions */
-  grid-template-columns: 96px 168px minmax(0, 1fr);
-  align-items: center;
-  gap: 12px;
-  padding: 10px 0;
-  border-top: 1px solid var(--border);
-}
-.rank-modal-role {
-  font-size: var(--fs-body);
-  font-weight: 600;
-}
-.rank-modal-status {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 3px;
-  min-width: 0;
-  font-size: var(--fs-caption);
-}
-.rank-modal-status .pill {
-  white-space: nowrap;
-}
-.rank-modal-placed {
-  font-size: var(--fs-caption);
-  white-space: nowrap;
-}
-.rank-modal-actions {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: flex-end;
-  gap: 6px;
-}
-.rank-modal-actions .btn {
-  padding: 5px 10px;
-  font-size: var(--fs-caption);
-  white-space: nowrap;
-}
-.rank-modal-note {
-  grid-column: 2 / -1;
-  display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 8px;
-}
-.rank-modal-foot {
-  display: flex;
-  justify-content: flex-end;
 }
 
 /* Cheater-compensation quick dialog (#341): the recent-adjustments list —
@@ -2697,36 +2618,6 @@ table.data tbody tr:focus-visible {
 .skeleton--inline {
   gap: 10px;
   padding: 4px 0;
-}
-/* Settings › Accounts › Details panel (UX board 09). */
-.acct-details-title {
-  font-family: var(--font-head);
-  font-size: var(--fs-display);
-  font-weight: 600;
-}
-.acct-details-kv {
-  display: grid;
-  grid-template-columns: max-content 1fr;
-  gap: 6px 14px;
-  font-size: var(--fs-body);
-}
-/* What removes things sits last, in its own red area. */
-.acct-danger {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  margin-top: 8px;
-  padding: 14px;
-  border-radius: 12px;
-  border: 1px solid var(--loss-border);
-  background: color-mix(in srgb, var(--loss-soft) 50%, transparent);
-}
-.acct-danger-title {
-  font-size: var(--fs-caption);
-  font-weight: 600;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-  color: var(--loss-text, #dca3a8);
 }
 /* Review steps share one cell: the stack is as tall as the tallest step. */
 .review-steps-stack {

@@ -16,7 +16,6 @@ import { openModal } from '../components/overlay';
 import { discardGuard } from '../components/discardGuard';
 import { enableRovingGroups } from '../components/rovingFocus';
 import { maybeConfirmPlacementRank } from '../app/placementComplete';
-import { openManageRanks } from './settings/accounts';
 import { srEntryMode } from '../../../src/core/placements';
 import { GRADES, targetGradeRow, bindTargetGradeKeys, mentalFlagChips, commsToneSwitch } from '../components/reviewControls';
 import { resultChooser, bindResultKeys, bindSaveKeys } from '../components/resultChooser';
@@ -528,8 +527,8 @@ function competitiveSection(
         // direct path to the real thing.
         ? button('Set your rank…', {
             variant: 'soft',
-            title: 'Open Manage ranks for this account',
-            onClick: () => { ctx.navigate('settings'); openManageRanks(account, () => ctx.refresh()); },
+            title: 'Open this account’s ranks',
+            onClick: () => ctx.navigate('accountDetail', { account }),
           })
         : parts?.shield
           // Protected = a negative carry; a clamped division bar labelled "-19%"

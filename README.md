@@ -680,12 +680,12 @@ card in a narrow window): Accounts, Quick Log, Coaching, App behavior, Appearanc
 Data storage, Backup & import, Diagnostics and Vantage Pro. **Search settings** looks through all of
 them as you type and understands everyday words ("zoom" finds Text size, "dark" finds Appearance, "sr"
 finds the rank controls), and links from Help or About open the right category. Accounts is
-an **accounts manager** (a tidy list of every account seen in your match history — name, game
-count and a compact per-role rank summary per row, with create/edit/delete; everything
-role-specific — the **Set rank…** anchor, the placement-run controls and **Cheater compensation**
+an **accounts manager** (a list of every account seen in your match history — name, game
+count and its ranks per row; clicking a row opens **the account's own screen**, with its roles on
+the left and everything you can change about the picked one on the right: per role the rank itself, the placement-run controls and **Cheater compensation**
 (enter the rank % Overwatch refunds after banning a cheater from one of your matches; it moves
 that role's rank like a match ±% would but never counts as a game — also in the command palette
-as **Add cheater compensation…**) — lives behind each row's **Manage ranks…** button; the active account filter **auto-switches** when GEP reports a
+as **Add cheater compensation…**); the active account filter **auto-switches** when GEP reports a
 different logged-in account). There is a **heroes, maps and seasons**
 editor (see below), a **Quick Log** card, and a **Coaching** card whose editors — practice and check-ins, losing streaks,
 readiness, targets and sessions — read as plain rows (label left, control right) with a link to the
@@ -829,7 +829,7 @@ a network port, and Vantage sends nothing outward through it; see
   matches you have already played this season** on that track (up to a full run's worth), so a
   run started after the games it should cover isn't left reading short. Declining silences that
   track for the season. Placement runs can also be **started manually** at any time from the
-  account's **Manage ranks…** dialog in Settings → Accounts, either from now or **from an
+  account's screen in Settings → Accounts (pick the role), either from now or **from an
   earlier match** — and an open run's start can
   be **moved to a different match** later, for a run that was begun too late. For each of the
   **ten counted matches** the ±%
@@ -842,7 +842,7 @@ a network port, and Vantage sends nothing outward through it; see
   ten the moment it begins. Until you answer it, the run is shown as
   **`Placements 10/10 · confirm your rank`** rather than as a prediction (a prediction is a guess,
   and the run is over), with a **Confirm rank** button on the Overview rank tile and
-  **"Confirm revealed rank"** in the account's **Manage ranks…** dialog (Settings → Accounts).
+  **"Confirm revealed rank"** under that role on the account's screen (Settings → Accounts).
   Dismissing the dialog writes nothing and
   leaves the run open — nothing is ever confirmed on your behalf.
   Keep playing before you confirm and those extra matches are **ordinary games**: the game has

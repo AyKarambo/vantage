@@ -89,6 +89,8 @@ Releases before 0.32.0 predate this file. Their notes are auto-generated per PR 
 - **Mental** starts with whether you did what you planned, then the three things that cost you most.
 - **Focus** ranks what costs you the most games on the left and explains the one you pick on the right.
 - **Readiness trend** is one clear line across the whole card.
+- **Accounts** is a short list. Clicking an account opens its own screen with ranks, placements and name,
+  and nothing pops up on top of it any more.
 - **Heroes** groups your heroes into the ones that help you, the ones that are about even and the ones that cost you.
 - **Maps** shows your five best and five worst maps first. The map trends moved here from Trends.
 - **Matches** has one row above the list: search, a **Filter** button, grouping, and **Columns** (was "Customize view").
