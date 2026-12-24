@@ -7,10 +7,8 @@
  * or its "Add" button saves it exactly as written, no detour through the
  * builder (R5).
  *
- * Once the player has their own set (≥3 live authored targets — sample rows
- * don't count), the catalog collapses behind a "Show the library" chip, the
- * same threshold the old template-chip row used. Local state only: a rebuild
- * resets it, matching the old behavior.
+ * As soon as there are targets on screen the catalog collapses to one line with
+ * a "Browse library" button. The open state is session-only.
  */
 import { h, render } from '../../dom';
 import type { Role } from '../../../../src/shared/contract';
@@ -47,9 +45,11 @@ function libraryRoleScope(role: LibraryRole): Role | undefined {
   }
 }
 
+/** Kept across re-renders, so adding one entry doesn't close the library under the player. */
+let openedByPlayer = false;
+
 export function libraryBrowserCard(ctx: ViewContext, builder: BuilderHandle): HTMLElement {
-  const liveAuthored = ctx.data.isSample ? 0 : ctx.data.targets.filter((t) => !t.archivedAt).length;
-  let open = liveAuthored < 3;
+  const hasTargets = ctx.data.targets.some((t) => !t.archivedAt);
   let filter: LibraryFilter = 'all';
   const host = h('div');
 
@@ -114,31 +114,29 @@ export function libraryBrowserCard(ctx: ViewContext, builder: BuilderHandle): HT
     );
   };
 
-  const toggleChip = (label: string, title: string): HTMLElement =>
-    h('button', {
-      class: `chip${open ? ' u-dim' : ''}`,
-      title,
-      on: { click: () => { open = !open; draw(); } },
-    }, label);
-
   const filterRow = (): HTMLElement =>
     h('div', { style: { display: 'flex', gap: '6px', flexWrap: 'wrap', marginBottom: '14px' } },
       ...FILTER_OPTIONS.map((opt) => chip(opt.label, filter === opt.value, () => { filter = opt.value; draw(); })));
 
   const draw = (): void => {
+    const open = openedByPlayer || !hasTargets;
     const sections = TARGET_CATEGORIES
       .map((cat) => categorySection(cat, customizeEntry, matchesFilter, ownedNames, addEntry))
       .filter((n): n is HTMLElement => n != null);
+    const toggle = button(open ? 'Hide library' : 'Browse library', {
+      variant: 'ghost',
+      onClick: () => { openedByPlayer = !openedByPlayer; draw(); },
+    });
     render(host, card(
-      { variant: 'raised', title: 'Target library', sub: 'curated starting points — pick one, make it yours' },
+      {
+        variant: 'raised',
+        title: open ? 'Target library' : 'Need an idea?',
+        sub: `${TARGET_LIBRARY.length} ready-made targets for tank, damage and support`,
+        actions: hasTargets ? toggle : undefined,
+      },
       open
-        ? h('div', null,
-            filterRow(),
-            sections.length ? sections : h('div', { class: 'hint' }, 'No entries match this filter.'),
-            // A hide affordance only makes sense once there's a set to fall back on.
-            liveAuthored >= 3 ? toggleChip('Hide', 'Hide the library') : null,
-          )
-        : toggleChip('Show the library', 'Browse the curated target library'),
+        ? [filterRow(), ...(sections.length ? sections : [h('div', { class: 'hint' }, 'No entries match this filter.')])]
+        : null,
     ));
   };
 

@@ -1190,15 +1190,50 @@
 .target-row:first-child {
   border-top: none;
 }
-.target-row--link {
+/* "Your targets": every row shares these columns, so numbers line up. */
+.target-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 76px 110px 56px 12px;
+  column-gap: 20px;
+  align-items: center;
+}
+.target-grid-head {
+  padding-bottom: 8px;
+  font-size: 12px;
+  color: var(--muted);
+}
+.target-grid-row {
+  padding: 12px 0;
+  border-top: 1px solid var(--border);
   cursor: pointer;
 }
-.target-row--link:hover {
+.target-grid-row:hover {
   background: var(--surface-2);
 }
-.target-row--link:focus-visible {
+.target-grid-row:focus-visible {
   outline: 1px solid var(--accent);
   outline-offset: -1px;
+}
+.target-grid-title {
+  font-size: 14px;
+  font-weight: 500;
+  overflow-wrap: anywhere;
+}
+.target-grid-num {
+  text-align: right;
+}
+.target-grid-rate {
+  font-size: 16px;
+  font-weight: 600;
+}
+.target-grid-active {
+  text-align: center;
+}
+@media (max-width: 860px) {
+  .target-grid {
+    grid-template-columns: minmax(0, 1fr) 60px 84px 44px 10px;
+    column-gap: 12px;
+  }
 }
 /* One row = the Customize button plus a trailing Add/owned marker (R5). */
 .library-entry-row {

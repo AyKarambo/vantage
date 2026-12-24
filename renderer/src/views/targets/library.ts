@@ -1,6 +1,6 @@
 /**
  * "Your targets" — the tracked list. Rows are deliberately plain: name, grading
- * mode, ONE plain-language status line, hit-rate, and the Active toggle. All
+ * mode, hit-rate, winrate effect and the Active switch, on shared columns. All
  * analytics (rule, win splits, Focus Trend) and the Edit/Archive/Delete actions
  * live on the target detail page a row click opens. Archived rows keep their
  * compact Restore/Delete form — they have no detail worth opening.
@@ -8,8 +8,9 @@
 import { h } from '../../dom';
 import type { TargetSummary } from '../../../../src/shared/contract';
 import { targetStatusSentence } from '../../../../src/core/targets';
-import { pct, signed } from '../../format';
-import { badge, button, card, chip, pill, type PillState } from '../../components/primitives';
+import { pct, points } from '../../format';
+import { button, card, toggleSwitch } from '../../components/primitives';
+import { clickableRow } from '../../components/clickableRow';
 import { bridge } from '../../bridge';
 import { targetsReadOnly } from '../../proAccess';
 import type { ViewContext } from '../view';
@@ -19,73 +20,65 @@ export function libraryCard(ctx: ViewContext): HTMLElement {
   const live = ctx.data.targets.filter((t) => !t.archivedAt);
   const archived = ctx.data.targets.filter((t) => t.archivedAt);
   return card({ variant: 'raised', title: 'Your targets', sub: 'does it move your winrate?' },
+    live.length
+      ? h('div', { class: 'target-grid target-grid-head' },
+          h('span', null, 'Target'),
+          h('span', { class: 'target-grid-num' }, 'Hit'),
+          h('span', { class: 'target-grid-num' }, 'Winrate effect'),
+          h('span', { class: 'target-grid-active' }, targetsReadOnly(ctx.data.pro) ? '' : 'Active'),
+          h('span'))
+      : null,
     ...live.map((t) => targetRow(t, ctx)),
     // Read-only (lapsed / demo): no Restore/Delete, so the archive stays hidden.
     archived.length && !targetsReadOnly(ctx.data.pro) ? archivedSection(archived, ctx) : null,
   );
 }
 
-/** One plain row. The whole row opens the detail page; the Active chip is the
- *  only in-row mutation and is guarded so it never triggers the navigation. */
+/** One plain row on the shared columns (`.target-grid`). The whole row opens the
+ *  detail page; the Active switch is the only in-row mutation and is guarded so
+ *  it never triggers the navigation. */
 function targetRow(t: TargetSummary, ctx: ViewContext): HTMLElement {
-  const open = (): void => ctx.navigate('targetDetail', { targetId: t.id });
   return h('div', {
-    class: 'target-row target-row--link',
-    role: 'button',
-    tabindex: '0',
-    title: 'Open the full breakdown',
-    on: {
-      click: open,
-      keydown: (e) => {
-        const key = (e as KeyboardEvent).key;
-        if (key === 'Enter' || key === ' ') { e.preventDefault(); open(); }
-      },
-    },
+    class: 'target-grid target-grid-row',
+    title: `${targetStatusSentence(t)} Open the full breakdown.`,
+    ...clickableRow(() => ctx.navigate('targetDetail', { targetId: t.id })),
   },
-    h('div', { style: { display: 'flex', alignItems: 'center', gap: '12px' } },
-      h('div', { class: 'row-main' },
-        h('div', { style: { display: 'flex', alignItems: 'center', gap: '8px' } },
-          h('span', { class: 'row-name', style: { flex: '0 1 auto', minWidth: '0', fontSize: '13.5px' } }, t.name),
-          badge(t.mode === 'measured' ? 'Measured' : 'Self-rated', t.mode === 'measured' ? 'auto' : 'manual'),
-          scopeBadge(t),
-        ),
-        h('div', { class: 'hint', style: { fontSize: '11.5px', marginTop: '3px', lineHeight: '1.45' } }, targetStatusSentence(t)),
-      ),
-      targetsReadOnly(ctx.data.pro) ? null : activeToggle(t, ctx),
-      liftChip(t),
-      h('div', { style: { textAlign: 'right', width: '56px', flex: '0 0 auto' } },
-        h('div', { class: 'mono', style: { fontSize: '16px', fontWeight: '600' } }, t.attempts ? pct(t.hitRate) : 'New'),
-        h('div', { class: 'u-dim', style: { fontSize: '11px' } }, `${t.hits} / ${t.attempts}`),
-      ),
-      h('span', { class: 'u-dim', style: { fontSize: '12px', flex: '0 0 auto' } }, 'Details ›'),
+    h('div', { class: 'target-grid-name' },
+      h('div', { class: 'target-grid-title' }, t.name),
+      h('div', { class: 'row-meta' }, t.mode === 'measured' ? 'Measured ' : 'Rated by you ', scopeBadge(t)),
     ),
+    h('div', { class: 'target-grid-num' },
+      h('div', { class: 'target-grid-rate' }, t.attempts ? pct(t.hitRate) : 'New'),
+      h('div', { class: 'row-meta' }, `${t.hits} of ${t.attempts}`),
+    ),
+    h('div', { class: 'target-grid-num' }, liftText(t)),
+    h('div', { class: 'target-grid-active' }, targetsReadOnly(ctx.data.pro) ? null : activeToggle(t, ctx)),
+    h('span', { class: 'u-dim', 'aria-hidden': 'true' }, '›'),
   );
 }
 
 /**
- * Signed winrate-lift pill next to the hit-rate (R6) — `winWhenHit −
- * winWhenMissed`, coloured like a real result (green worth keeping, red
- * hurts, muted in between) rather than left as a bare percentage pair the
- * player has to subtract themselves. Only shown once both sides have at
- * least one decided (Win/Loss) game — with a side at zero, the number
- * behind it is the player's baseline, not a measured read, and showing a
- * lift built from that would be the exact fabrication this was meant to fix.
+ * Winrate difference between games where the target was hit and missed (R6) —
+ * green worth keeping, red hurts, muted in between. A dash until both sides
+ * have at least one decided (Win/Loss) game: with a side at zero, the number
+ * behind it is the player's baseline, not a measured read.
  */
-function liftChip(t: TargetSummary): HTMLElement | null {
-  if (!t.hitDecided || !t.missDecided) return null;
+function liftText(t: TargetSummary): HTMLElement {
+  if (!t.hitDecided || !t.missDecided) {
+    return h('span', { class: 'u-dim', title: 'Needs decided games with this target hit and missed' }, '–');
+  }
   const lift = t.winWhenHit - t.winWhenMissed;
-  const state: PillState = lift >= 0.05 ? 'win' : lift <= -0.05 ? 'loss' : 'draw';
-  return pill(`${signed(Math.round(lift * 100))} pts when hit`, state, {
-    mono: true,
-    title: `${pct(t.winWhenHit)} when hit · ${pct(t.winWhenMissed)} when missed`,
-  });
+  return h('span', {
+    class: lift >= 0.05 ? 'is-win' : lift <= -0.05 ? 'is-loss' : 'u-muted',
+    title: `${pct(t.winWhenHit)} winrate when hit · ${pct(t.winWhenMissed)} when missed`,
+  }, points(Math.round(lift * 100)));
 }
 
-/** The Active chip (graded on Review), stopPropagation-wrapped so toggling it
+/** The Active switch (graded on Review), stopPropagation-wrapped so toggling it
  *  never bubbles into the row's open-detail click. */
 function activeToggle(t: TargetSummary, ctx: ViewContext): HTMLElement {
   return h('span', {
-    style: { flex: '0 0 auto' },
+    title: t.isActive ? 'Active — you grade it on Review' : 'Inactive — not asked on Review',
     on: {
       click: (e) => e.stopPropagation(),
       // Stop only the keys the row itself acts on — everything else (Ctrl+K,
@@ -96,8 +89,11 @@ function activeToggle(t: TargetSummary, ctx: ViewContext): HTMLElement {
       },
     },
   },
-    chip(t.isActive ? '◎ Active on Review' : 'Inactive', t.isActive,
-      () => void bridge.setTargetActive(t.id, !t.isActive).then(() => ctx.refresh())),
+    toggleSwitch({
+      on: t.isActive,
+      ariaLabel: `${t.name}: active on Review`,
+      onChange: (next) => void bridge.setTargetActive(t.id, next).then(() => ctx.refresh()),
+    }),
   );
 }
 
