@@ -22,6 +22,8 @@ export interface ScatterPoint {
   net: number;
   /** A net-losing map worth fixing first — its label reads brighter. */
   focus: boolean;
+  /** Named on the chart; the rest are named on hover, so the names that matter stay readable. */
+  labelled: boolean;
 }
 
 /** SVG text is drawn at real pixel size (the SVG is laid out at its container's width), so these ARE the CSS type scale: `--fs-caption`. */
@@ -53,12 +55,12 @@ function textWidth(text: string): number {
 const VOLUME_TICKS = [1, 2, 3, 5, 10, 20, 30, 50, 75, 100, 150, 200, 300, 400, 500, 750, 1000, 1500, 2000, 3000, 5000];
 
 /**
- * The flagship: every map plotted by winrate (Y) × volume (X), each one named.
+ * The flagship: every map plotted by winrate (Y) × volume (X), the ones that stand out named.
  * Below the 50% line is the focus band — losing maps you can't avoid. Dot
  * AREA scales with games played and dot colour is the winrate (the same
  * `wrHsl` hue as the Top-priority rows beside it); it is deliberately NOT
- * grouped by game mode — every map is its own dot with its own label, so each
- * one is identifiable without a legend. Labels are placed by
+ * grouped by game mode — every map is its own dot, named on hover or, when
+ * `labelled`, right on the chart. Labels are placed by
  * {@link placeLabels}: collision-free, with a thin leader line where a label
  * had to move off its dot. The X axis is logarithmic, spanning just the
  * range of volumes present: play counts are heavy-tailed (a few busy maps, a
@@ -192,17 +194,18 @@ function buildSvg(points: ScatterPoint[], W: number, tips: TooltipLayer, onPick?
   const band = svgText(bandBox.x, bandBox.y + 11, bandText, { anchor: 'start', size: TEXT_PX, class: 'scatter-band-label' });
   svg.append(band);
 
+  const labelled = new Set(points.filter((p) => p.labelled).map((p) => p.name));
   const placed = new Map(placeLabels(
-    items,
+    items.filter((it) => labelled.has(it.id)),
     { x: left + 2, y: 2, w: W - left - 4, h: bot - 2 },
-    [bandBox],
+    [bandBox, ...items.filter((it) => !labelled.has(it.id)).map((it) => ({ x: it.cx - it.r, y: it.cy - it.r, w: it.r * 2, h: it.r * 2 }))],
   ).map((p) => [p.id, p]));
 
   // Biggest dots first, so a small dot is never buried under a big one — and
   // that is also the Tab order: most-played map first.
   for (const p of [...points].sort((a, b) => b.volume - a.volume)) {
     const it = items.find((i) => i.id === p.name)!;
-    const spot = placed.get(p.name)!;
+    const spot = placed.get(p.name);
     const color = wrHsl(p.winrate);
     const record = `${p.wins}W–${p.losses}L`;
     const tipText = `${p.name} · ${pct(p.winrate)} · ${p.volume} game${p.volume === 1 ? '' : 's'} · ${record}`;
@@ -218,13 +221,15 @@ function buildSvg(points: ScatterPoint[], W: number, tips: TooltipLayer, onPick?
       svgEl('circle', { class: 'scatter-halo', cx: it.cx, cy: it.cy, r: it.r + 3, fill: color }),
       svgEl('circle', { class: 'scatter-ring', cx: it.cx, cy: it.cy, r: it.r + 5 }),
     );
-    if (spot.leader) {
+    if (spot?.leader) {
       g.append(svgEl('line', { class: 'scatter-leader', x1: spot.leader.x1, y1: spot.leader.y1, x2: spot.leader.x2, y2: spot.leader.y2 }));
     }
     g.append(svgEl('circle', { class: 'scatter-dot', cx: it.cx, cy: it.cy, r: it.r, fill: color }));
-    const label = svgText(spot.box.x + 2, spot.box.y + LABEL_H - 4, p.short, { anchor: 'start', size: TEXT_PX, class: 'scatter-label' });
-    label.setAttribute('data-map-label', p.name);
-    g.append(label);
+    if (spot) {
+      const label = svgText(spot.box.x + 2, spot.box.y + LABEL_H - 4, p.short, { anchor: 'start', size: TEXT_PX, class: 'scatter-label' });
+      label.setAttribute('data-map-label', p.name);
+      g.append(label);
+    }
 
     tips.attach(g, tipText);
     const activate = (on: boolean): void => {
