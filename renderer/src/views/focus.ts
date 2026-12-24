@@ -76,13 +76,14 @@ function focusDetail(ctx: ViewContext, e: FocusEntry): HTMLElement {
   const track = e.progress || e.inPool === false ? null : practiceTargetButton(ctx, e.dimension, e.key);
   track?.classList.remove('btn--xs', 'btn--ghost');
   track?.classList.add('btn--primary');
+  const draws = e.games - e.wins - e.losses;
   return h('div', { class: 'stack', style: { gap: '18px' } },
     h('div', null,
       h('div', { class: 'focus-kicker' }, kindOf(e)),
       h('div', { class: 'focus-name' }, e.dimension === 'role' ? roleIcon(e.key as Role) : null, nameOf(e))),
     h('div', { class: 'stat-grid' },
       statBox(h('span', { style: { color: wrColor(e.winrate) } }, pct(e.winrate)), 'winrate'),
-      statBox(`${e.wins}–${e.losses}`, `in ${games(e.games)}`),
+      statBox(`${e.wins}–${e.losses}`, `in ${games(e.games)}${draws ? ` · ${draws} ${draws === 1 ? 'draw' : 'draws'}` : ''}`),
       trendBox(e)),
     e.srNet !== undefined
       ? h('div', { class: 'hint' }, 'Skill rating here: ', h('span', { class: e.srNet >= 0 ? 'is-win' : 'is-loss' }, `${signed(Math.round(e.srNet))}%`))
