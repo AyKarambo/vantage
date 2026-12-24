@@ -152,7 +152,7 @@ function buildSvg(points: ScatterPoint[], W: number, tips: TooltipLayer, onPick?
   for (let wr = Math.ceil(wrLo / step - 1e-9) * step; wr <= wrHi + 1e-9; wr += step) {
     const y = yAt(wr);
     svg.append(svgEl('line', { class: 'scatter-grid', x1: left, y1: y, x2: right, y2: y }));
-    svg.append(svgText(left - 8, y + 4, `${Math.round(wr * 100)}%`, { anchor: 'end', size: TEXT_PX, mono: true, class: 'scatter-tick' }));
+    svg.append(svgText(left - 8, y + 4, `${Math.round(wr * 100)}%`, { anchor: 'end', size: TEXT_PX, class: 'scatter-tick' }));
   }
   svg.append(svgEl('line', { class: 'scatter-baseline', x1: left, y1: y50, x2: right, y2: y50 }));
 
@@ -165,7 +165,7 @@ function buildSvg(points: ScatterPoint[], W: number, tips: TooltipLayer, onPick?
     if (x - lastX < 52) continue;
     lastX = x;
     svg.append(svgEl('line', { class: 'scatter-grid scatter-grid--v', x1: x, y1: top, x2: x, y2: bot }));
-    svg.append(svgText(x, bot + 16, String(v), { anchor: 'middle', size: TEXT_PX, mono: true, class: 'scatter-tick' }));
+    svg.append(svgText(x, bot + 16, String(v), { anchor: 'middle', size: TEXT_PX, class: 'scatter-tick' }));
   }
   svg.append(svgText(left, bot + 38, 'Games played (log scale) →', { anchor: 'start', size: TEXT_PX, class: 'scatter-axis-title' }));
   svg.append(svgText(2, top - 8, 'Winrate', { anchor: 'start', size: TEXT_PX, class: 'scatter-axis-title' }));

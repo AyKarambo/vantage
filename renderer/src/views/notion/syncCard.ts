@@ -33,7 +33,7 @@ export function syncCard(s: NotionStatus | null): HTMLElement {
     btn.disabled = true;
     render(out, h('span', { class: 'u-muted' }, 'Syncing…'));
     const unsub = bridge.onSyncProgress((p) => {
-      render(out, h('span', { class: 'mono u-muted' }, `Syncing ${p.done} / ${p.total}…`));
+      render(out, h('span', { class: 'num u-muted' }, `Syncing ${p.done} / ${p.total}…`));
     });
     try {
       const res = await exportCall();
@@ -48,7 +48,7 @@ export function syncCard(s: NotionStatus | null): HTMLElement {
           : h('div', null,
               syncResult(res),
               res.error
-                ? h('div', { class: 'is-loss', style: { fontSize: '11.5px', marginTop: '6px' } }, res.error)
+                ? h('div', { class: 'is-loss', style: { fontSize: 'var(--fs-caption)', marginTop: '6px' } }, res.error)
                 : null,
               res.failures?.length ? failuresSection(res.failures, runSync, out) : null,
             ),
@@ -141,7 +141,7 @@ export function syncCard(s: NotionStatus | null): HTMLElement {
     h('div', { style: { marginTop: '12px', display: 'flex', gap: '10px', flexWrap: 'wrap' } }, btn, importBtn),
     out,
     canImport
-      ? h('div', { class: 'u-dim', style: { fontSize: '11px', marginTop: '10px' } },
+      ? h('div', { class: 'u-dim', style: { fontSize: 'var(--fs-caption)', marginTop: '10px' } },
           'Import reads every Gametracker row into local history; matches already stored are skipped.')
       : null,
     importOut,
@@ -162,7 +162,7 @@ function deleteImportedSection(importedMatches: number): HTMLElement | null {
   if (importedMatches <= 0) return null;
   const label = (n: number) => `${n} imported match${n === 1 ? '' : 'es'}`;
   return h('div', { style: { marginTop: '14px', paddingTop: '12px', borderTop: '1px solid var(--line, rgba(255,255,255,0.08))' } },
-    h('div', { class: 'u-dim', style: { fontSize: '11px', marginBottom: '8px', lineHeight: '1.5' } },
+    h('div', { class: 'u-dim', style: { fontSize: 'var(--fs-caption)', marginBottom: '8px', lineHeight: '1.5' } },
       `${label(importedMatches)} in your history. Wipe them to re-import cleanly — hand-logged and live-tracked matches are kept.`),
     button(`Delete ${label(importedMatches)}`, {
       variant: 'ghost',
@@ -175,7 +175,7 @@ function confirmDeleteImported(count: number): void {
   const label = `${count} imported match${count === 1 ? '' : 'es'}`;
   openModal((close) =>
     h('div', { style: { padding: '20px', display: 'flex', flexDirection: 'column', gap: '14px', maxWidth: '440px' } },
-      h('div', { style: { fontFamily: 'var(--font-head)', fontSize: '16px', fontWeight: '600' } }, `Delete ${label}?`),
+      h('div', { style: { fontFamily: 'var(--font-head)', fontSize: 'var(--fs-heading)', fontWeight: '600' } }, `Delete ${label}?`),
       h('div', { class: 'hint', style: { lineHeight: '1.5' } },
         'This removes only matches pulled from Notion — your hand-logged and live-tracked matches stay. Use it to re-import cleanly after fixing your Notion data. Imported accounts are kept; a re-import repopulates everything.'),
       h('div', { style: { display: 'flex', gap: '10px' } },
@@ -206,7 +206,7 @@ function confirmDeleteImported(count: number): void {
 function confirmCleanupDuplicates(cleanupBtn: HTMLButtonElement, cleanupOut: HTMLElement): void {
   openModal((close) =>
     h('div', { style: { padding: '20px', display: 'flex', flexDirection: 'column', gap: '14px', maxWidth: '440px' } },
-      h('div', { style: { fontFamily: 'var(--font-head)', fontSize: '16px', fontWeight: '600' } }, 'Clean up duplicate Notion rows?'),
+      h('div', { style: { fontFamily: 'var(--font-head)', fontSize: 'var(--fs-heading)', fontWeight: '600' } }, 'Clean up duplicate Notion rows?'),
       h('div', { class: 'hint', style: { lineHeight: '1.5' } },
         'Keeps one row per match and moves redundant copies to Notion’s trash — restorable there for about 30 days. Nothing local is deleted.'),
       h('div', { style: { display: 'flex', gap: '10px' } },
@@ -265,7 +265,7 @@ function importResult(res: ImportResult): HTMLElement {
   return h('div', null,
     h('div', { style: { display: 'flex', gap: '12px', flexWrap: 'wrap' } }, ...parts),
     res.duplicates
-      ? h('div', { class: 'u-dim', style: { fontSize: '11px', marginTop: '6px' } },
+      ? h('div', { class: 'u-dim', style: { fontSize: 'var(--fs-caption)', marginTop: '6px' } },
           'Duplicate rows detected — use "Clean up duplicate rows" below.')
       : null,
   );
@@ -286,7 +286,7 @@ function lastSyncLine(s: NotionStatus): HTMLElement | null {
   if (r.updated) parts.push(`${r.updated} updated`);
   if (r.failed) parts.push(`${r.failed} failed${r.firstError ? ` (${r.firstError})` : ''}`);
   const summary = parts.length ? parts.join(' · ') : r.firstError ?? 'up to date';
-  return h('div', { class: 'u-dim', style: { fontSize: '11px', marginTop: '6px' } }, `Last synced ${relTime(r.at)} — ${summary}`);
+  return h('div', { class: 'u-dim', style: { fontSize: 'var(--fs-caption)', marginTop: '6px' } }, `Last synced ${relTime(r.at)} — ${summary}`);
 }
 
 /**
@@ -305,7 +305,7 @@ function failuresSection(
   const matchIds = failures.map((f) => f.matchId);
   return h('div', { style: { marginTop: '10px', paddingTop: '10px', borderTop: '1px solid var(--line, rgba(255,255,255,0.08))' } },
     h('div', { class: 'stack', style: { gap: '4px' } },
-      ...failures.map((f) => h('div', { class: 'u-dim', style: { fontSize: '11px' } }, `${f.map} — ${f.reason}`)),
+      ...failures.map((f) => h('div', { class: 'u-dim', style: { fontSize: 'var(--fs-caption)' } }, `${f.map} — ${f.reason}`)),
     ),
     h('div', { style: { marginTop: '8px' } },
       button(`Retry ${failures.length} failed`, {
@@ -325,7 +325,7 @@ function syncResult(res: ExportResult): HTMLElement {
   return h('div', null,
     h('div', { style: { display: 'flex', gap: '12px', flexWrap: 'wrap' } }, ...parts),
     res.recreated
-      ? h('div', { class: 'u-dim', style: { fontSize: '11px', marginTop: '6px' } },
+      ? h('div', { class: 'u-dim', style: { fontSize: 'var(--fs-caption)', marginTop: '6px' } },
           `${res.recreated} row${res.recreated === 1 ? '' : 's'} recreated — the Notion page had been deleted or archived.`)
       : null,
   );
@@ -333,5 +333,5 @@ function syncResult(res: ExportResult): HTMLElement {
 
 function chipText(text: string, kind: 'win' | 'loss' | 'muted'): HTMLElement {
   const cls = kind === 'win' ? 'is-win' : kind === 'loss' ? 'is-loss' : 'u-muted';
-  return h('span', { class: `mono ${cls}`, style: { fontSize: '13px' } }, text);
+  return h('span', { class: `num ${cls}`, style: { fontSize: 'var(--fs-body)' } }, text);
 }

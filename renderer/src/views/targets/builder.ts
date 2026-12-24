@@ -191,7 +191,7 @@ export function builderCard(ctx: ViewContext, opts: { startOpen: boolean }): Bui
 
 export function selfBlock(state: BuilderState, heroes: HeroEntry[], maps: MapEntry[], onChange: () => void): HTMLElement {
   return h('div', { class: 'card', style: { background: 'var(--accent-soft)', borderColor: 'var(--accent-border)' } },
-    h('div', { style: { fontSize: '12.5px', color: 'var(--text-2)', marginBottom: '9px' } }, 'You judge it after the game. No stats needed.'),
+    h('div', { style: { fontSize: 'var(--fs-body)', color: 'var(--text-2)', marginBottom: '9px' } }, 'You judge it after the game. No stats needed.'),
     h('div', { style: { display: 'flex', gap: '7px' } },
       gradeChip('Hit', PALETTE.winText), gradeChip('Partial', PALETTE.mid), gradeChip('Missed', PALETTE.lossText)),
     scopeBlock(state, heroes, maps, onChange),
@@ -274,7 +274,7 @@ export function measuredBlock(state: BuilderState, heroes: HeroEntry[], maps: Ma
   });
 
   return h('div', { class: 'card' },
-    h('div', { style: { fontSize: '12.5px', color: 'var(--text-2)', marginBottom: '10px' } }, 'Bind it to a stat and auto-grade:'),
+    h('div', { style: { fontSize: 'var(--fs-body)', color: 'var(--text-2)', marginBottom: '10px' } }, 'Bind it to a stat and auto-grade:'),
     h('div', { style: { display: 'flex', gap: '8px', alignItems: 'center', flexWrap: 'wrap' } },
       statSelect,
       select(OPS.map((o) => ({ value: o, label: o })), state.op, (v) => { state.op = v; update(); }),
@@ -436,10 +436,10 @@ function scopePickers(
   return {
     roles: roleHost,
     details: h('div', null,
-      h('div', { class: 'field-label', style: { marginTop: '12px', fontSize: '11.5px' } }, 'Heroes'),
+      h('div', { class: 'field-label', style: { marginTop: '12px', fontSize: 'var(--fs-caption)' } }, 'Heroes'),
       h('div', { class: 'hint', style: { marginBottom: '6px' } }, 'None picked = every hero of the role above.'),
       heroHost,
-      h('div', { class: 'field-label', style: { marginTop: '12px', fontSize: '11.5px' } }, 'Map'),
+      h('div', { class: 'field-label', style: { marginTop: '12px', fontSize: 'var(--fs-caption)' } }, 'Map'),
       h('div', { style: { marginTop: '6px' } }, mapHost),
     ),
   };
@@ -447,5 +447,5 @@ function scopePickers(
 
 /** One of the three Hit/Partial/Missed grading swatches previewed under a self-graded target. */
 function gradeChip(label: string, color: string): HTMLElement {
-  return h('div', { style: { flex: '1', textAlign: 'center', padding: '8px', borderRadius: '8px', fontSize: '12px', fontWeight: '600', background: 'var(--surface-3)', color } }, label);
+  return h('div', { style: { flex: '1', textAlign: 'center', padding: '8px', borderRadius: '8px', fontSize: 'var(--fs-body)', fontWeight: '600', background: 'var(--surface-3)', color } }, label);
 }

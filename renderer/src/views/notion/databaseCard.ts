@@ -76,7 +76,7 @@ function databaseRow(db: NotionDatabaseSummary, s: NotionStatus, refresh: () => 
   return h('div', { class: `notion-db-row${isCurrent ? ' is-current' : ''}` },
     h('div', { class: 'row-main' },
       h('div', { class: 'row-name' }, db.title),
-      db.url ? h('div', { class: 'u-dim', style: { fontSize: '11.5px' } }, db.url) : null,
+      db.url ? h('div', { class: 'u-dim', style: { fontSize: 'var(--fs-caption)' } }, db.url) : null,
     ),
     selectBtn,
   );
@@ -132,7 +132,7 @@ function pageRow(page: NotionPageSummary, refresh: () => Promise<void>): HTMLEle
     h('div', { class: 'notion-db-row' },
       h('div', { class: 'row-main' },
         h('div', { class: 'row-name' }, page.title),
-        page.url ? h('div', { class: 'u-dim', style: { fontSize: '11.5px' } }, page.url) : null,
+        page.url ? h('div', { class: 'u-dim', style: { fontSize: 'var(--fs-caption)' } }, page.url) : null,
       ),
       createBtn,
     ),

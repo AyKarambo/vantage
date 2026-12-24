@@ -87,7 +87,7 @@ export function personalizedArticle(ctx: ViewContext, nav: WikiNav): HTMLElement
   const pulls = narrative.pulls.map(pullPhrase).filter((p): p is string => p !== null);
   const pullSentence = pulls.length ? `Right now, ${joinPhrases(pulls)}.` : 'Right now every family is roughly neutral.';
 
-  const op = (t: string): HTMLElement => h('span', { class: 'u-dim', style: { fontSize: '14px', fontWeight: '600' } }, t);
+  const op = (t: string): HTMLElement => h('span', { class: 'u-dim', style: { fontSize: 'var(--fs-heading)', fontWeight: '600' } }, t);
   const note = reconstructionNote(reconstruction);
 
   return h('div', null,

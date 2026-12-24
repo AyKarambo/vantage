@@ -8,6 +8,7 @@
  * is interpolated; the two real points on either side of a gap are joined by
  * a straight line, same as every other chart here draws between samples.
  */
+import { dayTicks, shortDate } from '../../format';
 import { h } from '../../dom';
 import { CATEGORICAL, PALETTE } from '../../theme';
 import { pointsToRank } from '../../../../src/core/rank/scalar';
@@ -29,11 +30,6 @@ export interface RankSeries {
    */
   marks?: RankAdjustmentMark[];
 }
-
-const mmdd = (ts: number): string => {
-  const d = new Date(ts);
-  return `${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
-};
 
 /** "Nice" y-axis ticks at division boundaries (100-point steps) spanning `[lo, hi]`. */
 function divisionTicks(lo: number, hi: number, maxTicks = 5): number[] {
@@ -94,7 +90,7 @@ export function rankChart(series: RankSeries[]): HTMLElement {
   for (const tick of divisionTicks(lo, hi)) {
     const y = yAt(tick);
     s.appendChild(svgEl('line', { x1: padL, y1: y, x2: W - padR, y2: y, stroke: PALETTE.grid }));
-    s.appendChild(svgText(padL - 6, y + 4, shortRankLabelOf(pointsToRank(tick).tier, pointsToRank(tick).division), { anchor: 'end', mono: true, size: 9 }));
+    s.appendChild(svgText(padL - 6, y + 4, shortRankLabelOf(pointsToRank(tick).tier, pointsToRank(tick).division), { anchor: 'end', size: 9 }));
   }
 
   const tips = tooltipLayer(wrap);
@@ -114,7 +110,7 @@ export function rankChart(series: RankSeries[]): HTMLElement {
       }));
       const hit = svgEl('circle', { cx, cy, r: 10, fill: 'transparent', tabindex: 0 });
       hit.style.cursor = 'pointer';
-      const label = `${mmdd(p.timestamp)} · ${series.label} · ${shortRankLabelOf(p.tier, p.division)}${p.estimated ? ' · est.' : ''}`;
+      const label = `${shortDate(p.timestamp)} · ${series.label} · ${shortRankLabelOf(p.tier, p.division)}${p.estimated ? ' · est.' : ''}`;
       tips.attach(hit, label);
       s.appendChild(hit);
     }
@@ -131,17 +127,16 @@ export function rankChart(series: RankSeries[]): HTMLElement {
       }));
       const hit = svgEl('circle', { cx, cy, r: 10, fill: 'transparent', tabindex: 0 });
       const what = m.reason === 'cheater-compensation' ? 'cheater compensation' : 'rank adjustment';
-      tips.attach(hit, `${mmdd(m.at)} · ${series.label} · ${what} ${m.deltaPct > 0 ? '+' : ''}${m.deltaPct}%`);
+      tips.attach(hit, `${shortDate(m.at)} · ${series.label} · ${what} ${m.deltaPct > 0 ? '+' : ''}${m.deltaPct}%`);
       s.appendChild(hit);
     }
   });
 
   // A handful of date ticks across the real time span, not one per point.
   const tickCount = 6;
-  for (let i = 0; i <= tickCount; i++) {
-    const ts = minTs + (i / tickCount) * tsSpan;
-    s.appendChild(svgText(xAt(ts), bot + 16, mmdd(ts), { size: 9 }));
-  }
+  const ticks = Array.from({ length: tickCount + 1 }, (_, i) => minTs + (i / tickCount) * tsSpan);
+  const labels = dayTicks(ticks);
+  ticks.forEach((ts, i) => s.appendChild(svgText(xAt(ts), bot + 16, labels[i], { size: 9 })));
 
   wrap.append(s, tips.tip);
   if (withPoints.length > 1) {

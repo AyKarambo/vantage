@@ -61,7 +61,7 @@ export function queueStickiness(initial: QueueStickiness): { el: HTMLElement; si
 
 /** The remembered queue, shown while it is in effect, with a way to forget it. */
 export function queueSessionNote(queue: Queue): HTMLElement {
-  return h('div', { style: { display: 'flex', gap: '8px', alignItems: 'center', fontSize: '12px' } },
+  return h('div', { style: { display: 'flex', gap: '8px', alignItems: 'center', fontSize: 'var(--fs-body)' } },
     pill(`Queue this session: ${SESSION_LABEL(queue)}`, undefined, {
       title: 'Matches whose queue the game doesn’t report are tracked with this queue until the session ends',
     }),

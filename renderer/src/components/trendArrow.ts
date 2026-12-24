@@ -23,7 +23,7 @@ export function trendArrow(trend?: FocusTrend): HTMLElement | null {
   // arrow means — invisible to keyboard users, and a ~1s hover away from
   // everyone else.
   return h('span', { style: { display: 'inline-flex', alignItems: 'baseline', flex: '0 0 auto' } },
-    h('span', { class: 'mono', style: { color: meta.color, fontSize: '12px' } }, meta.arrow),
+    h('span', { class: 'num', style: { color: meta.color, fontSize: 'var(--fs-body)' } }, meta.arrow),
     infoTip(`Trend: ${meta.label} (recent games vs earlier ones in range).`, { label: `Trend: ${meta.label}` }),
   );
 }

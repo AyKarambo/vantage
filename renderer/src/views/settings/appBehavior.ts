@@ -52,7 +52,7 @@ export function appBehaviorCard(ctx: ViewContext): HTMLElement {
   /** The resolved bridge path + a one-click Claude Desktop config copy, shown while MCP is on (W4). */
 function mcpBridgeBlock(bridgePath: string): HTMLElement {
   return h('div', { style: { marginTop: '8px', display: 'flex', alignItems: 'center', gap: '10px', flexWrap: 'wrap' } },
-    h('code', { class: 'mono u-dim', style: { fontSize: '11px', wordBreak: 'break-all' } }, bridgePath),
+    h('code', { class: 'mono u-dim', style: { fontSize: 'var(--fs-caption)', wordBreak: 'break-all' } }, bridgePath),
     button('Copy Claude Desktop config', {
       variant: 'ghost',
       title: 'Copies the mcpServers JSON block Claude Desktop’s config file expects.',

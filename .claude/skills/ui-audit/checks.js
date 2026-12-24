@@ -21,6 +21,7 @@
   const shown = (el) => {
     const r = el.getBoundingClientRect();
     if (r.width <= 2 || r.height <= 2) return false; // also skips .sr-only (1×1 clip)
+    if (!el.checkVisibility()) return false; // inside a closed <details>, which still reports a box
     const cs = style(el);
     return cs.visibility !== 'hidden' && cs.display !== 'none' && Number(cs.opacity) > 0.05;
   };

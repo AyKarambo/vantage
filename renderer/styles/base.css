@@ -21,7 +21,7 @@ body {
   background: var(--bg-deep);
   color: var(--text);
   font-family: var(--font-sans);
-  font-size: 13px;
+  font-size: var(--fs-body);
   line-height: 1.5;
   -webkit-font-smoothing: antialiased;
   text-rendering: optimizeLegibility;
@@ -68,6 +68,11 @@ button {
 .hidden {
   display: none !important;
 }
+/* Figures of equal width, so columns of numbers line up. */
+.num {
+  font-variant-numeric: tabular-nums;
+}
+/* Paths, tags and logs only. */
 .mono {
   font-family: var(--font-mono);
 }

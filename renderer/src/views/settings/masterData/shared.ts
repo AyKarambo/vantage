@@ -27,7 +27,7 @@ export function mdSearch(title: string, rows: ReadonlyArray<{ name: string; el: 
 /** A titled sub-group inside the master-data card; `info` is its explanation, behind an ⓘ after the title (#339). */
 export function mdGroup(title: string, info: string, rows: Node[], addForm: Node): HTMLElement {
   return h('div', null,
-    h('div', { style: { fontSize: '13px', fontWeight: '600', marginBottom: '8px' } },
+    h('div', { style: { fontSize: 'var(--fs-body)', fontWeight: '600', marginBottom: '8px' } },
       title, infoTip(info, { label: `About ${title}` })),
     h('div', { class: 'stack', style: { gap: '6px' } }, ...rows, addForm),
   );

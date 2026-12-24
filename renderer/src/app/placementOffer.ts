@@ -48,7 +48,7 @@ export function openPlacementOffer(offer: PlacementOffer, onDone: () => void): v
         + `already played this season on ${track}, so ${offer.backdatedCount === 1 ? 'it counts' : 'they count'} toward the 10.`
       : 'This run would start now — matches you have already played stay as they are.';
     return h('div', { class: 'stack', style: { gap: '14px', padding: '18px', width: '440px', maxWidth: '92vw' } },
-      h('div', { style: { fontSize: '15px', fontWeight: '600' } }, title),
+      h('div', { style: { fontSize: 'var(--fs-heading)', fontWeight: '600' } }, title),
       h('div', { class: 'hint' }, lead),
       h('div', { class: 'hint' }, claim),
       h('div', { class: 'hint' },

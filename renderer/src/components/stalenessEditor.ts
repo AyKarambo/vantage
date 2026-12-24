@@ -27,7 +27,7 @@ export function stalenessEditor(ctx: ViewContext): HTMLElement {
 
 function numberField(value: number, onCommit: (n: number) => void): HTMLInputElement {
   const input = h('input', {
-    class: 'vt-input mono', type: 'number', min: '1', step: '1', value: String(value),
+    class: 'vt-input num', type: 'number', min: '1', step: '1', value: String(value),
     style: { width: '64px' },
   }) as HTMLInputElement;
   input.addEventListener('change', () => {

@@ -5,7 +5,7 @@ import { dayKey, dayPartAt, MAP_MIN_GAMES, splitUnknownMap, decided } from '../.
 import { COST_MIN_SAMPLE } from '../../../src/core/mentalAnalytics';
 import { READINESS_TUNING } from '../../../src/core/readiness';
 import { isStale } from '../../../src/core/staleness';
-import { dateLong, games, greeting, int, net, pct, relTime, roleLabel, shortMapName, signed, streakText, winrateVerdict, wrState } from '../format';
+import { dateLong, games, greeting, int, net, pct, relTime, roleLabel, shortMapName, signed, streakText, winrateVerdict, wrState, points } from '../format';
 import { placementParts, rankParts } from '../../../src/core/rankDisplay';
 import { wrColor, wrHsl } from '../theme';
 import { scatterChart, sparkline, type ScatterPoint } from '../charts/plots';
@@ -348,7 +348,7 @@ function kpiRow(ctx: ViewContext): HTMLElement {
   const prevDecided = prev ? decided(prev.overall) : 0;
   const curDecided = decided(d.overall);
   const winrateSub = prev && prevDecided && curDecided
-    ? `vs ${prev.label}: ${signed(Math.round((d.overall.winrate - prev.overall.winrate) * 1000) / 10)} pts`
+    ? `vs ${prev.label}: ${points(Math.round((d.overall.winrate - prev.overall.winrate) * 1000) / 10)}`
     : undefined;
   const gamesSub = prev ? `vs ${prev.label}: ${signed(d.overall.games - prev.overall.games)} games` : undefined;
   // O4: every KPI now drills down somewhere — the spec's old "no per-KPI
@@ -359,7 +359,7 @@ function kpiRow(ctx: ViewContext): HTMLElement {
   // numbers — Winrate absorbs the old Games tile (its W-L-D is the sub-line),
   // and the period comparisons stay one hover away in the tooltip.
   const trendText = trendDelta != null
-    ? `${trendDelta >= 0 ? '▴' : '▾'} ${Math.round(Math.abs(trendDelta))} pts over the last 5 ${bucketWord}`
+    ? `${trendDelta >= 0 ? '▴' : '▾'} ${points(Math.round(trendDelta))} over the last 5 ${bucketWord}`
     : undefined;
   const record = `${d.overall.wins}W · ${d.overall.losses}L${d.overall.draws > 0 ? ` · ${d.overall.draws}D` : ''} · ${games(d.overall.games)}`;
   return h('div', { class: 'kpi-row' },
@@ -409,7 +409,7 @@ function rankKpi(ctx: ViewContext): HTMLElement {
   if (r) {
     const openRun = d.placements.find((p) => p.account === r.account && p.role === r.role && !p.completed);
     if (openRun) return placementKpi(openRun, ctx);
-    // Short: the KPI value is 22px mono in a ~153px card at the 1040px minimum
+    // Short: the KPI value is 22px in a ~153px card at the 1040px minimum
     // window, where "Grandmaster 3" wraps to a second line and unbalances the row.
     const p = rankParts({ tier: r.tier, division: r.division, progressPct: r.progressPct, protected: r.protected, movement: r.movement, short: true });
     const arrow = p.movementDir === 'up' ? '▴ ' : p.movementDir === 'down' ? '▾ ' : '';
@@ -421,7 +421,7 @@ function rankKpi(ctx: ViewContext): HTMLElement {
     const context = r.protected ? `${p.bufferPctText} · rank protected` : `${p.bufferPctText} in division`;
     return kpiCard({
       label: 'Rank',
-      // Short: 22px mono in a ~153px card at the 1040px minimum window, with
+      // Short: 22px in a ~153px card at the 1040px minimum window, with
       // no room for "Grandmaster 3" on one line.
       value: `${p.rankLabel}${p.shield ? ' 🛡' : ''}`,
       delta: {
@@ -561,7 +561,7 @@ function scatterCard(ctx: ViewContext): HTMLElement {
               practiceTargetButton(ctx, 'map', m.key),
             ),
           ),
-          h('span', { class: 'mono scatter-callout-rate', style: { color: wrColor(m.winrate) } }, pct(m.winrate)),
+          h('span', { class: 'num scatter-callout-rate', style: { color: wrColor(m.winrate) } }, pct(m.winrate)),
         ))
       : [scatterCalloutsEmpty(d)]),
     h('div', { style: { marginTop: 'auto', paddingTop: '12px' } },
@@ -653,7 +653,7 @@ function activeTargetsCard(ctx: ViewContext): HTMLElement {
           h('span', { class: 'target-row-name', title: t.name }, t.name),
           h('span', { class: 'target-row-stats' },
             sparkline(t.spark, { width: 46, height: 16, color: wrColor(t.hitRate) }),
-            h('span', { class: 'mono target-row-rate', style: { color: wrColor(t.hitRate) } }, pct(t.hitRate)),
+            h('span', { class: 'num target-row-rate', style: { color: wrColor(t.hitRate) } }, pct(t.hitRate)),
             stale ? h('span', { class: 'target-row-stale', title: 'Overdue for rotation' }, 'stale') : null,
           ),
         );

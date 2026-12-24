@@ -15,6 +15,6 @@ export function field(label: Node | string, control: Node): HTMLElement {
 export function optionalLabel(label: string, suffix = '— optional'): HTMLElement {
   return h('span', null,
     h('span', { class: 'field-label', style: { display: 'inline', margin: '0' } }, label),
-    h('span', { class: 'u-dim', style: { fontSize: '11px', marginLeft: '6px' } }, suffix),
+    h('span', { class: 'u-dim', style: { fontSize: 'var(--fs-caption)', marginLeft: '6px' } }, suffix),
   );
 }

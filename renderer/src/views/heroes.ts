@@ -7,7 +7,7 @@
 import { h, render } from '../dom';
 import type { HeroDetail, HeroSummary } from '../../../src/shared/contract';
 import { bridge } from '../bridge';
-import { duration, fmt, fmt1, games, pct, roleLabel, signed, wrState } from '../format';
+import { duration, fmt, fmt1, games, pct, roleLabel, signed, wrState, shortDate } from '../format';
 import { PALETTE, wrColor } from '../theme';
 import { prefs } from '../prefs';
 import { store } from '../store';
@@ -44,7 +44,7 @@ export function heroes(ctx: ViewContext): HTMLElement {
     { key: 'games', label: 'Games', get: (r) => r.games },
     // W-L (H5): the games column alone can't say whether a rounded credit is
     // signal or a coin-flip sample — Focus and Matches already show W-L.
-    { key: 'wl', label: 'W-L', sortable: false, get: () => null, render: (r) => h('span', { class: 'mono', style: { color: wrColor(r.winrate) } }, `${r.wins}W ${r.losses}L`) },
+    { key: 'wl', label: 'W-L', sortable: false, get: () => null, render: (r) => h('span', { class: 'num', style: { color: wrColor(r.winrate) } }, `${r.wins}W ${r.losses}L`) },
     // Net (C3): wins − losses, like Maps — plus is good on every screen.
     { key: 'net', label: 'Net', get: (r) => r.wins - r.losses, render: (r) => signed(r.wins - r.losses) },
     { key: 'winrate', label: 'Win %', get: (r) => r.winrate, render: (r) => h('span', { style: { color: wrColor(r.winrate) } }, pct(r.winrate)) },
@@ -123,7 +123,7 @@ export function heroes(ctx: ViewContext): HTMLElement {
       value: layout,
       onChange: (v) => { prefs.set('heroesLayout', v); store.rerender(); },
     }),
-    h('span', { class: 'u-dim', style: { fontSize: '11px' } }, 'at least'),
+    h('span', { class: 'u-dim', style: { fontSize: 'var(--fs-caption)' } }, 'at least'),
     ...MIN_GAMES_STEPS.map((n) =>
       chip(n === 1 ? '1 game' : `${n} games`, minGames === n, () => {
         prefs.set('minGames', n);
@@ -212,14 +212,14 @@ function heroDetail(ctx: ViewContext, d: HeroDetail, close: () => void): HTMLEle
     h('div', { style: { display: 'flex', alignItems: 'baseline', gap: '8px', justifyContent: 'space-between' } },
       h('div', { style: { display: 'flex', alignItems: 'baseline', gap: '8px' } },
         roleIcon(s?.role),
-        h('h3', { style: { fontSize: '18px' } }, d.hero),
+        h('h3', { style: { fontSize: 'var(--fs-display)' } }, d.hero),
       ),
       ctx.data.pro.full ? targetButton(ctx, d.hero, close) : null,
     ),
-    h('p', { class: 'u-muted', style: { fontSize: '12px', margin: '2px 0 2px' } },
+    h('p', { class: 'u-muted', style: { fontSize: 'var(--fs-body)', margin: '2px 0 2px' } },
       `${d.overall.games} games · ${pct(d.overall.winrate)} winrate · ${d.overall.wins}W ${d.overall.losses}L`),
     // H7: states plainly that these numbers follow the filter bar, not a hero's all-time record.
-    h('p', { class: 'u-dim', style: { fontSize: '11px', margin: '0 0 14px' } }, scopeCaption(ctx.data.filters, ctx.data.options.seasons)),
+    h('p', { class: 'u-dim', style: { fontSize: 'var(--fs-caption)', margin: '0 0 14px' } }, scopeCaption(ctx.data.filters, ctx.data.options.seasons)),
     formStrip(s),
     s
       ? h('div', { class: 'stat-grid' },
@@ -235,7 +235,7 @@ function heroDetail(ctx: ViewContext, d: HeroDetail, close: () => void): HTMLEle
       ? byMap.map((m) => h('div', { class: 'row', style: { padding: '6px 0' } },
           inlineLink(m.key, {
             class: 'row-main',
-            style: { fontSize: '12.5px', textAlign: 'left' },
+            style: { fontSize: 'var(--fs-body)', textAlign: 'left' },
             title: `Open your ${m.key} matches`,
             onClick: () => { close(); ctx.navigate('matches', { map: m.key }); },
           }),
@@ -243,7 +243,7 @@ function heroDetail(ctx: ViewContext, d: HeroDetail, close: () => void): HTMLEle
           // W-L instead of a bare credited-games count (H7) — the number that
           // decides whether a map's winrate here is signal, in the same
           // vocabulary the overall line above already uses.
-          h('span', { class: 'u-dim mono', style: { fontSize: '11px', width: '56px', textAlign: 'right' } }, `${m.wins}W ${m.losses}L`),
+          h('span', { class: 'u-dim num', style: { fontSize: 'var(--fs-caption)', width: '56px', textAlign: 'right' } }, `${m.wins}W ${m.losses}L`),
         ))
       : [h('div', { class: 'hint' }, '—')]),
     section('Recent', d.recent.length
@@ -254,8 +254,8 @@ function heroDetail(ctx: ViewContext, d: HeroDetail, close: () => void): HTMLEle
           on: { click: () => { close(); ctx.navigate('matchDetail', { matchId: r.matchId }); } },
         },
           resultPill(r.result),
-          h('span', { class: 'row-main', style: { fontSize: '12.5px' } }, r.map),
-          h('span', { class: 'u-dim', style: { fontSize: '11px' } }, `${r.account} · ${new Date(r.timestamp).toLocaleDateString()}`),
+          h('span', { class: 'row-main', style: { fontSize: 'var(--fs-body)' } }, r.map),
+          h('span', { class: 'u-dim', style: { fontSize: 'var(--fs-caption)' } }, `${r.account} · ${shortDate(r.timestamp)}`),
         ))
       : [h('div', { class: 'hint' }, '—')]),
   );
@@ -270,11 +270,11 @@ function heroDetail(ctx: ViewContext, d: HeroDetail, close: () => void): HTMLEle
 function formStrip(s: HeroSummary | null): HTMLElement | null {
   if (!s?.form?.results.length) return null;
   return h('div', { style: { display: 'flex', alignItems: 'center', gap: '4px', flexWrap: 'wrap', margin: '0 0 14px' } },
-    h('span', { class: 'u-dim', style: { fontSize: '11px', marginRight: '2px' } }, `Last ${s.form.results.length}`),
+    h('span', { class: 'u-dim', style: { fontSize: 'var(--fs-caption)', marginRight: '2px' } }, `Last ${s.form.results.length}`),
     ...s.form.results.map((r) => resultPill(r)),
     trendArrow(s.trend),
     s.form.deltaPp !== undefined
-      ? h('span', { class: 'u-dim mono', style: { fontSize: '11px' } }, `${signed(s.form.deltaPp)}pp vs range`)
+      ? h('span', { class: 'u-dim num', style: { fontSize: 'var(--fs-caption)' } }, `${signed(s.form.deltaPp)}pp vs range`)
       : null,
   );
 }
@@ -318,7 +318,7 @@ function heroCard(ctx: ViewContext, r: HeroSummary): HTMLElement {
       h('span', { class: 'hero-card-name' }, r.hero),
       // Only a change is worth a mark; every card saying "steady" is noise.
       r.trend && r.trend !== 'flat'
-        ? h('span', { style: { color: TREND_META[r.trend].color, fontSize: '12px' }, title: `${TREND_META[r.trend].label} — recent games against earlier ones` }, TREND_META[r.trend].arrow)
+        ? h('span', { style: { color: TREND_META[r.trend].color, fontSize: 'var(--fs-body)' }, title: `${TREND_META[r.trend].label} — recent games against earlier ones` }, TREND_META[r.trend].arrow)
         : null,
     ),
     h('div', { class: 'hero-card-stats' },
@@ -368,7 +368,7 @@ function worstHeroHint(ctx: ViewContext): string | undefined {
 function targetButton(ctx: ViewContext, hero: string, close: () => void): HTMLElement {
   return h('button', {
     class: 'btn btn--ghost',
-    style: { padding: '3px 8px', fontSize: '11px', flex: '0 0 auto' },
+    style: { padding: '3px 8px', fontSize: 'var(--fs-caption)', flex: '0 0 auto' },
     title: `Create a practice target for ${hero}`,
     on: {
       click: () => {
@@ -381,7 +381,7 @@ function targetButton(ctx: ViewContext, hero: string, close: () => void): HTMLEl
 
 function section(title: string, rows: Node[]): HTMLElement {
   return h('div', null,
-    h('h4', { style: { fontSize: '11px', color: 'var(--muted-2)', textTransform: 'uppercase', letterSpacing: '0.06em', margin: '16px 0 6px' } }, title),
+    h('h4', { style: { fontSize: 'var(--fs-caption)', color: 'var(--muted-2)', textTransform: 'uppercase', letterSpacing: '0.06em', margin: '16px 0 6px' } }, title),
     ...rows,
   );
 }

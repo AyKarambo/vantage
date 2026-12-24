@@ -46,9 +46,9 @@ export function executionCard(ctx: ViewContext): HTMLElement {
   const delta = prev?.score != null && prev.attempts >= COMPARE_MIN_GRADES ? Math.round((t.score - prev.score) * 100) : null;
   return card({ title, sub: 'full hits on your targets' },
     h('div', { style: { display: 'flex', alignItems: 'baseline', gap: '12px', flexWrap: 'wrap', marginTop: '4px' } },
-      h('span', { class: 'mono', style: { fontSize: '44px', letterSpacing: '-0.02em' } }, pct(t.score)),
+      h('span', { class: 'num', style: { fontSize: '44px', letterSpacing: '-0.02em' } }, pct(t.score)),
       delta !== null && d.previous
-        ? h('span', { class: delta > 0 ? 'is-win' : delta < 0 ? 'is-loss' : 'u-dim', style: { fontSize: '12.5px' } },
+        ? h('span', { class: delta > 0 ? 'is-win' : delta < 0 ? 'is-loss' : 'u-dim', style: { fontSize: 'var(--fs-body)' } },
             `${points(delta)} vs ${d.previous.label}`)
         : null,
     ),
@@ -57,7 +57,7 @@ export function executionCard(ctx: ViewContext): HTMLElement {
       ...GRADES.map((g) => h('span', null,
         h('span', { class: 'grade-dot', style: { background: gradeColor(g.v) } }),
         ` ${g.v === 'hit' ? t.hits : g.v === 'partial' ? t.partials : t.misses} ${g.label.toLowerCase()}`)),
-      h('span', { class: 'mono u-dim' }, `${t.attempts} graded`),
+      h('span', { class: 'num u-dim' }, `${t.attempts} graded`),
     ),
     h('div', { class: 'practice-secondary' }, inlineLink('Your targets ›', { onClick: () => ctx.navigate('targets') })),
   );
@@ -73,10 +73,10 @@ export function sessionQualityCard(ctx: ViewContext): HTMLElement {
   return card({ title: 'Session quality', sub },
     h('div', { class: 'sitting-bars' },
       ...rows.map((r) => h('div', { class: 'sitting-bar', title: `${label(r.startedAt)} · ${pct(r.score)} executed over ${r.attempts} grade${r.attempts === 1 ? '' : 's'} · ${r.wins}–${r.losses}` },
-        h('span', { class: 'mono', style: { fontSize: '11px' } }, pct(r.score)),
+        h('span', { class: 'num', style: { fontSize: 'var(--fs-caption)' } }, pct(r.score)),
         h('div', { class: 'sitting-bar-fill', style: { height: `${Math.max(4, Math.round(r.score * 90))}px`, opacity: r === best ? '1' : '0.6' } }),
-        h('span', { style: { fontSize: '11px' } }, label(r.startedAt)),
-        h('span', { class: 'mono u-dim', style: { fontSize: '11px' } }, `${r.wins}–${r.losses}`),
+        h('span', { style: { fontSize: 'var(--fs-caption)' } }, label(r.startedAt)),
+        h('span', { class: 'num u-dim', style: { fontSize: 'var(--fs-caption)' } }, `${r.wins}–${r.losses}`),
       ))),
     rows.length > 1
       ? h('div', { class: 'hint', style: { marginTop: '8px' } },
@@ -142,10 +142,10 @@ function factorRow(f: FactorEntry, r: FactorRow): HTMLElement {
     frac === null ? h('span', { class: 'u-dim' }, '—') : statBar({ label: '', frac, color, valueText: text, slim: true });
   return h('tr', { class: thin ? 'is-thin' : '', title: thin ? `Under ${COST_MIN_SAMPLE} games — not read` : undefined },
     h('td', null, levelLabel(f, r.key)),
-    h('td', { class: 'num mono' }, String(r.games)),
+    h('td', { class: 'num' }, String(r.games)),
     h('td', null, bar(r.execution, r.execution === null ? '' : pct(r.execution), PALETTE.accent)),
     h('td', null, bar(r.avgRating === null ? null : r.avgRating / 100, r.avgRating === null ? '' : String(Math.round(r.avgRating)), PALETTE.win)),
-    h('td', { class: 'num mono' }, r.decided ? pct(r.winrate) : '—'),
+    h('td', { class: 'num' }, r.decided ? pct(r.winrate) : '—'),
   );
 }
 
@@ -163,7 +163,7 @@ function weakDayRow(ctx: ViewContext, day: WeakDay): HTMLElement {
   return h('div', { class: 'weak-day' },
     h('div', { style: { display: 'flex', justifyContent: 'space-between', gap: '10px', flexWrap: 'wrap' } },
       inlineLink(prettyDay(day.date), { title: `Open ${day.date}'s matches`, onClick: () => ctx.navigate('matches', { day: day.date }) }),
-      h('span', { class: 'mono', style: { fontSize: '11.5px' } },
+      h('span', { class: 'num', style: { fontSize: 'var(--fs-caption)' } },
         `played ${Math.round(day.avgRating)}`,
         day.execution !== null ? ` · ${pct(day.execution)} executed` : '',
         ` · ${day.wins}–${day.losses}`),

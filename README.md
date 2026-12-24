@@ -505,7 +505,7 @@ account's per-role lines beneath it.
   carries a small **goal-flag** icon for at-a-glance identification. Measured thresholds take
   **scroll-to-adjust** (per-stat steps, hold Shift for bigger jumps). The **Targets list** shows
   each target in plain language — name, grading mode, hit-rate, one status sentence, and a
-  signed **lift chip** (e.g. "+18 pts when hit", green/red/muted, once both sides of the split
+  signed **lift chip** (e.g. "+18 points when hit", green/red/muted, once both sides of the split
   have real games) — with an **Active** toggle; click any row to open its **detail page** (back
   button, Escape), which carries the full breakdown: the rule, win-when-hit/when-missed **with
   each side's own sample size** — "62% · 12 games", or an honest "— · no games yet" instead of a
@@ -516,7 +516,7 @@ account's per-role lines beneath it.
   line instead of sharing one that was only ever true for a fresh live target), and actions
   (**Edit** pre-fills the builder, **Archive**, **Delete**). The status sentence itself is driven
   by the actual lift once there's enough evidence on both sides (≥8 decided games each) — "Worth
-  keeping — +18 pts when you hit it (21 games)" or an honest "No effect yet"; hitting something
+  keeping — +18 points when you hit it (21 games)" or an honest "No effect yet"; hitting something
   on autopilot (a high hit-rate over 20+ games) instead reads "Habit is set — rotate it out".
   Rotate your focus with the **Active focus** panel (quick add/remove + an undoable **"start a
   fresh focus"**, toast with **Undo**); active targets that go stale (past a configurable

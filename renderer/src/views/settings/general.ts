@@ -37,7 +37,7 @@ function group(ctx: ViewContext, title: string, rows: HTMLElement, jump?: { labe
 function quickLogCard(ctx: ViewContext): HTMLElement {
   const value = prefs.get('suggestedHeroCount') ?? DEFAULT_SUGGESTED_HEROES;
   const input = h('input', {
-    class: 'vt-input mono', type: 'number', min: '3', max: '15', step: '1',
+    class: 'vt-input num', type: 'number', min: '3', max: '15', step: '1',
     value: String(value),
     style: { width: '70px' },
   }) as HTMLInputElement;

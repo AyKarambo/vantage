@@ -7,6 +7,7 @@
  * is a small, fixed, illustrative curve — labelled as such — of the training-
  * theory idea the feature borrows.
  */
+import { prettyDay, dayTicks } from '../../format';
 import { h } from '../../dom';
 import type { ReadinessTrendPoint } from '../../../../src/shared/contract';
 import { PALETTE } from '../../theme';
@@ -106,7 +107,7 @@ export function readinessChart(points: ReadinessTrendPoint[]): HTMLElement {
     }));
     const hit = svgEl('circle', { cx, cy, r: 11, fill: 'transparent', tabindex: 0 }); // K8
     hit.style.cursor = 'pointer';
-    tips.attach(hit, `${p.date} · readiness ${p.score} · ${p.games} game${p.games === 1 ? '' : 's'}`);
+    tips.attach(hit, `${prettyDay(p.date)} · readiness ${p.score} · ${p.games} game${p.games === 1 ? '' : 's'}`);
     s.appendChild(hit);
   });
 
@@ -114,10 +115,9 @@ export function readinessChart(points: ReadinessTrendPoint[]): HTMLElement {
   // drop a stepped label that would overprint the always-drawn last one.
   const step = Math.ceil(n / 8);
   const last = n - 1;
-  points.forEach((p, i) => {
-    const stepped = i % step === 0 && last - i >= step / 2;
-    if (stepped || i === last) s.appendChild(svgText(xAt(i), H - padB + 16, p.date.slice(5), { size: 9 }));
-  });
+  const ticks = points.map((_, i) => i).filter((i) => i === last || (i % step === 0 && last - i >= step / 2));
+  const labels = dayTicks(ticks.map((i) => points[i].date));
+  ticks.forEach((i, k) => s.appendChild(svgText(xAt(i), H - padB + 16, labels[k], { size: 9 })));
 
   wrap.append(s, tips.tip);
   return wrap;

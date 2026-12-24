@@ -32,7 +32,7 @@ function statsLine(): HTMLElement {
 function statsContent(stats: LogStats): HTMLElement {
   const warnText = `${stats.warnings} warning${stats.warnings === 1 ? '' : 's'}`;
   if (stats.errors === 0) {
-    return h('span', { class: 'u-dim', style: { fontSize: '11.5px' } }, `0 errors · ${warnText} this session`);
+    return h('span', { class: 'u-dim', style: { fontSize: 'var(--fs-caption)' } }, `0 errors · ${warnText} this session`);
   }
   return h('span', {
     class: 'badge badge--hybrid', style: { cursor: 'pointer' },

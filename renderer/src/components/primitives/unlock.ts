@@ -49,8 +49,8 @@ function unlockPartRow(p: UnlockPart): HTMLElement {
   return h('div', { style: { display: 'flex', alignItems: 'center', gap: '8px', marginTop: '5px' } },
     h('div', { class: 'track track--slim', style: { maxWidth: '120px' } }, fill),
     h('span', {
-      class: 'mono',
-      style: { fontSize: '11px', color: met ? 'var(--win-text)' : 'var(--muted)', whiteSpace: 'nowrap', flex: '0 0 auto' },
+      class: 'num',
+      style: { fontSize: 'var(--fs-caption)', color: met ? 'var(--win-text)' : 'var(--muted)', whiteSpace: 'nowrap', flex: '0 0 auto' },
     }, met ? `✓ ${p.label}` : `${p.have} of ${p.need} ${p.label}`),
   );
 }

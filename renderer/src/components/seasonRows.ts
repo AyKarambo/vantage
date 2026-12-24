@@ -12,12 +12,12 @@ export function seasonRows(ctx: ViewContext, seasons: SeasonBreakdown[]): HTMLEl
       class: 'row is-clickable', style: { padding: '6px 0', cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '10px' },
       ...clickableRow(() => ctx.setFilter({ days: { season: s.id } })),
     },
-      h('span', { class: 'row-main', style: { fontSize: '12.5px', flex: '1' } }, s.label),
+      h('span', { class: 'row-main', style: { fontSize: 'var(--fs-body)', flex: '1' } }, s.label),
       s.srNet !== undefined
-        ? h('span', { class: 'u-dim mono', style: { fontSize: '11px' } }, `${signed(Math.round(s.srNet))}%`)
+        ? h('span', { class: 'u-dim num', style: { fontSize: 'var(--fs-caption)' } }, `${signed(Math.round(s.srNet))}%`)
         : null,
-      h('span', { class: 'u-dim mono', style: { fontSize: '11px' } }, `${s.wins}W ${s.losses}L`),
-      h('span', { class: 'mono', style: { fontSize: '12.5px', color: wrColor(s.winrate), width: '42px', textAlign: 'right' } }, pct(s.winrate)),
+      h('span', { class: 'u-dim num', style: { fontSize: 'var(--fs-caption)' } }, `${s.wins}W ${s.losses}L`),
+      h('span', { class: 'num', style: { fontSize: 'var(--fs-body)', color: wrColor(s.winrate), width: '42px', textAlign: 'right' } }, pct(s.winrate)),
     )),
   );
 }

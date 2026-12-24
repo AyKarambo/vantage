@@ -88,12 +88,12 @@ function workspaceGrid(): HTMLElement {
   return h('div', { style: { display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '16px' } },
     ...WORKSPACE.map((section) =>
       h('div', null,
-        h('div', { class: 'u-dim', style: { fontSize: '11px', fontWeight: '600', textTransform: 'uppercase', letterSpacing: '0.05em', marginBottom: '6px' } }, section.group),
+        h('div', { class: 'u-dim', style: { fontSize: 'var(--fs-caption)', fontWeight: '600', textTransform: 'uppercase', letterSpacing: '0.05em', marginBottom: '6px' } }, section.group),
         h('div', { class: 'stack', style: { gap: '7px' } },
           ...section.items.map(([label, desc]) =>
             h('div', { style: { display: 'flex', gap: '8px', alignItems: 'baseline' } },
-              h('span', { class: 'is-accent', style: { fontSize: '12px', fontWeight: '600', width: '58px', flex: '0 0 auto' } }, label),
-              h('span', { style: { fontSize: '11.5px', color: 'var(--text-2)', lineHeight: '1.4' } }, desc),
+              h('span', { class: 'is-accent', style: { fontSize: 'var(--fs-body)', fontWeight: '600', width: '58px', flex: '0 0 auto' } }, label),
+              h('span', { style: { fontSize: 'var(--fs-caption)', color: 'var(--text-2)', lineHeight: '1.4' } }, desc),
             ),
           ),
         ),
@@ -147,7 +147,7 @@ export function openOnboarding(offerDemoChoice = false): void {
   const stepBody = (n: number): Node => {
     if (n === 0) {
       return h('div', { class: 'stack', style: { gap: '12px' } },
-        h('div', { style: { fontSize: '13.5px', lineHeight: '1.55', color: 'var(--text-2)' } },
+        h('div', { style: { fontSize: 'var(--fs-body)', lineHeight: '1.55', color: 'var(--text-2)' } },
           'Your Overwatch stats coach. Vantage turns your match history into priority maps, exact ' +
           'per-hero stats, mental tracking and improvement targets — so you can see where the points are hiding.'),
         h('div', { class: 'hint', style: { lineHeight: '1.5' } },
@@ -158,7 +158,7 @@ export function openOnboarding(offerDemoChoice = false): void {
     if (n === 1) {
       return h('div', { class: 'stack', style: { gap: '12px' } },
         choosingDemo
-          ? h('div', { style: { fontSize: '13.5px', lineHeight: '1.55', color: 'var(--text-2)' } },
+          ? h('div', { style: { fontSize: 'var(--fs-body)', lineHeight: '1.55', color: 'var(--text-2)' } },
               'Want to explore with a realistic demo dataset first, or start fresh and track your own games ' +
               'right away? You can change this anytime in Settings.')
           : null,
@@ -166,7 +166,7 @@ export function openOnboarding(offerDemoChoice = false): void {
       );
     }
     return h('div', { class: 'stack', style: { gap: '12px' } },
-      h('div', { style: { fontSize: '13.5px', lineHeight: '1.55', color: 'var(--text-2)' } },
+      h('div', { style: { fontSize: 'var(--fs-body)', lineHeight: '1.55', color: 'var(--text-2)' } },
         'Press Ctrl L anytime to log a match — result, map, role, hero and how it felt (Ctrl K finds it too). ' +
         'Add the human read afterward on Review — how the game actually went — and the tilt / comms flags ' +
         'you add there feed straight into the Mental view.'),
@@ -195,7 +195,7 @@ export function openOnboarding(offerDemoChoice = false): void {
   const draw = (): void => {
     render(body,
       h('div', { style: { display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '16px 20px', borderBottom: '1px solid var(--border)' } },
-        h('div', { style: { fontFamily: 'var(--font-head)', fontSize: '16px', fontWeight: '600' } }, STEP_TITLES[i]),
+        h('div', { style: { fontFamily: 'var(--font-head)', fontSize: 'var(--fs-heading)', fontWeight: '600' } }, STEP_TITLES[i]),
         h('button', { class: 'overlay-close', title: 'Skip', on: { click: finish } }, '✕'),
       ),
       h('div', { style: { padding: '20px' } }, stepBody(i)),
