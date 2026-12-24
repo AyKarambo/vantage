@@ -2089,10 +2089,10 @@ table.factor-table td.num {
   font-size: 24px;
   font-weight: 700;
 }
-.hero-card-verdict {
-  font-size: 12.5px;
-  line-height: 1.45;
-  color: var(--text-2, var(--muted));
+.group-title {
+  margin: 0 0 10px;
+  font-size: var(--fs-heading);
+  font-weight: 600;
 }
 /* Full table: the hero name stays put while the stats scroll sideways. */
 .heroes-table table.data th:first-child,
