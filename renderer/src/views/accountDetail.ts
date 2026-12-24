@@ -54,6 +54,8 @@ function build(account: string): { el: HTMLElement; reread: () => void } {
   let ranks: RankSummary[] = [];
   let runs: PlacementRunSummary[] = [];
   let picked: Role | 'name' | 'delete' | null = null;
+  /** The role page on the right and the status it was painted with; null while a step, name or delete page is up. */
+  let shownRole: { role: Role; status: string; edited: boolean } | null = null;
 
   /** Fill the right side with a step of the picked entry, and move focus there: the clicked button is gone. */
   const step = (title: string, back: () => void, ...content: Array<Node | null>): void => {
@@ -61,10 +63,12 @@ function build(account: string): { el: HTMLElement; reread: () => void } {
     detailHost.prepend(h('button', { class: 'wiki-back acct-back', on: { click: back } }, '‹ Back'));
     detailHost.focus();
   };
-  const show = (title: string, sub: string | null, ...content: Array<Node | null>): void =>
+  const show = (title: string, sub: string | null, ...content: Array<Node | null>): void => {
+    shownRole = null;
     render(detailHost, h('div', { class: 'stack', style: { gap: '22px' } },
       h('div', null, h('div', { class: 'split-title' }, title), sub ? h('div', { class: 'u-dim' }, sub) : null),
       ...content));
+  };
 
   const load = (): Promise<void> =>
     Promise.all([bridge.listAccounts(), bridge.getRanks(), bridge.getPlacements()]).then(([accounts, r, p]) => {
@@ -115,7 +119,7 @@ function build(account: string): { el: HTMLElement; reread: () => void } {
     const a = summary;
     render(listHost,
       ...shown.map(roleRow),
-      h('details', { class: 'fold acct-more', open: others.some((role) => role === picked) },
+      h('details', { class: 'fold acct-more', open: others.some((role) => role === picked) || !!listHost.querySelector('details[open]') },
         h('summary', null, 'Other roles'), ...others.map(roleRow)),
       a ? h('div', { class: 'acct-manage' },
         a.kind === 'unknown' ? null : row('name', a.kind === 'configured' ? 'Name and BattleTag' : 'Give it a name', '', namePage),
@@ -135,12 +139,13 @@ function build(account: string): { el: HTMLElement; reread: () => void } {
         ? section('Cheater refund', action('Add a refund', 'Overwatch banned a cheater from one of your matches and gave back rank %.', () => refundPage(role)))
         : null,
     );
+    shownRole = { role, status: statusOf(role), edited: false };
   }
 
   /** Set or replace the rank logged matches move from, seeded with the one tracked now. */
   function rankForm(role: Role, rank: RankSummary | undefined): HTMLElement {
     const state = { tier: rank?.tier ?? 'Gold', division: rank?.division ?? 3, pct: rank ? String(Math.round(rank.progressPct)) : '' };
-    return h('div', { class: 'stack', style: { gap: '12px' } },
+    return h('div', { class: 'stack', style: { gap: '12px' }, on: { input: () => { if (shownRole) shownRole.edited = true; } } },
       h('div', { class: 'acct-rank-form' },
         field('Tier', select(TIERS.map((t) => ({ value: t, label: t })), state.tier, (v) => (state.tier = v))),
         field('Division', select(DIVISIONS.map((d) => ({ value: String(d), label: String(d) })), String(state.division), (v) => (state.division = Number(v)))),
@@ -286,7 +291,15 @@ function build(account: string): { el: HTMLElement; reread: () => void } {
 
   // Start on the first track that wants an answer, else the first one there is.
   loadThen(() => rolePage(runs.find((r) => r.awaitingRank)?.role ?? tracked()[0] ?? MAIN_ROLES[0]));
-  return { el, reread: () => { void load().then(paintList, () => {}); } };
+  // A match landed or an Undo ran: the page on the right must not keep the old rank, or saving
+  // it would write that back. What the player is typing stays.
+  const reread = (): void => {
+    void load().then(() => {
+      if (shownRole && !shownRole.edited && statusOf(shownRole.role) !== shownRole.status) rolePage(shownRole.role);
+      paintList();
+    }, () => {});
+  };
+  return { el, reread };
 }
 
 /** BattleTag and display name, to add an account or change one. A detected account's BattleTag is fixed: its history is filed under it. */
