@@ -100,6 +100,8 @@ export function makeSortable(container: HTMLElement, onSort: (keys: string[]) =>
       if (!dragging) return;
       dragging = false;
       drop();
+      // A tall tile can land with its header above the visible part: follow it there.
+      if (scroller && item.getBoundingClientRect().top < scroller.getBoundingClientRect().top) item.scrollIntoView({ block: 'start' });
       // The release also clicks what it lands on, and a tile's title folds it on a click.
       const swallow = (e: Event): void => { e.stopPropagation(); e.preventDefault(); };
       window.addEventListener('click', swallow, true);

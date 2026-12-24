@@ -1,10 +1,11 @@
 /**
  * Live — the match you are in right now.
  *
- * The player arranges the tiles (`liveTiles.ts`): the live scoreboard (the same component the stored match detail
- * uses, fed from the GEP roster as it ticks), per-team kills, damage and healing
- * summed off that roster plus a kill-feed strip, and the players on this roster
- * you have met before, split into your record WITH them and AGAINST them.
+ * Tiles the player arranges (`liveTiles.ts`): per-team kills, damage and healing
+ * summed off the GEP roster, the live scoreboard (the same component the stored
+ * match detail uses, fed as it ticks), a briefing, the players on this roster you
+ * have met before, split into your record WITH them and AGAINST them, and the
+ * kill feed.
  *
  * ## No score, and why
  *
