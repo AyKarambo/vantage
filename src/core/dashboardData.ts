@@ -26,7 +26,7 @@ import { DEFAULT_READINESS, safeReadiness, type ReadinessSettings, type Readines
 import { DEFAULT_SESSION_SETTINGS, type SessionSettings } from './sessionSettings';
 import { DEFAULT_COACHING, type CoachingSettings } from './coachingSettings';
 import {
-  autoBreakBefore, executionByTarget, executionOf, factorHeadline, factorTable, focusGamesSince, focusPreselectorDetailed, practiceFocusOn,
+  autoBreakBefore, executionByTarget, executionOf, factorTable, focusGamesSince, focusPreselectorDetailed, practiceFocusOn,
   sittingExecution, sittingRecap, sittingsOf, tiltByCheckInField, weakestDays, type PracticeSummary,
   DEFAULT_SESSION_MODE, effectiveSessionMode, sessionTraining, type SessionMode, type SessionModeState, type SessionTraining,
 } from './practice';
@@ -787,7 +787,6 @@ function practiceOf(
   const execution = executionOf(rangeGames, selfIds);
   const prevExecution = prevIds ? executionOf(src.games.filter((g) => prevIds.has(g.matchId)), selfIds) : undefined;
   const factors = factorTable(src.games, inRange, src.checkIns, coaching, selfIds);
-  const headline = factorHeadline(factors);
   const recap = sittingRecap(src.games, src.checkIns, selfIds);
   const selectable = new Set(targets.filter((t) => t.mode !== 'measured' && t.isActive && !t.archivedAt).map((t) => t.id));
   // A game logged right now: the same pre-selection an inbox row gets.
@@ -804,7 +803,6 @@ function practiceOf(
     ...(prevExecution?.attempts ? { prevExecution } : {}),
     sittings: sittingExecution(src.games, inRange, selfIds),
     factors,
-    ...(headline ? { headline } : {}),
     weakestDays: weakestDays(src.games, inRange, src.checkIns, coaching, selfIds),
     ...(recap ? { recap } : {}),
     byTarget: executionByTarget(rangeGames, selfIds),

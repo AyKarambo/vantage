@@ -326,8 +326,8 @@ account's per-role lines beneath it.
   Stats mode (the default) looks exactly as before; an opt-in Coaching setting switches back to
   Stats when a new sitting starts.
 - **Mental** — in **practice focus** (Settings › Coaching: Auto, Always on or Off), it leads with
-  **target execution** and a **"What shapes your performance"** table (sleep, energy, mood and food from
-  your check-ins, breaks and game number in a sitting); with it off, the stats view leads with calm/tilt state and a **"What it costs you"** card (the tilt tax generalized:
+  **how often you did what you planned** and the up to three things that **cost you the most** (sleep, energy, mood
+  and food from your check-ins, breaks and game number in a sitting; the full table is one click away); with it off, the stats view leads with calm/tilt state and a **"What it costs you"** card (the tilt tax generalized:
   winrate deltas for tilt, comms tone, toxic teammates, a my-team/enemy **leaver swing**,
   and the performance drop when tilted — each sample-gated), a **tilt-rate line chart**
   (rolling average included, same chart Trends uses for winrate) with an improving/worsening

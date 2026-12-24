@@ -194,37 +194,37 @@ export function factorTable(
   return out;
 }
 
-/** Self-rating points two levels of a factor must differ by before the headline names it. */
-export const HEADLINE_MIN_GAP = 10;
+/** Decided games a level needs before Mental names it as a cost — a swing over 8 games is a coin flip. */
+export const FACTOR_COST_MIN_GAMES = 10;
+/** Winrate gap (0..1) below which a level isn't worth naming. */
+const FACTOR_COST_MIN_GAP = 0.05;
 
-/** The factor with the biggest "How you played" gap between two of its levels. */
-export interface FactorHeadline {
+/** One factor's costliest level, against its best one. */
+export interface FactorCost {
   factor: FactorKey;
-  /** The level you played best at, and worst at. */
-  high: FactorRow;
   low: FactorRow;
-  /** high.avgRating − low.avgRating, 1 decimal. */
+  high: FactorRow;
+  /** high.winrate − low.winrate, 0..1. */
   gap: number;
 }
 
 /**
- * The one sentence over the factor table: the factor whose best and worst
- * levels (each with ≥ {@link COST_MIN_SAMPLE} rated games) are furthest apart
- * in "How you played" — only when that gap is at least {@link HEADLINE_MIN_GAP}.
- * A correlation, never a cause.
+ * "What costs you the most": per factor the level with the lowest winrate
+ * against the one with the highest, biggest gap first. Only levels with at
+ * least {@link FACTOR_COST_MIN_GAMES} decided games count. A correlation,
+ * never a cause.
  */
-export function factorHeadline(table: readonly FactorEntry[]): FactorHeadline | null {
-  let best: FactorHeadline | null = null;
+export function factorCosts(table: readonly FactorEntry[], limit = 3): FactorCost[] {
+  const out: FactorCost[] = [];
   for (const f of table) {
-    const sampled = f.rows.filter((r) => r.rated >= COST_MIN_SAMPLE && r.avgRating !== null);
-    if (sampled.length < 2) continue;
-    const sorted = [...sampled].sort((a, b) => b.avgRating! - a.avgRating!);
-    const gap = round1(sorted[0].avgRating! - sorted[sorted.length - 1].avgRating!);
-    if (gap >= HEADLINE_MIN_GAP && (!best || gap > best.gap)) {
-      best = { factor: f.key, high: sorted[0], low: sorted[sorted.length - 1], gap };
-    }
+    const rows = f.rows.filter((r) => r.decided >= FACTOR_COST_MIN_GAMES).sort((a, b) => a.winrate - b.winrate);
+    if (rows.length < 2) continue;
+    const low = rows[0];
+    const high = rows[rows.length - 1];
+    const gap = high.winrate - low.winrate;
+    if (gap >= FACTOR_COST_MIN_GAP) out.push({ factor: f.key, low, high, gap });
   }
-  return best;
+  return out.sort((a, b) => b.gap - a.gap).slice(0, limit);
 }
 
 /** One of the weakest days, with plain facts about it. */
@@ -405,7 +405,6 @@ export interface PracticeSummary {
   prevExecution?: ExecutionTally;
   sittings: SittingExecution[];
   factors: FactorEntry[];
-  headline?: FactorHeadline;
   weakestDays: WeakDay[];
   /** The newest fully reviewed sitting; Review shows it once one of its games was graded this session. */
   recap?: SittingRecap;

@@ -791,6 +791,23 @@
   gap: 9px;
   flex: 0 0 auto;
 }
+.factor-cost {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  padding: 11px 0;
+  border-bottom: 1px solid var(--border);
+}
+.factor-cost-name {
+  font-size: var(--fs-body);
+  font-weight: 600;
+  margin-bottom: 2px;
+}
+.factor-cost-gap {
+  flex: 0 0 auto;
+  font-size: var(--fs-heading);
+}
 .target-row-stale {
   color: var(--warn-text);
 }
@@ -1531,21 +1548,17 @@
   font-size: 12px;
   color: var(--muted);
 }
+.grade-legend > span {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
 .grade-dot {
   display: inline-block;
   width: 9px;
   height: 9px;
   border-radius: 3px;
   vertical-align: baseline;
-}
-.grade-dot--lg {
-  width: 13px;
-  height: 13px;
-}
-.grade-dots {
-  display: flex;
-  gap: 4px;
-  justify-content: flex-end;
 }
 .practice-secondary {
   display: flex;
@@ -1580,17 +1593,6 @@
   max-width: 36px;
   border-radius: 5px 5px 2px 2px;
   background: var(--accent);
-}
-.practice-target-row {
-  display: grid;
-  grid-template-columns: minmax(160px, 2fr) minmax(120px, 1.4fr) minmax(110px, 1fr) auto;
-  gap: 14px;
-  align-items: center;
-  padding: 10px 0;
-  border-top: 1px solid var(--line-1);
-}
-.practice-target-row .statbar-label {
-  display: none;
 }
 .table-scroll {
   overflow-x: auto;
@@ -1644,6 +1646,13 @@ table.factor-table .num {
 .mental-more[open] > summary::before {
   content: '▾ ';
 }
+/* A fold already is the box — its cards don't draw a second one inside. */
+.mental-more .card {
+  padding: 0 0 8px;
+  background: none;
+  border: 0;
+  box-shadow: none;
+}
 .mental-more[open] > summary {
   margin-bottom: 8px;
 }
@@ -1657,15 +1666,6 @@ table.factor-table th {
 table.factor-table th.num,
 table.factor-table td.num {
   text-align: right;
-}
-.practice-target-exec {
-  display: grid;
-  grid-template-columns: 1fr 40px;
-  gap: 8px;
-  align-items: center;
-}
-.practice-target-exec .grade-bar {
-  margin-top: 0;
 }
 
 /* Training sittings (issue #342) --------------------------------------------- */
