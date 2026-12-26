@@ -58,7 +58,7 @@ import { gradableTargets, practiceOn } from '../proData';
  * next pending game (R2), T/X toggle the Tilt / Toxic mates flags. The hook
  * is set by the mounted card; the `when` gates keep stale hooks inert.
  */
-let kbHook: {
+interface KbHook {
   el: HTMLElement;
   grade: (g: TargetGrade) => void;
   save: () => void;
@@ -68,7 +68,8 @@ let kbHook: {
   toggleFocus?: (index: number) => void;
   /** Enter: the next step of the card, or save on the last one (board 04). */
   next: () => void;
-} | null = null;
+}
+let kbHook: KbHook | null = null;
 const kbActive = (): boolean =>
   store.get().view === 'review' && kbHook !== null && kbHook.el.isConnected;
 
@@ -173,10 +174,27 @@ export function review(ctx: ViewContext): HTMLElement {
   // got graded elsewhere first) falls back to the ordinary default instead
   // of opening nothing at all.
   const validForceOpen = forceOpenMatchId != null && pending.some((m) => m.matchId === forceOpenMatchId);
-  const items = pending.map((m, i) => {
-    const startOpen = validForceOpen ? m.matchId === forceOpenMatchId : i === 0;
-    return item(ctx, m, active, startOpen, d.placements, validForceOpen && m.matchId === forceOpenMatchId);
+  // An entry the player already touched is carried over as it stands, so a
+  // refresh can't undo a click they just made (see {@link liveItems}).
+  const focusedHook = kbHook;
+  const carried = pending.map((m) => {
+    const live = liveItems.get(m.matchId);
+    return live?.touched() && live.host.isConnected && live.inputs === itemInputs(ctx, m, active)
+      && !(validForceOpen && m.matchId === forceOpenMatchId)
+      ? live : null;
   });
+  const anyOpen = validForceOpen || carried.some((it) => it?.isOpen());
+  const items = pending.map((m, i) => {
+    const forced = validForceOpen && m.matchId === forceOpenMatchId;
+    return carried[i] ?? item(ctx, m, active, forced || (!anyOpen && i === 0), d.placements, forced);
+  });
+  if (!anyOpen) carried[0]?.open();
+  liveItems.clear();
+  for (const it of items) liveItems.set(it.matchId, it);
+  // Building fresh cards moved the keyboard to the last one built; give it back
+  // to the card that had it, or to one that is actually open.
+  const hooks = items.flatMap((it) => it.hook() ?? []);
+  kbHook = hooks.find((k) => k === focusedHook) ?? hooks[hooks.length - 1] ?? null;
   for (let i = 0; i < items.length; i++) items[i].next = items[i + 1] ?? null;
   const itemByMatchId = new Map(pending.map((m, i) => [m.matchId, items[i]]));
 
@@ -548,8 +566,38 @@ interface ReviewItem {
   host: HTMLElement;
   next: ReviewItem | null;
   open: () => void;
+  isOpen: () => boolean;
+  /** The player clicked, typed or graded something in here — a re-render must keep it. */
+  touched: () => boolean;
+  /** The keyboard hook of its card while open. */
+  hook: () => KbHook | null;
+  /** The {@link itemInputs} it was built from. */
+  inputs: string;
   matchId: string;
   dayKey: string;
+}
+
+/**
+ * The entries on screen. Every new snapshot re-renders this view — on window
+ * focus, and right after each save — and rebuilding a half-filled card threw
+ * its picks away: the "have to click a target twice" bug. So `review()` puts a
+ * touched entry's own nodes back instead. Leaving the screen still discards it
+ * (its host is no longer connected).
+ */
+const liveItems = new Map<string, ReviewItem>();
+
+/**
+ * What an entry's controls are built from; if it changes, the entry is rebuilt
+ * even when touched. Leaves out what moves by itself while grading: the targets'
+ * running stats and the suggested focus.
+ */
+function itemInputs(ctx: ViewContext, m: MatchRow, active: TargetSummary[]): string {
+  const { suggestedFocus: _focus, suggestedNothing: _nothing, ...facts } = m;
+  const run = ctx.data.placements.find((p) => p.account === m.account && p.role === m.role && !p.completed);
+  return JSON.stringify([
+    facts, practiceOn(ctx.data), ctx.data.pro.full, srEntryMode(run, m.matchId),
+    active.map((t) => [t.id, t.name, t.rule, t.mode, t.roleScope, t.heroScope, t.mapScope]),
+  ]);
 }
 
 /**
@@ -602,11 +650,20 @@ function item(
 ): ReviewItem {
   const host = h('div');
   let open = startOpen;
+  let touched = false;
+  let hook: KbHook | null = null;
+  const touch = (): void => { touched = true; };
+  // Capture: some chips stop their click from bubbling.
+  for (const type of ['click', 'input']) host.addEventListener(type, touch, true);
+  // The SR fields step on the wheel; a wheel that only scrolls the page is no edit.
+  host.addEventListener('wheel', (e) => { if (e.defaultPrevented) touch(); }, { passive: true });
   const controller: ReviewItem = {
-    host, next: null, open: () => { open = true; draw(); },
+    host, next: null, open: () => { touch(); open = true; draw(); },
+    isOpen: () => open, touched: () => touched, hook: () => hook, inputs: itemInputs(ctx, m, active),
     matchId: m.matchId, dayKey: dayKey(m.timestamp),
   };
   const skipToNext = (): void => {
+    touch();
     open = false;
     draw();
     // Open the next pending sibling and bring it into view — Skip used to
@@ -633,11 +690,12 @@ function item(
   // The full card's own "saved" refresh — reused by the collapsed row's
   // quick-grade path too, since a quick-graded game must leave the inbox the
   // same way a fully-graded one does, not just sit there re-collapsed.
-  const onSaved = (): void => { store.rerender(); void store.refresh(); };
+  const onSaved = (): void => { liveItems.delete(m.matchId); store.rerender(); void store.refresh(); };
   const draw = (): void => {
     render(host, open
-      ? expanded(ctx, m, active, onSaved, skipToNext, placements)
+      ? expanded(ctx, m, active, onSaved, skipToNext, placements, touch)
       : collapsed(ctx, m, active, () => { open = true; draw(); }, onSaved));
+    hook = open ? kbHook : null;
   };
   draw();
   // Deferred: `host` isn't attached to the document yet at this point —
@@ -711,6 +769,7 @@ function expanded(
   onSaved: () => void,
   onSkip: () => void,
   placements: PlacementRunSummary[],
+  onKeyEdit: () => void,
 ): HTMLElement {
   const grades: Record<string, TargetGrade> = {};
   const flags: MatchMental = {};
@@ -1064,15 +1123,16 @@ function expanded(
       const list = gradeRows();
       const row = list[focusIdx];
       if (!row) return;
+      onKeyEdit();
       row.set(g);
       if (focusIdx < list.length - 1) focusIdx++;
       markFocus();
     },
     save: doSave,
     skip: onSkip,
-    next: advance,
-    toggleFlag: flagsRow.toggleFlag,
-    ...(chooser ? { toggleFocus: (i: number) => chooser.toggle(i) } : {}),
+    next: () => { onKeyEdit(); advance(); },
+    toggleFlag: (key) => { onKeyEdit(); flagsRow.toggleFlag(key); },
+    ...(chooser ? { toggleFocus: (i: number) => { onKeyEdit(); chooser.toggle(i); } } : {}),
   };
   return el;
 }
