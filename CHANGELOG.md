@@ -159,6 +159,11 @@ Releases before 0.32.0 predate this file. Their notes are auto-generated per PR 
 
 ### Fixed
 
+- **One click is enough in Review.** Picking a target, a grade or anything else on a review card could undo itself
+  a moment later, when Vantage refreshed in the background — after switching back to the window, or right after
+  saving the game before. Your picks now stay.
+- **Charts switched to Table stay a table.** On Trends, Maps and Mental, a background refresh no longer flips
+  them back to the chart.
 - **Dismissing the Mental tip no longer shifts the page.** The line stays put as "Hidden — it won't show again."
   with an Undo, so the Table/Chart switch below doesn't jump under your mouse.
 - **Review's Next button stays put.** Moving to the next question no longer slides the button down, so a quick
