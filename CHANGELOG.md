@@ -29,6 +29,8 @@ Releases before 0.32.0 predate this file. Their notes are auto-generated per PR 
 
 ## Unreleased
 
+## 0.43.0 — 2 January 2027
+
 ### Added
 
 - **Vantage Pro.** Tracking, stats and matches stay free. Readiness, Targets, the Mental analytics and
