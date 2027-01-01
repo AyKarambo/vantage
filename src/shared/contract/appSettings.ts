@@ -3,6 +3,7 @@
  * Window bounds stay main-process-only (they never cross the bridge).
  */
 import type { DemoPreference } from '../../core/demoPreference';
+import type { Hotkey } from '../../core/overlay';
 
 export interface AppUiSettings {
   /** ✕ keeps the app running in the tray (true) or quits it (false). */
@@ -66,6 +67,16 @@ export interface AppUiSettings {
    * deliberate act. Takes effect immediately (no restart).
    */
   mcpEnabled: boolean;
+  /**
+   * Whether the in-game quick-log overlay is available (default **off**). It
+   * uses Overwolf's overlay package — the only way Vantage draws over the game —
+   * and only ever opens between matches. Off means Vantage doesn't ask Overwolf
+   * to track or inject Overwatch at all; a game already injected stays so until
+   * Overwatch restarts, and switching on applies from the next Overwatch start.
+   */
+  overlayEnabled: boolean;
+  /** The key combination that opens and closes the overlay. */
+  overlayHotkey: Hotkey;
   /**
    * The app version the user was last shown a "What's new" highlight for.
    * Absent (never set) means "we've never shown this user anything" — a fresh

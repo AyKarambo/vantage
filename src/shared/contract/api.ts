@@ -415,6 +415,8 @@ export interface OwStatsApi {
     minimize(): void;
     toggleMaximize(): void;
     close(): void;
+    /** Hide the in-game quick-log overlay (its ✕ / Esc) — never touches the dashboard window. */
+    hideOverlay(): void;
   };
 }
 
@@ -564,4 +566,5 @@ export const WINDOW_CHANNELS = {
   minimize: 'window:minimize',
   toggleMaximize: 'window:toggle-maximize',
   close: 'window:close',
+  hideOverlay: 'window:hide-overlay',
 } as const satisfies Record<keyof OwStatsApi['window'], string>;

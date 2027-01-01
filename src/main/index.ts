@@ -54,6 +54,8 @@ import { createMcpBridge } from './mcp';
 import { createLogger, type Logger } from './logger';
 import { createGepStatusMonitor } from './gepStatusMonitor';
 import { createLiveMatchMonitor } from './liveMatchMonitor';
+import { OverlayService } from './overlay/overlayService';
+import { isValidHotkey, overlayMayShow } from '../core/overlay';
 import { EVENT_CHANNELS, type DataLocation, type DataLocationResult } from '../shared/contract';
 import { TrayController, type TrayHandlers } from './tray';
 import { setAutoLaunch } from './autolaunch';
@@ -371,6 +373,9 @@ function main(): void {
   // GEP's getInfo(), bound once the GEP service exists (gep sensor only) — the
   // pipeline probes it at match_start when the lobby's party count was missed.
   let probeGepInfo: () => Promise<unknown> = () => Promise.resolve(null);
+  // The in-game quick-log overlay (Overwolf's overlay package); only exists with the GEP sensor.
+  let overlay: OverlayService | undefined;
+  let gepAttached = false;
   const pipeline = createMatchPipeline({
     history,
     aggregator,
@@ -497,6 +502,8 @@ function main(): void {
         scrimDetection: config.ui.scrimDetection,
         lastSeenVersion: config.ui.lastSeenVersion,
         mcpEnabled: config.ui.mcpEnabled,
+        overlayEnabled: config.ui.overlayEnabled,
+        overlayHotkey: config.ui.overlayHotkey,
         uiZoom: config.ui.uiZoom,
       }),
       apply: (patch) => {
@@ -564,6 +571,17 @@ function main(): void {
           config = loadConfig();
           events.emit('mcpEnabled', config.ui.mcpEnabled);
         }
+        // The overlay registers with / unregisters from Overwolf live. A hotkey that
+        // isn't a valid combination (the Settings capture can't produce one) is dropped.
+        if (patch.overlayEnabled !== undefined) {
+          saveLocalUiConfig({ overlayEnabled: patch.overlayEnabled });
+          config = loadConfig();
+        }
+        if (patch.overlayHotkey !== undefined && isValidHotkey(patch.overlayHotkey)) {
+          saveLocalUiConfig({ overlayHotkey: patch.overlayHotkey });
+          config = loadConfig();
+        }
+        if (patch.overlayEnabled !== undefined || patch.overlayHotkey !== undefined) overlay?.apply();
         // Text-size zoom (W7) — a running-window resource like mcpEnabled
         // above: applied to the live webContents now, not just next launch.
         // Clamped here too (not just in the renderer) since this is the one
@@ -588,6 +606,8 @@ function main(): void {
           scrimDetection: config.ui.scrimDetection,
           lastSeenVersion: config.ui.lastSeenVersion,
           mcpEnabled: config.ui.mcpEnabled,
+          overlayEnabled: config.ui.overlayEnabled,
+          overlayHotkey: config.ui.overlayHotkey,
           uiZoom: config.ui.uiZoom,
         };
       },
@@ -706,11 +726,18 @@ function main(): void {
       config = loadConfig();
     },
     zoomFactor: () => config.ui.uiZoom ?? 1,
+    hideOverlay: () => overlay?.close(),
   });
   events.on('uiZoom', (factor) => dashboard.setZoomFactor(factor));
   // Every renderer push goes out on its contract channel.
+  // The overlay hears only that stored data changed (so its forms never show a stale inbox) —
+  // never the live-match, status or log pushes.
+  const OVERLAY_EVENTS = new Set<keyof typeof EVENT_CHANNELS>(['onGameLogged', 'onPendingChanged', 'onDataChanged']);
   for (const [event, channel] of Object.entries(EVENT_CHANNELS) as Array<[keyof typeof EVENT_CHANNELS, string]>) {
-    events.on(event, (payload) => dashboard.push(channel, payload));
+    events.on(event, (payload) => {
+      dashboard.push(channel, payload);
+      if (OVERLAY_EVENTS.has(event)) overlay?.push(channel, payload);
+    });
   }
   // The tray reads three of them too.
   let prevService: ServiceStatus | null = null;
@@ -760,6 +787,8 @@ function main(): void {
     // it's actually needed, since that's the one place a running match was
     // otherwise invisible.
     tray.setState({ live: p.live && p.startedAt ? { map: p.map, startedAt: p.startedAt } : undefined });
+    // The overlay is a between-matches tool: a match starting closes it.
+    if (p.live) overlay?.close();
   });
   statusMonitor.start();
 
@@ -770,6 +799,15 @@ function main(): void {
   if (config.sensor === 'gep') {
     const gep = new GepService(config.overwatchGameId);
     probeGepInfo = () => gep.getActiveInfo();
+    overlay = new OverlayService({
+      overwatchGameId: config.overwatchGameId,
+      enabled: () => config.ui.overlayEnabled,
+      hotkey: () => config.ui.overlayHotkey,
+      mayShow: () => overlayMayShow({
+        enabled: config.ui.overlayEnabled, gepAttached, matchLive: liveMatchMonitor.snapshot().live,
+      }),
+      log: log.adapter('overlay'),
+    });
     gep.on('message', pipeline.feed);
     gep.on('message', (msg: GepMessage) => statusMonitor.message(msg));
     gep.on('message', (msg: GepMessage) => liveMatchMonitor.message(msg));
@@ -784,6 +822,7 @@ function main(): void {
       // crashes or is alt-F4'd emits no match_end, so without this the board
       // would keep presenting a finished match as current.
       liveMatchMonitor.setAttached(s.gameRunning && s.enabled);
+      gepAttached = s.gameRunning && s.enabled;
       // A held party size belongs to one game session: after Overwatch exits,
       // the next launch starts outside any party, and GEP only re-sends the
       // count when it changes — so a stale duo must not carry into it.

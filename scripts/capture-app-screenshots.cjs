@@ -176,7 +176,7 @@ async function main() {
   // BrowserWindow config, same preload, same renderer bundle, same IPC/hardening
   // as the packaged app.
   registerDashboardIpc(provider);
-  registerWindowControls({ minimize: () => {}, toggleMaximize: () => {}, close: () => {} });
+  registerWindowControls({ minimize: () => {}, toggleMaximize: () => {}, close: () => {}, hideOverlay: () => {} });
   const iconPath = path.join(ROOT, 'assets', 'tray.png');
   const win = new BrowserWindow({
     width: 1300, height: 840, minWidth: 1040, minHeight: 640,

@@ -5,6 +5,7 @@ import { button, card, select, settingRow, toggleRow } from '../../components/pr
 import { toast } from '../../components/toast';
 import { captureFocus } from '../../focusMemory';
 import { formatClaudeDesktopMcpConfig } from '../../../../src/core/mcpConfig';
+import { DEFAULT_OVERLAY_HOTKEY, hotkeyFromEvent, hotkeyLabel } from '../../../../src/core/overlay';
 import { ZOOM_OPTIONS, ZOOM_DEFAULT, syncZoom } from '../../zoom';
 import { store } from '../../store';
 import type { ViewContext } from '../view';
@@ -49,7 +50,44 @@ export function appBehaviorCard(ctx: ViewContext): HTMLElement {
     });
   }
 
-  /** The resolved bridge path + a one-click Claude Desktop config copy, shown while MCP is on (W4). */
+  /**
+ * The overlay hotkey: shows the current combination; click it, then press the new one.
+ * Recorded from `e.code` (the physical key, whatever the layout). Esc cancels.
+ */
+function hotkeyCapture(s: AppUiSettings, apply: (patch: Partial<AppUiSettings>) => void): HTMLElement {
+  const label = hotkeyLabel(s.overlayHotkey);
+  const btn = button(label, {
+    variant: 'ghost',
+    title: 'Click, then press the new key combination (Esc cancels)',
+    onClick: () => {
+      btn.textContent = 'Press a combination…';
+      const onKey = (e: KeyboardEvent): void => {
+        if (['Control', 'Shift', 'Alt', 'Meta'].includes(e.key)) return; // wait for the main key
+        e.preventDefault();
+        e.stopImmediatePropagation(); // the app's own shortcuts must not act on the combo being recorded
+        window.removeEventListener('keydown', onKey, true);
+        const hotkey = hotkeyFromEvent(e);
+        if (e.key === 'Escape') btn.textContent = label;
+        else if (hotkey) apply({ overlayHotkey: hotkey });
+        else {
+          btn.textContent = label;
+          toast('Use Ctrl, Alt or Shift plus a letter, digit, F-key or arrow');
+        }
+      };
+      window.addEventListener('keydown', onKey, true);
+    },
+  });
+  return settingRow('Overlay hotkey', h('div', { style: { display: 'flex', alignItems: 'center', gap: '10px' } },
+    btn,
+    hotkeyIsDefault(s) ? null : button('Reset', {
+      variant: 'ghost', onClick: () => apply({ overlayHotkey: DEFAULT_OVERLAY_HOTKEY }),
+    }),
+  ), 'Needs Ctrl, Alt or Shift, so a plain key is never taken from the game.');
+}
+
+const hotkeyIsDefault = (s: AppUiSettings): boolean => hotkeyLabel(s.overlayHotkey) === hotkeyLabel(DEFAULT_OVERLAY_HOTKEY);
+
+/** The resolved bridge path + a one-click Claude Desktop config copy, shown while MCP is on (W4). */
 function mcpBridgeBlock(bridgePath: string): HTMLElement {
   return h('div', { style: { marginTop: '8px', display: 'flex', alignItems: 'center', gap: '10px', flexWrap: 'wrap' } },
     h('code', { class: 'mono u-dim', style: { fontSize: 'var(--fs-caption)', wordBreak: 'break-all' } }, bridgePath),
@@ -139,6 +177,18 @@ function mcpBridgeBlock(bridgePath: string): HTMLElement {
         onChange: () => apply({ autoSwitchToReview: !s.autoSwitchToReview }),
         hint: 'Never pulls Vantage in front of your game.',
       }),
+      h('div', null,
+        toggleRow({
+          label: 'In-game quick log (overlay)',
+          on: s.overlayEnabled,
+          onChange: () => apply({ overlayEnabled: !s.overlayEnabled }),
+          info: 'Uses Overwolf’s own overlay and shows no live data. While off, Vantage doesn’t ask Overwolf to inject '
+            + 'Overwatch at all. Turning it off closes the overlay, but a game it was already injected into stays so until '
+            + 'Overwatch restarts.',
+          hint: 'A hotkey opens Review and Log match over Overwatch, only between matches. Applies from the next Overwatch start.',
+        }),
+        s.overlayEnabled ? hotkeyCapture(s, apply) : null,
+      ),
       h('div', null,
         toggleRow({
           label: 'Let an AI assistant read and log (MCP)',

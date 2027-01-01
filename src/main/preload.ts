@@ -34,6 +34,7 @@ const api: OwStatsApi = {
     minimize: () => ipcRenderer.send(WINDOW_CHANNELS.minimize),
     toggleMaximize: () => ipcRenderer.send(WINDOW_CHANNELS.toggleMaximize),
     close: () => ipcRenderer.send(WINDOW_CHANNELS.close),
+    hideOverlay: () => ipcRenderer.send(WINDOW_CHANNELS.hideOverlay),
   },
 };
 

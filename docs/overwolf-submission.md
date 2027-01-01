@@ -44,7 +44,7 @@ GEP/console won't bind.
 | `productName` | `Vantage` | package.json `build.productName` |
 | `appId` (installer) | `com.timoseikel.vantage` | package.json `build.appId` |
 | AppUserModelId | `com.timoseikel.vantage` | src/main/index.ts |
-| Overwolf packages | `["gep"]` | package.json `overwolf.packages` |
+| Overwolf packages | `["gep", "overlay"]` | package.json `overwolf.packages` |
 | Target game | **Overwatch — game id `10844`** | appsettings.json |
 
 **➡ Action:** don't compare these values against the console by hand — **read the UID
@@ -85,7 +85,8 @@ Use these when filling the "Submit your app idea" form.
 - **Category:** Stats / Statistics
 - **One-liner:** A personal Overwatch stats coach — turns your match history into
   priority maps, exact per-hero stats, mental tracking and improvement targets.
-- **Desktop window:** Yes — a frameless desktop dashboard (no in-game overlay). The
+- **Desktop window:** Yes — a frameless desktop dashboard (plus an optional, off-by-default quick-log
+  overlay that opens only between matches). The
   app runs from a Windows tray icon and opens the dashboard window; relaunching it
   brings the window to the front (Overwolf front-app behavior).
 - **Data source / how it works:** Overwolf **Game Events Provider (GEP)** only. It
@@ -287,8 +288,8 @@ the built-in CMP + Terms-of-Use acceptance flow and is the only way to use the D
 ## 7. Pre-submission checklist (technical / UX)
 
 - ✅ **Public app with a desktop window** — frameless dashboard, own title bar
-  (src/main/dashboard.ts). No in-game overlay (intentional; a desktop window
-  satisfies the "app is running" requirement).
+  (src/main/dashboard.ts). The in-game quick-log overlay is optional, off by default and
+  opens only between matches; the desktop window is the app's primary surface.
 - ✅ **Front-app behavior** — single-instance lock + `second-instance` re-focuses the
   window (src/main/index.ts:27, :84), per the
   [front-app guideline](https://dev.overwolf.com/ow-native/guides/product-guidelines/app-screen-behavior/front-app-tutorial).
@@ -348,8 +349,9 @@ checklist, adapted for Vantage. None of this has run yet — no build has been s
 - [ ] **VirusTotal** — scan the signed exe at [virustotal.com](https://virustotal.com)
   before uploading; see §6 step 6 — a flagged build **will not be tested** by Overwolf.
 
-**Not applicable to Vantage:** Overwolf's overlay and hotkey test items — this app has no
-in-game overlay and no hotkeys, so they're left off rather than padded in as N/A rows.
+**Overlay and hotkey test items:** the quick-log overlay (src/main/overlay) is off by default. Its hotkey
+is set in Settings → App behavior and shown there; it opens only between matches and closes when a
+match starts or Overwatch exits. Exclusive input mode is used because Overwatch hides the cursor.
 
 ---
 
@@ -406,7 +408,7 @@ sandbox — is the shipped configuration.
 **Paste this into the form's instructions field** (1666/2000 chars):
 
 ```text
-Vantage is a single frameless desktop window (no in-game overlay, no browser tabs) — a left sidebar switches between screens; the active one is always highlighted. No ad container anywhere in the UI: the app is ad-free by design.
+Vantage is a single frameless desktop window (plus an optional, off-by-default quick-log overlay shown only between matches; no browser tabs) — a left sidebar switches between screens; the active one is always highlighted. No ad container anywhere in the UI: the app is ad-free by design.
 
 Launch: `npm start` opens the window with a demo season pre-loaded ("Demo data" badge, bottom bar) so every screen has real content with no game running.
 

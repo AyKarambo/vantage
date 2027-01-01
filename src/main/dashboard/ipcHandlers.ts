@@ -57,6 +57,8 @@ export interface WindowControls {
   toggleMaximize(): void;
   /** Close the dashboard window (the app keeps running in the tray). */
   close(): void;
+  /** Hide the in-game quick-log overlay. */
+  hideOverlay(): void;
 }
 
 /** Wire the title-bar window channels to the owning window's controls. Call once per process. */
@@ -65,4 +67,5 @@ export function registerWindowControls(controls: WindowControls): void {
   on(WINDOW_CHANNELS.minimize, () => controls.minimize());
   on(WINDOW_CHANNELS.toggleMaximize, () => controls.toggleMaximize());
   on(WINDOW_CHANNELS.close, () => controls.close());
+  on(WINDOW_CHANNELS.hideOverlay, () => controls.hideOverlay());
 }
