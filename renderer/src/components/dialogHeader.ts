@@ -24,7 +24,7 @@ export function dialogHeader(opts: DialogHeaderOpts): HTMLElement {
       zIndex: '2',
     },
   },
-    h('div', { style: { fontFamily: 'var(--font-head)', fontSize: '16px', fontWeight: '600' } }, opts.title),
+    h('div', { style: { fontFamily: 'var(--font-head)', fontSize: 'var(--fs-heading)', fontWeight: '600' } }, opts.title),
     h('div', { style: { display: 'flex', alignItems: 'center', gap: '10px' } },
       ...(opts.extra ?? []),
       opts.badge,

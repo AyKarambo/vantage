@@ -6,7 +6,7 @@
 import { h } from '../../dom';
 import type { AppUiSettings, DevToolsState, ProTier } from '../../../../src/shared/contract';
 import { bridge } from '../../bridge';
-import { segmented, toggleRow } from '../../components/primitives';
+import { segmented, settingRow, toggleRow } from '../../components/primitives';
 import { toast } from '../../components/toast';
 import { tierLabel } from '../../proAccess';
 import type { ViewContext } from '../view';
@@ -25,7 +25,7 @@ const OPTIONS: Array<{ value: TierChoice; label: string }> = [
 let tierState: DevToolsState | null = null;
 
 function tierSwitch(ctx: ViewContext): HTMLElement {
-  const body = h('div', { class: 'stack', style: { gap: '10px' } });
+  const body = h('div');
 
   const paint = (state: DevToolsState): void => {
     tierState = state;
@@ -34,8 +34,7 @@ function tierSwitch(ctx: ViewContext): HTMLElement {
       return;
     }
     body.replaceChildren(
-      h('div', { class: 'field-label' }, 'Vantage Pro tier'),
-      segmented<TierChoice>({
+      settingRow('Vantage Pro tier', segmented<TierChoice>({
         options: OPTIONS,
         value: state.proOverride ?? 'real',
         onChange: (choice) => {
@@ -44,9 +43,8 @@ function tierSwitch(ctx: ViewContext): HTMLElement {
             .catch(() => toast('Couldn’t switch the tier.'));
         },
       }),
-      h('div', { class: 'hint' },
-        `Now: ${tierLabel(ctx.data.pro, Date.now())}${ctx.data.pro.demo ? ' (unlocked by the demo dataset)' : ''}. `,
-        'In memory only — a restart goes back to Real (or OW_PRO_SIMULATE). The real entitlement cache is never touched.'),
+        `Now: ${tierLabel(ctx.data.pro, Date.now())}${ctx.data.pro.demo ? ' (unlocked by the demo dataset)' : ''}. `
+        + 'In memory only — a restart goes back to Real (or OW_PRO_SIMULATE). The real entitlement cache is never touched.'),
     );
   };
 
@@ -57,8 +55,8 @@ function tierSwitch(ctx: ViewContext): HTMLElement {
 }
 
 export function developerSection(ctx: ViewContext, s: AppUiSettings, apply: (patch: Partial<AppUiSettings>) => void): HTMLElement {
-  return h('div', { class: 'stack', style: { gap: '10px', marginTop: '4px' } },
-    h('div', { style: { fontSize: '11.5px', fontWeight: '600', color: 'var(--text-1)' } }, 'Developer'),
+  return h('div', { class: 'stack' },
+    h('div', { class: 'setting-group-head', style: { margin: '12px 0 0' } }, 'Developer'),
     h('div', { class: 'hint' }, 'Dev builds only — compiled out of the release build.'),
     toggleRow({
       label: 'Dev Mode',

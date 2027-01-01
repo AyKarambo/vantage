@@ -15,12 +15,12 @@ export const HEROES_BY_ROLE: Record<HeroRole, readonly string[]> = {
   damage: [
     'Anran', 'Ashe', 'Bastion', 'Cassidy', 'Echo', 'Emre', 'Freja', 'Genji',
     'Hanzo', 'Hudson', 'Junkrat', 'Mei', 'Pharah', 'Reaper', 'Shion', 'Sierra', 'Sojourn',
-    'Soldier: 76', 'Sombra', 'Symmetra', 'Torbjörn', 'Tracer', 'Vendetta',
+    'Soldier: 76', 'Symmetra', 'Torbjörn', 'Tracer', 'Vendetta',
     'Venture', 'Widowmaker',
   ],
   support: [
     'Ana', 'Baptiste', 'Brigitte', 'Doctrine', 'Illari', 'Jetpack Cat', 'Juno', 'Kiriko',
-    'Lifeweaver', 'Lúcio', 'Mercy', 'Mizuki', 'Moira', 'Wuyang', 'Zenyatta',
+    'Lifeweaver', 'Lúcio', 'Mercy', 'Mizuki', 'Moira', 'Sombra', 'Wuyang', 'Zenyatta',
   ],
 };
 

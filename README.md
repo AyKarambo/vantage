@@ -82,12 +82,10 @@ account's per-role lines beneath it.
   hit-rate sparkline, a stale tag when one's overdue for rotation) and **Heroes** (top 5 by
   games, click-through to Heroes with that row highlighted) — both previously invisible from
   the landing screen even though the data rides on every payload (O3).
-- **Live** — the match you're in right now, updated as it plays: a **Briefing** card first
-  (S5) — your own record on the map you're on, captioned with the active role/date scope
+- **Live** — the match you're in right now, updated as it plays: the team totals first (kills, damage,
+  healing), then the scoreboard, then a **Briefing** — your own record on the map you're on, captioned with the active role/date scope
   since it follows the hidden filter bar, plus the active targets scoped to the hero or role
-  you're currently on (falling back to every active target when none match) — then the
-  scoreboard the game is showing (heroes, K/A/D, damage, healing, mitigation, split into your
-  team and theirs), and **players you've met** — everyone on this roster you've shared a game
+  you're currently on (falling back to every active target when none match) — and **players you've met** — everyone on this roster you've shared a game
   with before, with your record **`with`** them when they're on your team this match and
   **`vs`** them when they're not, grouped **your team first, then the enemy** (S7) instead of
   interleaved by encounter count, each with the current hero they're on appended ("now on
@@ -98,7 +96,7 @@ account's per-role lines beneath it.
   relation for THIS match, the same team-first sort, and the whole row (not just the name)
   opens their history. The header states a real **mm:ss elapsed** clock instead of
   a coarse "started 12m ago". The kill feed is now labelled **Kill feed** (not the bare
-  "Recent") with its own **Hide** link, and a dim hint appears under the tally when it's off
+  "Recent") with its own **Turn off** button, and a dim hint appears under the tally when it's off
   with a **turn on** link back. Outside the screen: a green dot appears on the nav item while
   a match is running, joined by a small **kills chip** ("3–4", your team – the enemy) once both
   sides' deaths have been reported; the Overview header shows a **"Live · `<map>` ·
@@ -112,10 +110,14 @@ account's per-role lines beneath it.
   match →**, and **Grade it on Review →** when it's still ungraded. A match GEP delivered
   with no result at all reads **"The game didn't report a win or loss for this one"** with
   a **Set result on Review →** link instead.
-  Above it, **kills, damage, healing and true damage totalled per team** — the side ahead on each line
+  **Arrange it your way:** every tile (Team totals, Scoreboard, Briefing, Players you've met, Kill feed)
+  can be dragged by its header, open or closed, and a click on its title closes it to one line; the grip
+  also moves with ↑ and ↓. Order and state are remembered, and **Settings → Appearance → Live screen**
+  offers the same list between matches, with a reset.
+  At the top, **kills, damage, healing and true damage totalled per team** — the side ahead on each line
   (more of each) is the brighter one. **True damage** is a team's damage minus the other team's
   healing (floored at 0): roughly how much of the damage wasn't healed away. All three are read off the game's own scoreboard, so
-  a team's kills line is exactly the sum of the **other** team's **D** column below it and
+  a team's kills line is exactly the sum of the **other** team's **D** column and
   they remain when the kill feed is off. Rows are ordered the way the game orders them: your
   team first, then tank, both DPS, both supports (the same ordering the stored match detail uses).
   **Players downed, not eliminations**: one death can credit up to five eliminations, so a team's
@@ -153,7 +155,7 @@ account's per-role lines beneath it.
   day headers. A range past 150 games says so honestly ("Showing the 150 most recent of 412
   games in range") instead of a bare count that used to disagree with the status bar right next
   to it, with a **"Show older games"** button to load the next 150 without losing your place
-  (M1). A **filter row** narrows the list right there — result chips (W/L/D), map-type chips,
+  (M1). One row above the list narrows it — a **Filter** button (wins/losses/draws, game mode)
   and a search box matching map, hero or account — with an honest "N of M loaded games match
   your filter" count and a Clear-filter link; it resets when you leave the screen, and "Show
   older games" carries the active filter into its fetch so a search reaches past what's already
@@ -226,7 +228,7 @@ account's per-role lines beneath it.
   match's ±% is recorded, so correcting an older game later never rewrites what a newer one
   says you held at the time; matches with no ±% show nothing, since without one the rank did
   not move there.
-  A **Customize view** popover lets you set role, heroes, account, SR delta, rank at start, duration,
+  A **Columns** popover lets you set role, heroes, account, SR delta, rank at start, duration,
   final score, performance rating, target grades, leaver/mental flags and **party size** (Solo /
   Duo / *N*-stack — the people you recorded as queued with plus you when set, else the size
   GEP reported, else Solo; hover it to see who. GEP only sends the party size when it changes, usually in
@@ -258,30 +260,24 @@ account's per-role lines beneath it.
   size is filled in automatically — new games only, never older history). Local, GEP-only,
   never exported. Players are matched on the name before the `#`, so two BattleTags
   sharing a name fold into one row, flagged with a ⚠.
-- **Maps** — winrate by game mode, then every map ranked best → worst; a **±SR** column/figure
-  (a mode card's value line, and the ranking table) beside the net wins wherever you've logged
-  one — a 3-loss map that cost −60% is a more urgent fix than one that cost −45%, and the data
-  was already there. **Each mode card is clickable** (H4) — filters the ranking below to that
-  mode and scrolls to it, staying in sync with the ranking's own **mode chip row**
-  (`All`/`Control`/`Escort`/…), and states its own **best · worst map** in one line, plus a
-  **close · decisive** round-margin split on Control/Clash/Flashpoint cards, whose score is an
-  actual round tally (H9). The old fixed
-  3-game floor is now a **min. games** chip row (`1+ · 3+ · 5+`, same pattern as Heroes/Players),
-  the subtitle says how many maps that floor is hiding, and the ranking's **Table** view gains a
-  **Mode** column. Rows stay one bar each — which maps are getting better or worse lives on
-  **Trends › Maps** (*Map form*). Games without a recorded map ('Unknown') never show up as a
+- **Maps** — winrate by game mode, then your **five best and five worst maps** (**Show all** lists
+  every one), then **Getting better or worse?**: every map with 6+ games, its recent half against its
+  earlier half — click one for its winrate over time and its record per season. Each mode card
+  states its own best and worst map and is **clickable**: it narrows the ranking to that mode,
+  clicking it again brings every mode back. How many games a map needs is a choice in the ranking's
+  header (1, 3 or 5), and the **Table** view adds mode, net wins, rank change and your rating.
+  Games without a recorded map ('Unknown') never show up as a
   game mode, here or on Trends. A cross-link from anywhere else in the app (the Overview scatter,
   a Focus row, a hero drawer's By-map rows, the palette) always lands on the map it points at now,
   even if it's below the current floor or outside the current mode filter — that filter state is
   never silently changed, just set aside for the one map you just asked to see.
-- **Heroes** — opens on **cards**: each hero's winrate, games and a one-sentence verdict
-  ("Winning more than you lose — 6 more wins"; "Too few games to tell yet" under 3 games), sorted
-  by what helps you most. **Full table** (the switch beside min. games, remembered) is the exact
+- **Heroes** — opens on **cards** in groups: **Helps you**, **About even**, **Costs you**, and a
+  folded **Too few games to tell** (under 3 games). **Full table** (the switch in the header, remembered) is the exact
   per-hero table with the hero name pinned while the stats scroll sideways and a **Columns** menu
   to switch off what you never read (stats **per 10 minutes played**, with games and wins
   credited to each hero by its share of the match time, the way the in-game career profile
   does it — see *Played time* below), with a **W-L** column, a sortable **Net** column
-  (losses − wins, so sorting by what's actually costing you games is one click), a **±SR**
+  (wins − losses, so sorting by what's actually costing you games is one click), a **±SR**
   column (net SR change, weighted by the same time-share credit as the rest of the row), a
   sortable **Δ WR** column against the previous comparison window (period-over-period, greyed
   under a 5-game sample floor rather than hidden), a played-**Time** column (the real
@@ -295,15 +291,15 @@ account's per-role lines beneath it.
   Matches), and recent games that open straight into that match's detail page.
 - **Focus** — the "what to work on" hub: your net-losing **roles, heroes and maps** in one
   list ranked by a sample-aware deficit — so a real, well-evidenced weakness outranks a
-  same-sized but noisy small sample. The **three costliest** lead as cards, each with a concrete
-  next step for its kind (a role: see which heroes and maps drag it down; a hero: warm up and
-  watch a replay; a map: run it in a custom game) and a full-size **Track as target**; the rest
-  follow as a quiet "Also costing you" list. Every entry carries a trend readout
+  same-sized but noisy small sample. The list on the left shows how much each one costs you as a
+  bar; the panel on the right holds the one you picked (the costliest to start with), with a
+  concrete next step for its kind (a role: see which heroes and maps drag it down; a hero: warm
+  up and watch a replay; a map: run it in a custom game) and **Track as target**. It carries a trend readout
   (improving/declining, with the point delta in whole points), the net SR swing beside the net wins when
   you've logged one, and — once you track it as a target — the winrate movement since you
-  flagged it; a map row also shows its top heroes' own W-L and an "Out of pool" tag if it's
-  outside the current competitive rotation. A hero row opens that
-  hero's drawer, a role row opens Trends scoped to it, and **Track as target** opens a small
+  flagged it; a map also shows its top heroes' own W-L and says "out of pool" if it's
+  outside the current competitive rotation. Buttons lead on to the games, the hero's drawer or
+  Trends scoped to the role, and **Track as target** opens a small
   popover explaining what it creates before pre-filling the builder's hero/role/map scope, not
   just the name — and links back to a target scoped that way directly, not just by matching
   its name.
@@ -315,10 +311,10 @@ account's per-role lines beneath it.
   badge, a ✓ ◐ ✕ symbol in the win / draw / loss colours (one per target, dots from four), a **Grade
   targets** shortcut while ungraded, and a sitting header reading "Training · targets · 3 hit ·
   1 partial · 2 miss" with a Hit / Partial / Miss split bar — while the result and ±% stay hidden
-  until you click "result hidden" (or turn on **Show results in training sittings** in Customize
-  view), and the result filter is gone. Switch to **Stats** and every game is back with its
-  win/loss (training ones keep a "Training" tag). The optional **Performance** field (Customize
-  view) is a Loss → Draw → Win meter, the 0–100 in its tooltip. A row's or
+  until you click "result hidden" (or turn on **Show results in training sittings** under
+  Columns), and the result filter is gone. Switch to **Stats** and every game is back with its
+  win/loss (training ones keep a "Training" tag). The optional **Performance** field (under
+  Columns) is a Loss → Draw → Win meter, the 0–100 in its tooltip. A row's or
   a whole sitting's ⋯ menu re-marks it as training or stats. Win/loss is still tracked: rank,
   readiness and Trends are unchanged. The sidebar's Current session card follows suit in a training sitting, showing how many games hit your
   targets ("2/4 targets hit"), the execution % and what's left to grade instead of the W–L.
@@ -326,8 +322,8 @@ account's per-role lines beneath it.
   Stats mode (the default) looks exactly as before; an opt-in Coaching setting switches back to
   Stats when a new sitting starts.
 - **Mental** — in **practice focus** (Settings › Coaching: Auto, Always on or Off), it leads with
-  **target execution** and a **"What shapes your performance"** table (sleep, energy, mood and food from
-  your check-ins, breaks and game number in a sitting); with it off, the stats view leads with calm/tilt state and a **"What it costs you"** card (the tilt tax generalized:
+  **how often you did what you planned** and the up to three things that **cost you the most** (sleep, energy, mood
+  and food from your check-ins, breaks and game number in a sitting; the full table is one click away); with it off, the stats view leads with calm/tilt state and a **"What it costs you"** card (the tilt tax generalized:
   winrate deltas for tilt, comms tone, toxic teammates, a my-team/enemy **leaver swing**,
   and the performance drop when tilted — each sample-gated), a **tilt-rate line chart**
   (rolling average included, same chart Trends uses for winrate) with an improving/worsening
@@ -338,11 +334,9 @@ account's per-role lines beneath it.
   one game, F6) plus **when-you-tilt triggers** — by time of day, right after a loss vs
   a win, and by map — flag counts with leavers split by team, and a **break-reminder setting**
   (on/off + loss threshold) that fires a tray notification after N consecutive losses.
-- **Trends** — split into four tabs (remembered between visits): **Progress** (rank, winrate
-  over time, by season), **Maps** (by game mode, close games, and **Map form** — every map with
-  6+ games, its recent half vs its earlier half, listed as *getting better* / *getting worse*;
-  click one to open it on Maps), **Lineup** (role, account, solo vs grouped) and **Patterns**
-  (time of day, game # in session, game length). **Rank over time** leads Progress: one line per tracked (account, role)
+- **Trends** — split into three tabs (remembered between visits): **Progress** (rank, winrate
+  over time, by season), **Lineup** (role, account, solo vs grouped) and **Patterns**
+  (time of day, game # in session, game length, close games). **Rank over time** leads Progress: one line per tracked (account, role)
   you have a rank anchor for, plotted by real date so a stretch with no known rank (an open
   placement run, a pre-reset match) shows as a real gap rather than a guessed interpolation; a
   hollow point marks a reconstructed (rather than recorded or replayed) rank, and a small diamond
@@ -409,9 +403,9 @@ account's per-role lines beneath it.
   (a signal's colour reads off the actual verdict, not its severity alone, so a genuinely-fired but
   score-offset load streak reads amber under a green band, not the same red a real "loaded" verdict
   gets, and "Steady"/"Fresh" headlines say so explicitly when a load signal still fired), a rest
-  recommendation, and the trend (faint per-day game columns, a hollow dot for a day you didn't play,
+  recommendation, and the trend (one line, a day's games on hover, a hollow dot for a day you didn't play,
   and dashed lines at the actual fresh/loaded cuts instead of a plain 0/50/100 grid) — every card
-  deep-links its own wiki article via a **"?"**. The verdict is **regime-aware**: a ⚡ stats / ⚡◎ hybrid / ◎
+  is explained behind the one **Help** button. The verdict is **regime-aware**: a ⚡ stats / ⚡◎ hybrid / ◎
   manual badge shows how much of the read rests on live match stats vs your own logs, blending
   continuously as coverage rises or falls (a patch-day GEP outage eases it toward manual and back —
   missing stats are never counted against you). On manual logs alone (today's norm, pending Overwolf
@@ -458,8 +452,8 @@ account's per-role lines beneath it.
   session once every game in it is reviewed. An
   always-visible inbox of ungraded games, independent of the global filters, **grouped by day**
   ("Yesterday · 2 games · 1-1") — today's games stay open by default, older days collapse to a
-  one-line header you expand when you're ready for them, and each header carries its own
-  **Skip day**. Rows and cards name the **account** the game was played on, and the
+  one-line header you expand when you're ready for them, and each header's ⋯ menu has
+  **Skip this day**. Rows and cards name the **account** the game was played on, and the
   skill-rating section says which track its ±% moves — useful the moment you're tracking more
   than one account. The subtitle turns into a live "**7 of 12 graded this session**" counter the
   moment you start working through a backlog. Each collapsed row carries **inline quick-grade
@@ -515,7 +509,7 @@ account's per-role lines beneath it.
   carries a small **goal-flag** icon for at-a-glance identification. Measured thresholds take
   **scroll-to-adjust** (per-stat steps, hold Shift for bigger jumps). The **Targets list** shows
   each target in plain language — name, grading mode, hit-rate, one status sentence, and a
-  signed **lift chip** (e.g. "+18 pts when hit", green/red/muted, once both sides of the split
+  signed **lift chip** (e.g. "+18 points when hit", green/red/muted, once both sides of the split
   have real games) — with an **Active** toggle; click any row to open its **detail page** (back
   button, Escape), which carries the full breakdown: the rule, win-when-hit/when-missed **with
   each side's own sample size** — "62% · 12 games", or an honest "— · no games yet" instead of a
@@ -526,7 +520,7 @@ account's per-role lines beneath it.
   line instead of sharing one that was only ever true for a fresh live target), and actions
   (**Edit** pre-fills the builder, **Archive**, **Delete**). The status sentence itself is driven
   by the actual lift once there's enough evidence on both sides (≥8 decided games each) — "Worth
-  keeping — +18 pts when you hit it (21 games)" or an honest "No effect yet"; hitting something
+  keeping — +18 points when you hit it (21 games)" or an honest "No effect yet"; hitting something
   on autopilot (a high hit-rate over 20+ games) instead reads "Habit is set — rotate it out".
   Rotate your focus with the **Active focus** panel (quick add/remove + an undoable **"start a
   fresh focus"**, toast with **Undo**); active targets that go stale (past a configurable
@@ -685,25 +679,21 @@ to an icon rail below ~1180px (pin it open/closed with the toggle or `Ctrl+B` to
 Win+Left/Right snapping beside a windowed Overwatch or Discord never leaves the nav a keyhole (W7),
 window-position memory that re-fits itself to whatever display it's actually opening on — clamped,
 shifted back on-screen, or maximized as needed after a display change or undock, rather than ever
-landing off-screen (W7), and a **Settings** screen with a **category rail** on the left (it wraps above the
-cards in a narrow window): a **Search settings** box that filters the cards as you type and
-understands everyday words ("zoom" finds Text size, "dark" finds Appearance, "sr" finds the rank
-controls), then Vantage Pro, Accounts, Quick Log, Coaching, App behavior, Appearance, Diagnostics,
-Data storage, Import, Developer (dev builds) and **Master Data** — click one and it scrolls to and
-flashes that card, and About/FAQ's own links land pre-scrolled there too. It sits beside an
-**accounts manager** (a tidy list of every account seen in your match history — name, game
-count and a compact per-role rank summary per row, with create/edit/delete; everything
-role-specific — the **Set rank…** anchor, the placement-run controls and **Cheater compensation**
+landing off-screen (W7), and a **Settings** screen that shows **one category at a time**, picked on the left (above the
+card in a narrow window): Accounts, Quick Log, Coaching, App behavior, Appearance, Heroes/maps/seasons,
+Data storage, Backup & import, Diagnostics and Vantage Pro. **Search settings** looks through all of
+them as you type and understands everyday words ("zoom" finds Text size, "dark" finds Appearance, "sr"
+finds the rank controls), and links from Help or About open the right category. Accounts is
+an **accounts manager** (a list of every account seen in your match history — name, game
+count and its ranks per row; clicking a row opens **the account's own screen**, with its roles on
+the left and everything you can change about the picked one on the right: per role the rank itself, the placement-run controls and **Cheater compensation**
 (enter the rank % Overwatch refunds after banning a cheater from one of your matches; it moves
 that role's rank like a match ±% would but never counts as a game — also in the command palette
-as **Add cheater compensation…**) — lives behind each row's **Manage ranks…** button; the active account filter **auto-switches** when GEP reports a
-different logged-in account), a **Master data**
-editor (see below), and a **Coaching** card whose six editors — Quick Log (how many most-played
-heroes the log-match hero picker suggests, and which optional fields Log match and Review always show — folded in as the first row), break reminder, readiness
-coach, target rotation, current session, and grading margin — plus practice focus (Auto / Always on /
-Off), the Training-mode auto-reset, break detection and the optional check-in questions — each get their own heading, a
-one-line hint naming what they actually affect, and a "See it on X →" link to the screen they
-govern, plus close-to-tray, run-at-login, diagnostics, and a **Data storage** card that relocates
+as **Add cheater compensation…**); the active account filter **auto-switches** when GEP reports a
+different logged-in account). There is a **heroes, maps and seasons**
+editor (see below), a **Quick Log** card, and a **Coaching** card whose editors — practice and check-ins, losing streaks,
+readiness, targets and sessions — read as plain rows (label left, control right) with a link to the
+screen they change. Close-to-tray and run-at-login sit under App behavior, and a **Data storage** card relocates
 *all* your data — match history, targets, outbox, and rank anchors — to any folder,
 moved together with a copy-verify-then-delete guarantee. Point it at a OneDrive/Dropbox-synced
 folder for off-machine backup (use it from one machine at a time — editing the same synced files
@@ -724,7 +714,7 @@ update** below, both user-initiated.
 ### Master data (heroes, maps & seasons)
 
 The lists behind Vantage — the **hero roster** (and each hero's role), the **maps** (and their game
-modes), and the **competitive seasons** — are fully **editable** in *Settings › Master data*, so you
+modes), and the **competitive seasons** — are fully **editable** in *Settings › Heroes, maps, seasons*, so you
 never have to wait for an app update when Blizzard adds a hero, a map, or starts a season. Add, edit,
 or remove any entry; maps carry an **In pool / Out of pool** toggle for the current competitive map
 pool (an out-of-pool map stays in your history and analytics but is hidden from new-log suggestions
@@ -843,13 +833,13 @@ a network port, and Vantage sends nothing outward through it; see
   match detail, Log match, and Settings → Accounts. Vantage **offers** a placement run in two
   situations, both lazily per role and never unsolicited — the offer is raised only *after* a
   competitive match on that (account × role), whether it was tracked live or logged by hand:
-  when a season is marked as a **ladder reset** (flagged per-season in Settings → Master data →
+  when a season is marked as a **ladder reset** (flagged per-season in Settings → Heroes, maps, seasons →
   Seasons) and the track's rank predates the boundary; and when Vantage has **no rank for that
   track at all** — a brand-new account, or a role never queued. Accepting an offer **counts the
   matches you have already played this season** on that track (up to a full run's worth), so a
   run started after the games it should cover isn't left reading short. Declining silences that
   track for the season. Placement runs can also be **started manually** at any time from the
-  account's **Manage ranks…** dialog in Settings → Accounts, either from now or **from an
+  account's screen in Settings → Accounts (pick the role), either from now or **from an
   earlier match** — and an open run's start can
   be **moved to a different match** later, for a run that was begun too late. For each of the
   **ten counted matches** the ±%
@@ -862,7 +852,7 @@ a network port, and Vantage sends nothing outward through it; see
   ten the moment it begins. Until you answer it, the run is shown as
   **`Placements 10/10 · confirm your rank`** rather than as a prediction (a prediction is a guess,
   and the run is over), with a **Confirm rank** button on the Overview rank tile and
-  **"Confirm revealed rank"** in the account's **Manage ranks…** dialog (Settings → Accounts).
+  **"Confirm revealed rank"** under that role on the account's screen (Settings → Accounts).
   Dismissing the dialog writes nothing and
   leaves the run open — nothing is ever confirmed on your behalf.
   Keep playing before you confirm and those extra matches are **ordinary games**: the game has

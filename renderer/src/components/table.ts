@@ -12,6 +12,8 @@ export interface Column<T> {
   /** Optional custom cell renderer. */
   render?: (row: T) => Node | string;
   sortable?: boolean;
+  /** Left-align a text column — by default only the first column is, numbers sit right. */
+  text?: boolean;
 }
 
 export interface TableOpts<T> {
@@ -65,7 +67,7 @@ export function dataTable<T>(opts: TableOpts<T>): HTMLElement {
           else draw();
         };
         const th = h('th', {
-          class: `${sorted ? 'is-sorted' : ''}${sorted && sort.dir === 1 ? ' is-asc' : ''}`,
+          class: `${c.text ? 'is-text ' : ''}${sorted ? 'is-sorted' : ''}${sorted && sort.dir === 1 ? ' is-asc' : ''}`,
           // Native columnheader semantics stay; aria-sort on top says which way
           // this column is ordered so a screen reader doesn't need the arrow glyph.
           'aria-sort': c.sortable === false ? undefined : sorted ? (sort.dir === 1 ? 'ascending' : 'descending') : 'none',
@@ -89,7 +91,7 @@ export function dataTable<T>(opts: TableOpts<T>): HTMLElement {
             class: opts.onRowClick ? 'is-clickable' : undefined,
             ...(opts.onRowClick ? clickableRow(() => opts.onRowClick!(row)) : null),
           },
-            ...opts.columns.map((c) => h('td', null, c.render ? c.render(row) : cellText(c.get(row)))),
+            ...opts.columns.map((c) => h('td', c.text ? { class: 'is-text' } : null, c.render ? c.render(row) : cellText(c.get(row)))),
           );
           return tr;
         }))

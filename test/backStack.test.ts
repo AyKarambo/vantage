@@ -30,13 +30,13 @@ const resolvesNone: Resolver = () => false;
 
 describe('routeParams / sameParams / sameEntry', () => {
   const full: ViewParams = {
-    matchId: 'm1', day: '2026-08-01', flag: 'tilted', playerName: 'Nova#1111', targetId: 't1',
+    matchId: 'm1', day: '2026-08-01', flag: 'tilted', playerName: 'Nova#1111', targetId: 't1', account: 'Main',
     highlight: 'Ilios', prefillName: 'Aim', editTargetId: 't9',
   };
 
   it('keeps route params and drops effect params', () => {
     expect(routeParams(full)).toEqual({
-      matchId: 'm1', day: '2026-08-01', flag: 'tilted', playerName: 'Nova#1111', targetId: 't1',
+      matchId: 'm1', day: '2026-08-01', flag: 'tilted', playerName: 'Nova#1111', targetId: 't1', account: 'Main',
     });
   });
 
@@ -190,6 +190,7 @@ describe('resolveEntry', () => {
 describe('entryLabel', () => {
   it('names the player for a player drill-down', () => {
     expect(entryLabel(entry('playerHistory', { playerName: 'Nova#1111' }))).toBe('Nova#1111');
+    expect(entryLabel(entry('accountDetail', { account: 'Main' }))).toBe('Main');
   });
 
   it('falls back to the screen title', () => {

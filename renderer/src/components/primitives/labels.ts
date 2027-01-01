@@ -9,9 +9,9 @@ import type { Result } from '../../../../src/shared/contract';
 /** Visual tone for {@link pill}; drives the `is-*` colour class. */
 export type PillState = 'win' | 'loss' | 'draw' | 'accent';
 
-/** Small coloured label; `mono` renders the text in the monospace stat font. */
-export function pill(text: Child, state?: PillState, opts: { mono?: boolean; title?: string } = {}): HTMLElement {
-  return h('span', { class: `pill${state ? ' is-' + state : ''}${opts.mono ? ' is-mono' : ''}`, title: opts.title }, text);
+/** Small coloured label. */
+export function pill(text: Child, state?: PillState, opts: { title?: string } = {}): HTMLElement {
+  return h('span', { class: `pill${state ? ' is-' + state : ''}`, title: opts.title }, text);
 }
 
 /** Canonical match-result mappings, shared by every screen that colours a result. */
@@ -20,7 +20,7 @@ export const RESULT_LETTER: Record<Result, string> = { Win: 'W', Loss: 'L', Draw
 
 /** Compact W/L/D result pill. */
 export function resultPill(result: Result): HTMLElement {
-  return pill(RESULT_LETTER[result] ?? result, RESULT_STATE[result], { mono: true });
+  return pill(RESULT_LETTER[result] ?? result, RESULT_STATE[result]);
 }
 
 /** Tags a value's data provenance — sample data vs. live-tracked vs. user-entered vs. blended. */

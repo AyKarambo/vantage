@@ -29,6 +29,8 @@ Releases before 0.32.0 predate this file. Their notes are auto-generated per PR 
 
 ## Unreleased
 
+## 0.43.0 — 2 January 2027
+
 ### Added
 
 - **In-game quick log.** An optional overlay opens Review and Log match over Overwatch on a hotkey, so you
@@ -89,6 +91,24 @@ Releases before 0.32.0 predate this file. Their notes are auto-generated per PR 
 
 ### Changed
 
+- **Every screen is calmer.** Each one starts with what matters most; the rest is one click away.
+- **Targets** is a list with aligned columns: how often you hit a target and what that does to your winrate.
+- **Mental** starts with whether you did what you planned, then the three things that cost you most.
+- **Focus** ranks what costs you the most games on the left and explains the one you pick on the right.
+- **Readiness trend** is one clear line across the whole card.
+- **Accounts** is a short list. Clicking an account opens its own screen with ranks, placements and name,
+  and nothing pops up on top of it any more.
+- **Heroes** groups your heroes into the ones that help you, the ones that are about even and the ones that cost you.
+- **Maps** shows your five best and five worst maps first. The map trends moved here from Trends.
+- **Matches** has one row above the list: search, a **Filter** button, grouping, and **Columns** (was "Customize view").
+- **Live** shows one "Before you queue" card between games and starts with the team totals during a match.
+- **Arrange Live your way.** Drag a tile by its header to move it and click its title to close it. Vantage remembers
+  both, and **Settings → Appearance → Live screen** has the same list.
+- **Review** keeps **Skip** on the card; **Delete match** and **Skip this day** are in the ⋯ menus.
+- **Settings** shows one category at a time, with every switch on the right.
+- **Plain numbers.** "points" and "games" are spelled out, dates look the same everywhere, and the text uses fewer sizes and one font.
+- **Sombra is a support.** The hero list and pickers now show Sombra under Support, matching what the game
+  reports since Season 6.
 - **Grading a target is three big buttons.** Hit, Partial and Missed sit under the target's name across the whole
   row (in Review, Log match and a match's edit view), each with its key (H / P / M). The key hint on purple
   buttons (Next ⏎) is readable now.
@@ -146,6 +166,11 @@ Releases before 0.32.0 predate this file. Their notes are auto-generated per PR 
 
 ### Fixed
 
+- **One click is enough in Review.** Picking a target, a grade or anything else on a review card could undo itself
+  a moment later, when Vantage refreshed in the background — after switching back to the window, or right after
+  saving the game before. Your picks now stay.
+- **Charts switched to Table stay a table.** On Trends, Maps and Mental, a background refresh no longer flips
+  them back to the chart.
 - **Dismissing the Mental tip no longer shifts the page.** The line stays put as "Hidden — it won't show again."
   with an Undo, so the Table/Chart switch below doesn't jump under your mouse.
 - **Review's Next button stays put.** Moving to the next question no longer slides the button down, so a quick

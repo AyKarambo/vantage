@@ -2,7 +2,7 @@
 import { h } from '../../dom';
 import type { SeasonEntry } from '../../../../src/shared/contract';
 import { PALETTE } from '../../theme';
-import { pct } from '../../format';
+import { pct, games, prettyDay, dayTicks } from '../../format';
 import { svgEl, svgRoot, svgText } from '../svg';
 import { tooltipLayer } from '../tooltip';
 import { emptyChart, type WrPoint } from './shared';
@@ -52,7 +52,7 @@ export function lineChart(
   for (const g of [0, 0.5, 1]) {
     const y = bot - g * plotH;
     s.appendChild(svgEl('line', { x1: padL, y1: y, x2: W - padR, y2: y, stroke: PALETTE.grid, 'stroke-dasharray': g === 0.5 ? '4 4' : '0' }));
-    s.appendChild(svgText(padL - 6, y + 4, `${Math.round(g * 100)}%`, { anchor: 'end', mono: true }));
+    s.appendChild(svgText(padL - 6, y + 4, `${Math.round(g * 100)}%`, { anchor: 'end' }));
   }
 
   const xAt = (i: number) => padL + (i / (points.length - 1)) * plotW;
@@ -111,7 +111,7 @@ export function lineChart(
     // a chart point's value at all.
     const hit = svgEl('circle', { cx: xAt(i), cy: yAt(p.winrate), r: hitR, fill: 'transparent', tabindex: 0 });
     hit.style.cursor = 'pointer';
-    const base = tooltipText ? tooltipText(p) : `${p.label} · ${pct(p.winrate)} · ${p.games}g`;
+    const base = tooltipText ? tooltipText(p) : `${prettyDay(p.label)} · ${pct(p.winrate)} · ${games(p.games)}`;
     tips.attach(hit, `${base}${onSelect ? ' · click to open' : ''}`);
     if (onSelect) {
       // The hit circle already had cursor:pointer before there was anything
@@ -126,20 +126,11 @@ export function lineChart(
 
   // Tick labels at a regular step plus the final point — but drop a stepped label
   // that would sit right next to the last one (they'd overprint, e.g. "06-3007-01").
-  // The year prints once at each year boundary among the DRAWN ticks (C5),
-  // not on every tick — a year-plus "All time" chart used to never show a
-  // year anywhere, just an endless "MM-DD" run with no way to tell them apart.
   const step = Math.ceil(points.length / 8);
   const last = points.length - 1;
-  let lastYear: string | null = null;
-  points.forEach((p, i) => {
-    const stepped = i % step === 0 && last - i >= step / 2;
-    if (!(stepped || i === last)) return;
-    const year = p.label.slice(0, 4);
-    const text = year !== lastYear ? p.label : p.label.slice(5);
-    lastYear = year;
-    s.appendChild(svgText(xAt(i), bot + 16, text, { size: 9 }));
-  });
+  const ticks = points.map((_, i) => i).filter((i) => i === last || (i % step === 0 && last - i >= step / 2));
+  const labels = dayTicks(ticks.map((i) => points[i].label));
+  ticks.forEach((i, n) => s.appendChild(svgText(xAt(i), bot + 16, labels[n], { size: 9 })));
   wrap.append(s, tips.tip);
   return wrap;
 }

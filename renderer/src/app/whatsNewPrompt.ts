@@ -44,7 +44,7 @@ export function openWhatsNewPrompt(entries: readonly ChangelogEntry[], onDismiss
         padding: '16px 20px', borderBottom: '1px solid var(--border)',
       },
     },
-      h('div', { style: { fontFamily: 'var(--font-head)', fontSize: '16px', fontWeight: '600' } }, 'What’s new'),
+      h('div', { style: { fontFamily: 'var(--font-head)', fontSize: 'var(--fs-heading)', fontWeight: '600' } }, 'What’s new'),
       h('button', { class: 'overlay-close', title: 'Close', on: { click: finish } }, '✕'),
     ),
     h('div', { class: 'stack', style: { gap: '16px', padding: '20px', maxHeight: '55vh', overflowY: 'auto' } },
@@ -68,11 +68,11 @@ export function openWhatsNewPrompt(entries: readonly ChangelogEntry[], onDismiss
 function entryBlock(entry: ChangelogEntry): HTMLElement {
   return h('div', null,
     h('div', { style: { display: 'flex', alignItems: 'baseline', gap: '8px' } },
-      h('span', { style: { fontFamily: 'var(--font-head)', fontSize: '13.5px', fontWeight: '600' } }, `v${entry.version}`),
-      entry.date ? h('span', { class: 'u-dim', style: { fontSize: '11.5px' } }, entry.date) : null,
+      h('span', { style: { fontFamily: 'var(--font-head)', fontSize: 'var(--fs-body)', fontWeight: '600' } }, `v${entry.version}`),
+      entry.date ? h('span', { class: 'u-dim', style: { fontSize: 'var(--fs-caption)' } }, entry.date) : null,
     ),
     h('ul', { style: { margin: '8px 0 0', paddingLeft: '18px', display: 'flex', flexDirection: 'column', gap: '6px' } },
-      ...entry.notes.map((note) => h('li', { style: { fontSize: '12.5px', lineHeight: '1.5', color: 'var(--text-2)' } }, note)),
+      ...entry.notes.map((note) => h('li', { style: { fontSize: 'var(--fs-body)', lineHeight: '1.5', color: 'var(--text-2)' } }, note)),
     ),
   );
 }

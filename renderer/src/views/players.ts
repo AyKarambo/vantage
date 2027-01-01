@@ -86,7 +86,7 @@ const wl = (w: { wins: number; losses: number }): HTMLElement => {
     // M6: the raw W/L above is tinted, but the exact rate the column actually
     // SORTS by ("52%") stayed invisible — a 9W 7L row and an 8W 6L row read
     // as roughly the same colour despite sorting apart.
-    h('span', { class: 'u-dim mono' }, `· ${Math.round((w.wins / n) * 100)}%`),
+    h('span', { class: 'u-dim num' }, `· ${Math.round((w.wins / n) * 100)}%`),
   );
 };
 
@@ -189,7 +189,7 @@ export function players(ctx: ViewContext): HTMLElement {
   const chipRow = h('div', { style: { display: 'flex', gap: '6px', alignItems: 'center' } });
   function paintChips(): void {
     render(chipRow,
-      h('span', { class: 'u-dim', style: { fontSize: '11px' } }, 'min. games'),
+      h('span', { class: 'u-dim', style: { fontSize: 'var(--fs-caption)' } }, 'min. games'),
       ...MIN_GAMES_STEPS.map((n) => chip(`${n}+`, minGames === n, () => {
         minGames = n;
         prefs.set('minPlayerGames', n);

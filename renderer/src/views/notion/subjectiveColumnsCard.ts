@@ -31,7 +31,7 @@ const EXPECTED_TYPE: Record<string, string> = {
 export function subjectiveColumnsSection(diags: SubjectiveColumnDiag[] | null | undefined): HTMLElement | null {
   if (!diags || diags.length === 0) return null;
   return h('div', { style: { marginTop: '14px', paddingTop: '12px', borderTop: '1px solid var(--line, rgba(255,255,255,0.08))' } },
-    h('div', { class: 'u-dim', style: { fontSize: '11px', marginBottom: '8px' } }, 'Subjective columns'),
+    h('div', { class: 'u-dim', style: { fontSize: 'var(--fs-caption)', marginBottom: '8px' } }, 'Subjective columns'),
     h('div', { style: { display: 'flex', flexDirection: 'column', gap: '6px' } },
       ...diags.map(columnRow),
     ),
@@ -43,9 +43,9 @@ function columnRow(d: SubjectiveColumnDiag): HTMLElement {
   return h('div', { class: 'row', style: { padding: '4px 0' } },
     h('div', { class: 'row-main' },
       h('div', { class: 'row-name' }, d.column),
-      h('div', { class: 'u-dim', style: { fontSize: '11px', marginTop: '2px' } }, reason(d)),
+      h('div', { class: 'u-dim', style: { fontSize: 'var(--fs-caption)', marginTop: '2px' } }, reason(d)),
     ),
-    h('span', { class: `mono ${tone}`, style: { fontSize: '12px', whiteSpace: 'nowrap' } }, label),
+    h('span', { class: `num ${tone}`, style: { fontSize: 'var(--fs-body)', whiteSpace: 'nowrap' } }, label),
   );
 }
 

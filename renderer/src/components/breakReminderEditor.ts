@@ -6,7 +6,7 @@
 import { h } from '../dom';
 import type { BreakReminderSettings } from '../../../src/shared/contract';
 import { bridge } from '../bridge';
-import { select, toggleRow } from './primitives';
+import { select, settingRow, toggleRow } from './primitives';
 import type { ViewContext } from '../views/view';
 
 export function breakReminderEditor(ctx: ViewContext): HTMLElement {
@@ -26,18 +26,13 @@ export function breakReminderEditor(ctx: ViewContext): HTMLElement {
   );
   thresholdSelect.disabled = !r.enabled;
 
-  return h('div', { class: 'stack', style: { gap: '10px', marginTop: '12px' } },
-    toggleRow({ label: 'Break reminder', on: r.enabled, onChange: () => set({ enabled: !r.enabled }) }),
-    h('div', { style: { display: 'flex', alignItems: 'center', gap: '10px' } },
-      h('span', { class: 'hint' }, 'after'),
-      thresholdSelect,
-    ),
-    // Says what actually happens on trigger — a Windows tray notification,
-    // not anything inside the app — which neither copy of this editor used
-    // to state (S10).
-    h('div', { class: 'hint', style: { lineHeight: '1.5' } },
-      r.enabled
-        ? `Sends a Windows notification after ${r.afterLosses} loss${r.afterLosses === 1 ? '' : 'es'} in a row, again every ${r.afterLosses} more.`
-        : 'Off — no notification fires.'),
+  return h('div', { class: 'stack' },
+    toggleRow({
+      label: 'Remind me to take a break',
+      // Says what actually happens on trigger — a Windows notification, not anything inside the app (S10).
+      hint: 'A Windows notification when you lose several games in a row.',
+      on: r.enabled, onChange: () => set({ enabled: !r.enabled }),
+    }),
+    settingRow('Losses in a row', thresholdSelect),
   );
 }

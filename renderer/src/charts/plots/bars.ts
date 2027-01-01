@@ -1,7 +1,7 @@
 /** Horizontal winrate bar list (e.g. maps ranked best to worst). */
 import { h } from '../../dom';
 import { wrColor } from '../../theme';
-import { pct } from '../../format';
+import { pct, games } from '../../format';
 import { tooltipLayer } from '../tooltip';
 import type { WrPoint } from './shared';
 
@@ -33,7 +33,7 @@ export function horizontalBars(data: WrPoint[], opts: { compact?: boolean; minGa
       const row = h('div', { class: `hbar-row${dimmed ? ' hbar-row--dim' : ''}`, tabindex: '0' }, // K8: Tab-reachable, shows the tooltip on focus
         h('div', { class: 'hbar-label', title: d.label }, d.label),
         h('div', { class: 'hbar-track' }, fill, marker),
-        h('div', { class: 'hbar-value' }, `${pct(d.winrate)}  ${d.games}g`),
+        h('div', { class: 'hbar-value' }, `${pct(d.winrate)} · ${games(d.games)}`),
       );
       tips.attach(row, dimmed
         ? `${d.label} · ${d.games} games (small sample)`

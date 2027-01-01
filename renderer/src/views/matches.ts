@@ -32,7 +32,7 @@ const FLAG_LABELS: Record<MatchFlagKey, string> = {
   abusive: 'abusive-comms',
 };
 
-/** Canonical field order — both the "Customize view" popover and rendering follow this (spec F1). */
+/** Canonical field order — both the "Columns" popover and rendering follow this (spec F1). */
 const FIELD_ORDER: MatchColumnKey[] = [
   'role', 'heroes', 'account', 'srDelta', 'rankAtStart', 'duration', 'finalScore',
   'performance', 'measuredGrades', 'flags', 'party',
@@ -98,6 +98,9 @@ store.subscribe((state) => {
   }
 });
 
+/** The filter names a set of games, so plural words rather than the pills' single letters. */
+const RESULT_NAME: Record<Result, string> = { Win: 'Wins', Loss: 'Losses', Draw: 'Draws' };
+
 function filtersKey(f: DashboardFilters): string {
   return JSON.stringify(f);
 }
@@ -154,6 +157,7 @@ export function matches(ctx: ViewContext): HTMLElement {
   const scopeHost = h('div');
   const listHost = h('div');
   const clearHost = h('span');
+  const viewHost = h('div', { class: 'matches-view-controls' });
 
   // In-list filter row (M2): result + map-type chips and a search box, all
   // client-side over what's already loaded and reset the moment you leave
@@ -176,7 +180,7 @@ export function matches(ctx: ViewContext): HTMLElement {
   const paintResultChips = (): void => {
     if (trainingView) { render(resultChipsHost); return; }
     render(resultChipsHost, ...(['Win', 'Loss', 'Draw'] as Result[]).map((r) =>
-      chip(RESULT_LETTER[r], matchResultFilter.has(r), () => {
+      chip(RESULT_NAME[r], matchResultFilter.has(r), () => {
         if (matchResultFilter.has(r)) matchResultFilter.delete(r); else matchResultFilter.add(r);
         paintResultChips();
         render(clearHost, clearLink());
@@ -191,6 +195,18 @@ export function matches(ctx: ViewContext): HTMLElement {
         render(clearHost, clearLink());
         repaint();
       })));
+  };
+  // Result and mode sit behind one button; its label says how many are on.
+  const filterBtn = button('', {
+    variant: 'ghost',
+    onClick: () => openPopover(filterBtn, () => h('div', { class: 'stack', style: { gap: '10px', maxWidth: '300px' } },
+      trainingView ? null : h('div', null, h('div', { class: 'field-label' }, 'Result'), resultChipsHost),
+      h('div', null, h('div', { class: 'field-label' }, 'Game mode'), typeChipsHost))),
+  });
+  const paintFilterBtn = (): void => {
+    const n = (trainingView ? 0 : matchResultFilter.size) + matchTypeFilter.size;
+    filterBtn.textContent = n ? `Filter · ${n}` : 'Filter';
+    filterBtn.classList.toggle('is-active', n > 0);
   };
   const hasTextFilter = (): boolean =>
     (!trainingView && matchResultFilter.size > 0) || matchTypeFilter.size > 0 || matchSearch.trim() !== '';
@@ -214,6 +230,7 @@ export function matches(ctx: ViewContext): HTMLElement {
   render(clearHost, clearLink());
 
   const repaint = (): void => {
+    paintFilterBtn();
     // Drill-downs (day/flag/map) scope to what's ALREADY loaded — "show
     // older" only makes sense on the unscoped list, since a drill-down's own
     // scope can't be expressed in the paging IPC call.
@@ -302,11 +319,11 @@ export function matches(ctx: ViewContext): HTMLElement {
         onChange: (v) => { showScrims = v === 'scrims'; store.rerender(); },
       }));
     }
-    if (!day) headActions.push(groupingToggle(grouping));
-    headActions.push(customizeViewButton(ctx.data.pro.full));
+    render(viewHost, day ? null : groupingToggle(grouping), customizeViewButton(ctx.data.pro.full));
     render(headHost, viewHead('Matches', headline, headActions));
 
     render(scopeHost, day || flag || map ? drillDownChip(ctx, day, flag, map, allMatches) : null);
+    scopeHost.classList.toggle('hidden', !(day || flag || map)); // an empty host still takes the stack's gap
 
     // Training (issue #342): each row's sitting (for "Mark sitting as …"),
     // over the loaded rows by the same gap the By-sitting grouping uses, and
@@ -360,7 +377,7 @@ export function matches(ctx: ViewContext): HTMLElement {
   render(host,
     headHost,
     h('div', { class: 'matches-filter-row' },
-      resultChipsHost, typeChipsHost, searchInput, clearHost,
+      searchInput, filterBtn, clearHost, viewHost,
     ),
     scopeHost,
     card({ class: 'card--flush', style: { padding: '8px' } }, listHost),
@@ -425,9 +442,9 @@ function groupingToggle(value: 'day' | 'sitting'): HTMLElement {
   });
 }
 
-/** "Customize view" affordance — opens the per-field hidden/inline/column popover (spec F1). */
+/** "Columns" affordance — opens the per-field hidden/inline/column popover (spec F1). */
 function customizeViewButton(pro: boolean): HTMLElement {
-  const btn = button('Customize view', { variant: 'soft' });
+  const btn = button('Columns', { variant: 'ghost', title: 'Choose what each row shows' });
   btn.addEventListener('click', () => openCustomizeViewPopover(btn, pro));
   return btn;
 }
@@ -436,7 +453,7 @@ function openCustomizeViewPopover(anchor: HTMLElement, pro: boolean): void {
   openPopover(anchor, () => {
     const current = { ...MATCH_COLUMNS_DEFAULT, ...(prefs.get('matchColumns') ?? MATCH_COLUMNS_DEFAULT) };
     return h('div', { class: 'stack', style: { gap: '10px', minWidth: '260px' } },
-      h('div', { class: 'gep-popover-title' }, 'Customize view'),
+      h('div', { class: 'gep-popover-title' }, 'What each row shows'),
       ...FIELD_ORDER.filter((key) => pro || key !== 'measuredGrades').map((key) => customizeViewRow(key, current)),
       // Training sittings (issue #342) hide win/loss by default; this shows it
       // muted, in a secondary position, for every training row and header.
@@ -453,7 +470,7 @@ function openCustomizeViewPopover(anchor: HTMLElement, pro: boolean): void {
 
 function customizeViewRow(key: MatchColumnKey, current: MatchColumnsPref): HTMLElement {
   return h('div', { style: { display: 'flex', flexDirection: 'column', gap: '4px' } },
-    h('span', { style: { fontSize: '11px', color: 'var(--muted-2)' } }, FIELD_LABELS[key]),
+    h('span', { style: { fontSize: 'var(--fs-caption)', color: 'var(--muted-2)' } }, FIELD_LABELS[key]),
     segmented<MatchFieldMode>({
       options: [
         { value: 'hidden', label: 'Hidden' },
@@ -560,11 +577,11 @@ function dayHeader(label: string, g: { wins: number; losses: number; draws: numb
   const title = n > 0 ? `${pct(g.wins / n)} winrate` : undefined;
   return h('div', { class: 'day-header', title },
     h('span', { class: 'day-header-label' }, prettyDay(label)),
-    h('span', { class: 'mono u-muted', style: { fontSize: '11px' } }, winLossText(g)),
+    h('span', { class: 'num u-muted', style: { fontSize: 'var(--fs-caption)' } }, winLossText(g)),
     g.srNet !== undefined
       ? h('span', {
-          class: 'mono',
-          style: { fontSize: '11px', color: g.srNet >= 0 ? 'var(--win-text)' : 'var(--loss-text)' },
+          class: 'num',
+          style: { fontSize: 'var(--fs-caption)', color: g.srNet >= 0 ? 'var(--win-text)' : 'var(--loss-text)' },
         }, `${signed(Math.round(g.srNet))}%`)
       : null,
   );
@@ -581,7 +598,7 @@ function fieldNode(key: MatchColumnKey, m: MatchRow, ctx: ViewContext, mode: Mat
       return m.account ? document.createTextNode(m.account) : null;
     case 'srDelta':
       return m.srDelta != null
-        ? h('span', { class: 'mono', style: { color: m.srDelta >= 0 ? 'var(--win-text)' : 'var(--loss-text)' } }, signed(m.srDelta))
+        ? h('span', { class: 'num', style: { color: m.srDelta >= 0 ? 'var(--win-text)' : 'var(--loss-text)' } }, signed(m.srDelta))
         : null;
     case 'rankAtStart':
       // The rank you were sitting at going INTO this match — a stored snapshot,
@@ -592,7 +609,7 @@ function fieldNode(key: MatchColumnKey, m: MatchRow, ctx: ViewContext, mode: Mat
       // lands in the free-flowing `1fr` meta track and has all the room it needs.
       return m.rankAtStart
         ? h('span', {
-            class: 'mono u-dim',
+            class: 'num u-dim',
             title: `The rank you had when this match started — ${rankLabel(m.rankAtStart.tier, m.rankAtStart.division)}`,
           }, `${(mode === 'column' ? shortRankLabelOf : rankLabel)(m.rankAtStart.tier, m.rankAtStart.division)} · ${Math.round(m.rankAtStart.progressPct)}%`)
         : null;
@@ -777,7 +794,7 @@ function matchRow(m: MatchRow, ctx: ViewContext, columns: MatchColumnsPref, sitt
     // `auto` tracks otherwise size to content (pill label / relTime length), which drifts
     // row-to-row and throws off the `.match-col` alignment inserted before them.
     h('div', { style: { display: 'flex', alignItems: 'center', justifyContent: 'flex-end', width: '84px' } },
-      pill(m.mapType, 'accent'),
+      h('span', { class: 'match-mode' }, m.mapType),
     ),
     // Clock time, not a relative age (M3) — a day header already carries the
     // date, so "1d, 1d, 1d" under a "YESTERDAY" header told you nothing a
@@ -785,7 +802,7 @@ function matchRow(m: MatchRow, ctx: ViewContext, columns: MatchColumnsPref, sitt
     // in the title for a quick hover. Widened from 46px to fit the locale's
     // longest clock form ("12:34 PM").
     h('div', {
-      class: 'mono u-muted', style: { fontSize: '11px', width: '64px', textAlign: 'right' },
+      class: 'num u-muted', style: { fontSize: 'var(--fs-caption)', width: '64px', textAlign: 'right' },
       title: relTime(m.timestamp),
     }, time(m.timestamp)),
     rowMenuButton(m, ctx, sittingIds),
@@ -948,7 +965,7 @@ function trainingBadge(): HTMLElement {
 function resultReveal(o: { revealed: boolean; forced: boolean; text: string; toggle: () => void }): HTMLElement {
   const el = o.revealed
     ? h('button', {
-        class: 'training-result is-revealed mono',
+        class: 'training-result is-revealed num',
         title: o.forced ? 'Shown by the “Show results in training sittings” view option' : 'Hide the result again',
       }, o.text)
     : h('button', { class: 'training-result', title: o.text }, 'result hidden');
@@ -1041,10 +1058,10 @@ function trainingRow(m: MatchRow, ctx: ViewContext, columns: MatchColumnsPref, t
     ),
     ...columnCells,
     h('div', { style: { display: 'flex', alignItems: 'center', justifyContent: 'flex-end', width: '84px' } },
-      pill(m.mapType, 'accent'),
+      h('span', { class: 'match-mode' }, m.mapType),
     ),
     h('div', {
-      class: 'mono u-muted', style: { fontSize: '11px', width: '64px', textAlign: 'right' },
+      class: 'num u-muted', style: { fontSize: 'var(--fs-caption)', width: '64px', textAlign: 'right' },
       title: relTime(m.timestamp),
     }, time(m.timestamp)),
     rowMenuButton(m, ctx, sittingIds),
@@ -1066,11 +1083,11 @@ function tallyOf(rows: MatchRow[]): { wins: number; losses: number; draws: numbe
 function statsTallyPart(stats: MatchRow[]): HTMLElement {
   const st = tallyOf(stats);
   return h('span', { class: 'day-header-part', title: 'Stats matches in this group' },
-    h('span', { class: 'mono u-muted', style: { fontSize: '11px' } }, winLossText(st)),
+    h('span', { class: 'num u-muted', style: { fontSize: 'var(--fs-caption)' } }, winLossText(st)),
     st.srNet !== undefined
-      ? h('span', { class: 'mono', style: { fontSize: '11px', color: st.srNet >= 0 ? 'var(--win-text)' : 'var(--loss-text)' } }, `${signed(Math.round(st.srNet))}%`)
+      ? h('span', { class: 'num', style: { fontSize: 'var(--fs-caption)', color: st.srNet >= 0 ? 'var(--win-text)' : 'var(--loss-text)' } }, `${signed(Math.round(st.srNet))}%`)
       : null,
-    h('span', { class: 'u-dim', style: { fontSize: '11px' } }, '|'));
+    h('span', { class: 'u-dim', style: { fontSize: 'var(--fs-caption)' } }, '|'));
 }
 
 /**
@@ -1108,12 +1125,12 @@ function groupHeader(
     header.classList.add('day-header--training');
     const extras: Array<Node | null> = [
       trainingBadge(),
-      names.length ? h('span', { class: 'u-muted', style: { fontSize: '11px' }, title: names.join(', ') }, shownNames) : null,
+      names.length ? h('span', { class: 'u-muted', style: { fontSize: 'var(--fs-caption)' }, title: names.join(', ') }, shownNames) : null,
       s.attempts
-        ? h('span', { class: 'mono u-muted', style: { fontSize: '11px' } }, `${s.hits} hit · ${s.partials} partial · ${s.misses} miss`)
+        ? h('span', { class: 'num u-muted', style: { fontSize: 'var(--fs-caption)' } }, `${s.hits} hit · ${s.partials} partial · ${s.misses} miss`)
         : null,
       gradeSplitBar(s),
-      ungraded ? h('span', { class: 'u-dim', style: { fontSize: '11px' } }, `${ungraded} to grade`) : null,
+      ungraded ? h('span', { class: 'u-dim', style: { fontSize: 'var(--fs-caption)' } }, `${ungraded} to grade`) : null,
     ];
     header.append(...extras.filter((n): n is Node => n != null));
     if (bySitting) header.append(sittingMenuButton(ids, stats.length === 0));
@@ -1123,12 +1140,12 @@ function groupHeader(
     h('span', { class: 'day-header-label' }, prettyDay(g.label)),
     stats.length ? statsTallyPart(stats) : null,
     trainingBadge(),
-    names.length ? h('span', { class: 'u-muted', style: { fontSize: '11px' }, title: names.join(', ') }, shownNames) : null,
+    names.length ? h('span', { class: 'u-muted', style: { fontSize: 'var(--fs-caption)' }, title: names.join(', ') }, shownNames) : null,
     s.attempts
-      ? h('span', { class: 'mono u-muted', style: { fontSize: '11px' } }, `${s.hits} hit · ${s.partials} partial · ${s.misses} miss`)
+      ? h('span', { class: 'num u-muted', style: { fontSize: 'var(--fs-caption)' } }, `${s.hits} hit · ${s.partials} partial · ${s.misses} miss`)
       : null,
     gradeSplitBar(s),
-    ungraded ? h('span', { class: 'u-dim', style: { fontSize: '11px' } }, `${ungraded} to grade`) : null,
+    ungraded ? h('span', { class: 'u-dim', style: { fontSize: 'var(--fs-caption)' } }, `${ungraded} to grade`) : null,
     resultReveal({
       revealed,
       forced: t.showResults,

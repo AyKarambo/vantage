@@ -39,23 +39,15 @@ export interface OverlayOpts {
    * `false` additionally suppresses Escape (default `true`). Pair with
    * `dismissOnBackdrop: false` for a genuinely mandatory choice; leave at the
    * default when Escape has a sensible fallback meaning (skipping the intro
-   * tour, say) even without `onDismiss` doing anything special.
+   * tour, say).
    */
   dismissOnEscape?: boolean;
-  /**
-   * Runs when the USER dismisses the overlay — Escape or a backdrop click —
-   * after it has closed. Not called for a programmatic `close()` (a Save or
-   * Cancel button), so a dialog that chains into another one can decide what
-   * "just walked away" should return to, without double-firing on its own
-   * buttons.
-   */
-  onDismiss?: () => void;
 }
 
 function mountOverlay(
   overlay: HTMLElement,
   panel: HTMLElement,
-  opts: Pick<OverlayOpts, 'onDismiss' | 'dismissOnBackdrop' | 'dismissOnEscape'> = {},
+  opts: Pick<OverlayOpts, 'dismissOnBackdrop' | 'dismissOnEscape'> = {},
 ): OverlayHandle {
   panel.setAttribute('role', 'dialog');
   panel.setAttribute('aria-modal', 'true');
@@ -75,15 +67,11 @@ function mountOverlay(
     // its own) should keep it.
     if (opener && document.activeElement === document.body) opener.focus();
   };
-  const dismiss = () => {
-    close();
-    opts.onDismiss?.();
-  };
   const onKey = (e: KeyboardEvent) => {
-    if (e.key === 'Escape' && opts.dismissOnEscape !== false) dismiss();
+    if (e.key === 'Escape' && opts.dismissOnEscape !== false) close();
   };
   overlay.addEventListener('click', (e) => {
-    if (e.target === overlay && opts.dismissOnBackdrop !== false) dismiss();
+    if (e.target === overlay && opts.dismissOnBackdrop !== false) close();
   });
   // Clicks inside the panel must not bubble to the backdrop handler.
   panel.addEventListener('click', (e) => e.stopPropagation());
@@ -112,7 +100,6 @@ export function openModal(
   const panel = h('div', { class: `modal-card${opts?.panelClass ? ' ' + opts.panelClass : ''}` });
   const overlay = h('div', { class: 'overlay overlay--center' }, panel);
   const handle = mountOverlay(overlay, panel, {
-    onDismiss: opts?.onDismiss,
     dismissOnBackdrop: opts?.dismissOnBackdrop,
     dismissOnEscape: opts?.dismissOnEscape,
   });

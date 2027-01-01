@@ -1,3 +1,4 @@
+import { shortDate } from './format';
 import type { ProAccess } from '../../src/shared/contract';
 import type { ViewId } from './store';
 
@@ -63,14 +64,13 @@ export function tierLabel(access: ProAccess, now: number): string {
 
 /** The Settings detail line under the tier: dates for pro/trial, the kept-data note for lapsed, what Pro adds for free. */
 export function tierDetail(access: ProAccess): string {
-  const date = (ms: number): string => new Date(ms).toLocaleDateString();
   switch (access.tier) {
     case 'pro':
-      if (access.until !== undefined) return `Renews/ends on ${date(access.until)}`;
-      if (access.graceEndsAt !== undefined) return `Works offline until ${date(access.graceEndsAt)} without a re-check`;
+      if (access.until !== undefined) return `Renews/ends on ${shortDate(access.until)}`;
+      if (access.graceEndsAt !== undefined) return `Works offline until ${shortDate(access.graceEndsAt)} without a re-check`;
       return 'Your subscription is active.';
     case 'trial':
-      return access.until !== undefined ? `Trial ends on ${date(access.until)}` : 'Your trial is active.';
+      return access.until !== undefined ? `Trial ends on ${shortDate(access.until)}` : 'Your trial is active.';
     case 'lapsed':
       return 'Your targets, grades and mental history are kept — renew to use them again.';
     default:

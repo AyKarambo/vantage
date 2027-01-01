@@ -4,7 +4,7 @@
  */
 import { h, applyStyle, type Child } from '../../dom';
 import type { CalendarDay } from '../../../../src/shared/contract';
-import { pct } from '../../format';
+import { pct, games, prettyDay } from '../../format';
 import { PALETTE, wrColor } from '../../theme';
 import { tooltipLayer } from '../../charts/tooltip';
 import { button } from './controls';
@@ -201,9 +201,9 @@ export function calendarHeatmap(days: CalendarDay[], onPick?: (date: string) => 
         opacity: d.games ? String(0.4 + Math.min(d.games, 6) / 6 * 0.6) : '1',
         ...(clickable ? { cursor: 'pointer' } : {}),
       },
-      ...(clickable ? { role: 'button', 'aria-label': `Show the games of ${d.date}`, on: { click: () => onPick!(d.date) } } : {}),
+      ...(clickable ? { role: 'button', 'aria-label': `Show the games of ${prettyDay(d.date)}`, on: { click: () => onPick!(d.date) } } : {}),
     });
-    tips.attach(cell, d.games ? `${d.date} · ${d.games}g · ${pct(d.winrate ?? 0)}` : `${d.date} · no games`);
+    tips.attach(cell, d.games ? `${prettyDay(d.date)} · ${games(d.games)} · ${pct(d.winrate ?? 0)}` : `${prettyDay(d.date)} · no games`);
     grid.append(cell);
   });
 

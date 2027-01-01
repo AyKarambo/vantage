@@ -23,6 +23,7 @@ export type ViewId =
   | 'players'
   | 'playerHistory'
   | 'targetDetail'
+  | 'accountDetail'
   | 'maps'
   | 'heroes'
   | 'focus'
@@ -38,7 +39,7 @@ export type ViewId =
 
 /** A Settings → General card the section rail can jump to and flash (W1). */
 export type SettingsSection =
-  | 'accounts' | 'quickLog' | 'coaching' | 'appBehavior' | 'appearance' | 'diagnostics' | 'dataStorage' | 'import' | 'pro' | 'developer';
+  | 'accounts' | 'quickLog' | 'coaching' | 'appBehavior' | 'appearance' | 'diagnostics' | 'dataStorage' | 'import' | 'pro' | 'masterData';
 
 /** Parameters for parameterized views (the match detail drill-down). */
 export interface ViewParams {
@@ -66,6 +67,8 @@ export interface ViewParams {
   playerName?: string;
   /** targetDetail: the improvement target to drill into. */
   targetId?: string;
+  /** accountDetail: the account (its label) to show. */
+  account?: string;
   /** Targets: open the builder pre-filled to edit this target (a detail page's Edit). */
   editTargetId?: string;
   /** Settings: scroll to and flash a General-tab card — the section rail, and
@@ -109,6 +112,7 @@ export const DETAIL_PARENT = {
   matchDetail: 'matches',
   playerHistory: 'players',
   targetDetail: 'targets',
+  accountDetail: 'settings',
 } as const satisfies Record<string, ViewId>;
 
 /**

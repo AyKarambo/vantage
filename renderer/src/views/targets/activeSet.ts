@@ -31,7 +31,7 @@ export function activeSetCard(ctx: ViewContext): HTMLElement | null {
     ? active.map((t) => readOnly
         ? readOnlyChip(t)
         : activeChip(t, now, ctx, () => refreshAfter(bridge.setTargetActive(t.id, false))))
-    : [h('span', { class: 'u-dim', style: { fontSize: '12px' } }, readOnly ? 'No active targets.' : 'No active targets — add one below to start grading.')];
+    : [h('span', { class: 'u-dim', style: { fontSize: 'var(--fs-body)' } }, readOnly ? 'No active targets.' : 'No active targets — add one below to start grading.')];
 
   const controls = readOnly ? null : h('div', { style: { display: 'flex', alignItems: 'center', gap: '10px', marginTop: '12px', flexWrap: 'wrap' } },
     inactive.length

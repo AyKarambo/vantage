@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import {
-  executionOf, executionByTarget, factorHeadline, factorTable, sittingExecution, sittingRecap, tiltByCheckInField, weakestDays,
+  executionOf, executionByTarget, factorCosts, factorTable, sittingExecution, sittingRecap, tiltByCheckInField, weakestDays,
   type FactorEntry, type FactorRow,
 } from '../src/core/practice';
 import { DEFAULT_COACHING } from '../src/core/coachingSettings';
@@ -52,14 +52,14 @@ const row = (t: FactorEntry[], f: string, level: string): FactorRow | undefined 
 // ---- execution ----------------------------------------------------------------
 
 describe('executionOf', () => {
-  it('scores hit = 1, partial = ½, missed = 0 (AC12)', () => {
+  it('counts full hits only, so it matches the rate on Targets', () => {
     const gs: GameRecord[] = [];
     for (let i = 0; i < 21; i++) gs.push(game(i, { grade: 'hit' }));
     for (let i = 0; i < 9; i++) gs.push(game(100 + i, { grade: 'partial' }));
     for (let i = 0; i < 12; i++) gs.push(game(200 + i, { grade: 'missed' }));
     const t = executionOf(gs, self);
     expect([t.hits, t.partials, t.misses, t.attempts]).toEqual([21, 9, 12, 42]);
-    expect(Math.round(t.score! * 100)).toBe(61);
+    expect(Math.round(t.score! * 100)).toBe(50);
   });
 
   it('ignores measured / unknown targets and reads null with nothing graded', () => {
@@ -75,7 +75,7 @@ describe('sittingExecution', () => {
       game(600, { grade: 'partial' }),
     ];
     const rows = sittingExecution(gs, ids(gs), self);
-    expect(rows.map((r) => r.score)).toEqual([0.5, 0.5]);
+    expect(rows.map((r) => r.score)).toEqual([0.5, 0]);
     expect([rows[0].wins, rows[0].losses]).toEqual([1, 1]);
   });
 });
@@ -111,23 +111,24 @@ describe('factorTable', () => {
   });
 });
 
-describe('factorHeadline', () => {
-  const r = (key: string, rated: number, avg: number): FactorRow =>
-    ({ key, games: rated, execution: null, attempts: 0, avgRating: avg, rated, winrate: 0.5, decided: rated });
+describe('factorCosts', () => {
+  const r = (key: string, decided: number, winrate: number) =>
+    ({ key, games: decided, execution: null, attempts: 0, avgRating: null, rated: 0, winrate, decided });
 
-  it('names the factor with the biggest gap between sampled levels (AC20)', () => {
-    const h = factorHeadline([
-      { key: 'sleep', source: 'checkIn', rows: [r('good', 14, 71), r('poor', 9, 49)] },
-      { key: 'ate', source: 'checkIn', rows: [r('yes', 20, 62), r('no', 10, 58)] },
+  it('ranks factors by the winrate gap between their worst and best level', () => {
+    const costs = factorCosts([
+      { key: 'sleep', source: 'checkIn', rows: [r('good', 20, 0.55), r('poor', 12, 0.45)] },
+      { key: 'energy', source: 'checkIn', rows: [r('sharp', 20, 0.6), r('ok', 15, 0.5), r('foggy', 10, 0.3)] },
     ]);
-    expect(h!.factor).toBe('sleep');
-    expect(h!.gap).toBe(22);
-    expect([h!.high.key, h!.low.key]).toEqual(['good', 'poor']);
+    expect(costs.map((c) => [c.factor, c.low.key, c.high.key])).toEqual([['energy', 'foggy', 'sharp'], ['sleep', 'poor', 'good']]);
+    expect(costs[0].gap).toBeCloseTo(0.3);
   });
 
-  it('never reads a level under the floor, nor a gap under 10 (AC19/AC20)', () => {
-    expect(factorHeadline([{ key: 'sleep', source: 'checkIn', rows: [r('good', 14, 71), r('poor', 4, 30)] }])).toBeNull();
-    expect(factorHeadline([{ key: 'ate', source: 'checkIn', rows: [r('yes', 20, 62), r('no', 10, 55)] }])).toBeNull();
+  it('ignores levels under 10 decided games, small gaps, and keeps three at most', () => {
+    expect(factorCosts([{ key: 'mood', source: 'checkIn', rows: [r('calm', 30, 0.6), r('tilted', 9, 0.1)] }])).toEqual([]);
+    expect(factorCosts([{ key: 'ate', source: 'checkIn', rows: [r('yes', 30, 0.52), r('no', 30, 0.5)] }])).toEqual([]);
+    const wide = (key: 'sleep' | 'energy' | 'mood' | 'ate') => ({ key, source: 'checkIn' as const, rows: [r('a', 10, 0.7), r('b', 10, 0.3)] });
+    expect(factorCosts([wide('sleep'), wide('energy'), wide('mood'), wide('ate')])).toHaveLength(3);
   });
 });
 
@@ -165,7 +166,7 @@ describe('sittingRecap', () => {
     const checkIns: SessionCheckIn[] = [{ at: T0 - 20 * MIN, mood: 'calm', sleep: 'ok' }];
     const r = sittingRecap(gs, checkIns, self)!;
     expect(r.games).toBe(3);
-    expect(r.execution.score).toBeCloseTo(2.5 / 3);
+    expect(r.execution.score).toBeCloseTo(2 / 3);
     expect(r.avgRating).toBe(68);
     expect([r.wins, r.losses]).toEqual([2, 1]);
     expect(r.checkIn?.sleep).toBe('ok');
@@ -218,7 +219,7 @@ describe('review fixes (#321)', () => {
   it('tallies execution per target', () => {
     const gs = [game(0, { grade: 'hit' }), game(12, { grade: 'partial' }), game(24, { grade: 'missed', target: 'b' })];
     const by = executionByTarget(gs, self);
-    expect(by.a.score).toBe(0.75);
+    expect(by.a.score).toBe(0.5);
     expect(by.b.score).toBe(0);
   });
 });

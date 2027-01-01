@@ -15,8 +15,6 @@ export { scatterChart } from './scatterChart';
 export type { ScatterPoint } from './scatterChart';
 export { horizontalBars } from './bars';
 export { sparkline } from './sparkline';
-export { donutChart } from './donutChart';
-export type { DonutSlice } from './donutChart';
 export { readinessChart, supercompensationSchematic } from './readinessChart';
 export { ratingChart } from './ratingChart';
 export type { RatingPoint } from './ratingChart';

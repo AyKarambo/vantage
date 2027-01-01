@@ -37,14 +37,14 @@ export function openDataLocationPrompt(onDone: () => void): void {
   const paint = (loc: DataLocation | null, error?: string): void => {
     render(body,
       h('div', { style: { padding: '22px 22px 8px' } },
-        h('div', { style: { fontFamily: 'var(--font-head)', fontSize: '17px', fontWeight: '600', marginBottom: '8px' } },
+        h('div', { style: { fontFamily: 'var(--font-head)', fontSize: 'var(--fs-heading)', fontWeight: '600', marginBottom: '8px' } },
           'Where should Vantage keep your data?'),
-        h('div', { style: { fontSize: '13.5px', lineHeight: '1.55', color: 'var(--text-2)' } },
+        h('div', { style: { fontSize: 'var(--fs-body)', lineHeight: '1.55', color: 'var(--text-2)' } },
           'Vantage stores your match history and targets in a single folder. By default ' +
           'that’s its app-data folder, shown below — or point it at a folder you manage, a good place ' +
           'for a cloud-synced backup. You can change this later in Settings.'),
         loc
-          ? h('div', { class: 'mono u-dim', style: { fontSize: '11px', wordBreak: 'break-all', marginTop: '10px' } }, loc.folder)
+          ? h('div', { class: 'mono u-dim', style: { fontSize: 'var(--fs-caption)', wordBreak: 'break-all', marginTop: '10px' } }, loc.folder)
           : h('div', { class: 'hint', style: { marginTop: '10px' } }, 'Loading…'),
         h('div', { class: 'hint', style: { marginTop: '10px' } }, SYNC_NOTE),
         error ? h('div', { style: { marginTop: '10px', color: 'var(--danger, #e5484d)' } }, `⚠ ${error}`) : null,

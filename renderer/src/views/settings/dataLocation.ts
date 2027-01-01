@@ -25,8 +25,8 @@ export function dataLocationCard(): HTMLElement {
   function paint(loc: DataLocation, message?: string): void {
     cachedLocation = loc;
     render(body,
-      h('div', { style: { fontSize: '12px', fontWeight: '600' } }, loc.isDefault ? 'Default location' : 'Custom folder'),
-      h('div', { class: 'mono u-dim', style: { fontSize: '11px', wordBreak: 'break-all' } }, loc.folder),
+      h('div', { style: { fontSize: 'var(--fs-body)', fontWeight: '600' } }, loc.isDefault ? 'Default location' : 'Custom folder'),
+      h('div', { class: 'mono u-dim', style: { fontSize: 'var(--fs-caption)', wordBreak: 'break-all' } }, loc.folder),
       message ? h('div', { class: 'hint' }, message) : null,
       h('div', { style: { marginTop: '2px', display: 'flex', gap: '8px' } },
         button('Show in Explorer', { variant: 'ghost', onClick: () => void bridge.revealDataFolder() }),
@@ -57,8 +57,8 @@ export function dataLocationCard(): HTMLElement {
    *  copy/delete of either side) or cancel (stay on the current folder). */
   function confirmAdopt(location: DataLocation, onCancel: () => void): void {
     openModal((close) => h('div', { class: 'stack', style: { gap: '14px', padding: '18px', width: '440px', maxWidth: '92vw' } },
-      h('div', { style: { fontSize: '15px', fontWeight: '600' } }, 'Folder already has Vantage data'),
-      h('div', { class: 'mono u-dim', style: { fontSize: '11px', wordBreak: 'break-all' } }, location.folder),
+      h('div', { style: { fontSize: 'var(--fs-heading)', fontWeight: '600' } }, 'Folder already has Vantage data'),
+      h('div', { class: 'mono u-dim', style: { fontSize: 'var(--fs-caption)', wordBreak: 'break-all' } }, location.folder),
       h('div', { class: 'hint' },
         'This folder already contains Vantage data. Adopting it switches to that data as-is — your ' +
         'current data stays intact in its old location, untouched. Nothing is copied or overwritten.'),

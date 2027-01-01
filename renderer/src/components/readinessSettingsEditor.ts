@@ -18,11 +18,11 @@ export function readinessSettingsEditor(ctx: ViewContext): HTMLElement {
     });
   };
 
-  return h('div', { class: 'stack', style: { gap: '10px', marginTop: '12px' } },
+  return h('div', { class: 'stack' },
     toggleRow({
       label: 'Readiness coach',
       on: r.enabled,
-      info: 'Tracks training load and gives a pre-session verdict and rest recommendations from your history and mental tracking.',
+      hint: 'Says before a session whether you’re fresh or need rest.',
       onChange: () => set({ enabled: !r.enabled }),
     }),
     // K3: disabled rather than removed when readiness itself is off — a
@@ -33,9 +33,7 @@ export function readinessSettingsEditor(ctx: ViewContext): HTMLElement {
       label: 'Launch reminder',
       on: r.launchToast,
       disabled: !r.enabled,
-      info: 'A one-time tray nudge at startup when you’re grinding into the hole. Off by default.',
-      // The one decision-relevant fact while it's greyed out (#339).
-      hint: r.enabled ? undefined : 'Needs the readiness coach on.',
+      hint: r.enabled ? 'One notification at startup when you should rest.' : 'Needs the readiness coach on.',
       onChange: () => set({ launchToast: !r.launchToast }),
     }),
   );

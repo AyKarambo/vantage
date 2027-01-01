@@ -5,6 +5,7 @@
  */
 import type { DashboardFilters, PlayerRelation } from '../../src/shared/contract';
 import { migrateLegacySeasonDays } from '../../src/core/season';
+import type { LiveTile } from './liveTiles';
 import type { WinrateScheme } from './winrateScheme';
 
 export interface HeroSortPref {
@@ -27,7 +28,7 @@ export interface FilterPresetPref {
 /** How a Matches-list field is displayed: not at all, inline in the meta line, or its own column. */
 export type MatchFieldMode = 'hidden' | 'inline' | 'column';
 
-/** The subset of `MatchRow` fields the "Customize view" control can toggle. */
+/** The subset of `MatchRow` fields the "Columns" control can toggle. */
 export type MatchColumnKey =
   | 'role' | 'heroes' | 'account' | 'srDelta' | 'rankAtStart' | 'duration' | 'finalScore'
   | 'performance' | 'measuredGrades' | 'flags' | 'party';
@@ -102,7 +103,7 @@ interface PrefsShape {
   /** Matches-list grouping (S4) — calendar day (default) or gap-based sitting. */
   matchGrouping: 'day' | 'sitting';
   /** Last open Trends tab. */
-  trendsTab: 'progress' | 'maps' | 'lineup' | 'patterns';
+  trendsTab: 'progress' | 'lineup' | 'patterns';
   /** Matches view option (issue #342): show results in training sittings, muted and secondary. Off by default. */
   trainingShowResults: boolean;
   /** How many "most played" heroes the Log Match hero picker shortlists (default 6, clamped 3-15). */
@@ -139,6 +140,10 @@ interface PrefsShape {
   pinnedLogFields: LogFieldKey[];
   /** Review's own pins — the fields that are a step of their own (falls back to {@link pinnedLogFields}). */
   pinnedReviewFields: LogFieldKey[];
+  /** Live's tiles from top to bottom. */
+  liveTileOrder: LiveTile[];
+  /** Live's tiles that are folded to their title. */
+  liveTilesFolded: LiveTile[];
 }
 
 const PREFIX = 'vantagePref.';

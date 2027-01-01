@@ -7,10 +7,10 @@ export {
 } from './sittings';
 export { focusOf, hasFocusChoice, practiceFocusOn, focusPreselection, focusPreselector, focusPreselectorDetailed, focusGamesSince } from './focus';
 export {
-  executionOf, executionByTarget, sittingExecution, factorTable, factorHeadline, weakestDays, sittingRecap, tiltByCheckInField,
-  FACTOR_LEVELS, FACTOR_LABELS, HEADLINE_MIN_GAP, WEAK_DAY_MIN_RATED,
+  executionOf, executionByTarget, sittingExecution, factorTable, weakestDays, sittingRecap, tiltByCheckInField,
+  FACTOR_LEVELS, FACTOR_LABELS, factorCosts, FACTOR_COST_MIN_GAMES, WEAK_DAY_MIN_RATED,
   type ExecutionTally, type SittingExecution, type FactorKey, type FactorRow, type FactorEntry,
-  type FactorHeadline, type WeakDay, type SittingRecap, type PracticeSummary,
+  type FactorCost, type WeakDay, type SittingRecap, type PracticeSummary,
 } from './analytics';
 export {
   DEFAULT_SESSION_MODE, normalizeSessionMode, effectiveSessionMode, stampSessionMode, isTrainingMatch,

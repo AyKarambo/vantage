@@ -22,6 +22,9 @@ export interface ChartTableColumn {
 
 export type ChartTableRow = Record<string, string | number | null | undefined>;
 
+/** Titles of the cards switched to their table — kept outside the card, since every background refresh rebuilds it. */
+const shownAsTable = new Set<string>();
+
 export function chartCard(
   opts: CardOpts & {
     title: string;
@@ -36,7 +39,7 @@ export function chartCard(
   },
   chart: Node,
 ): HTMLElement {
-  let asTable = false;
+  let asTable = shownAsTable.has(opts.title);
   const body = h('div');
   const toggleHost = h('span');
 
@@ -60,6 +63,7 @@ export function chartCard(
       title: asTable ? 'Back to the chart' : 'View this data as a table',
       onClick: () => {
         asTable = !asTable;
+        if (asTable) shownAsTable.add(opts.title); else shownAsTable.delete(opts.title);
         paint();
       },
     }));

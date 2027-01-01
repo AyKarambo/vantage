@@ -53,6 +53,15 @@ export interface ToggleRowOpts {
   onChange: (next: boolean) => void;
 }
 
+/** One setting: its label (and at most one short hint line) on the left, its control on the right. */
+export function settingRow(label: Node | string, control: Node, hint?: Node | string): HTMLElement {
+  return h('div', { class: 'setting-row' },
+    h('div', { class: 'setting-row-text' },
+      h('div', { class: 'setting-row-label' }, label),
+      hint ? h('div', { class: 'hint' }, hint) : null),
+    h('div', { class: 'setting-row-control' }, control));
+}
+
 /** Options for the bare {@link toggleSwitch} — no label/hint layout, just the control itself. */
 export interface ToggleSwitchOpts {
   on: boolean;
@@ -88,17 +97,14 @@ export function toggleSwitch(o: ToggleSwitchOpts): HTMLButtonElement {
  * for a genuine on/off app setting.
  */
 export function toggleRow(o: ToggleRowOpts): HTMLElement {
-  return h('div', { class: 'toggle-row' },
-    h('div', { class: 'toggle-row-main' },
-      h('span', { class: 'toggle-row-label' }, o.label,
-        o.info ? infoTip(o.info, { label: `About ${o.label}` }) : null),
-      // The label is a sibling, not inside the switch <button> itself, so the
-      // button has no text content of its own to derive an accessible name
-      // from — pass the same label through explicitly rather than leaving a
-      // screen reader with a bare "switch, off/on".
-      toggleSwitch({ on: o.on, disabled: o.disabled, ariaLabel: o.label, onChange: o.onChange }),
-    ),
-    o.hint ? h('div', { class: 'hint', style: { marginTop: '4px' } }, o.hint) : null,
+  return settingRow(
+    o.info ? h('span', null, o.label, infoTip(o.info, { label: `About ${o.label}` })) : o.label,
+    // The label is a sibling, not inside the switch <button> itself, so the
+    // button has no text content of its own to derive an accessible name
+    // from — pass the same label through explicitly rather than leaving a
+    // screen reader with a bare "switch, off/on".
+    toggleSwitch({ on: o.on, disabled: o.disabled, ariaLabel: o.label, onChange: o.onChange }),
+    o.hint,
   );
 }
 

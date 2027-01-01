@@ -1,4 +1,5 @@
 /** Self-rated performance (0–100) over time, with a rolling average overlay. */
+import { games, prettyDay, dayTicks } from '../../format';
 import { h } from '../../dom';
 import { PALETTE } from '../../theme';
 import { svgEl, svgRoot, svgText } from '../svg';
@@ -35,7 +36,7 @@ export function ratingChart(points: RatingPoint[], onSelect?: (label: string) =>
   for (const g of [0, 0.5, 1]) {
     const y = bot - g * plotH;
     s.appendChild(svgEl('line', { x1: padL, y1: y, x2: W - padR, y2: y, stroke: PALETTE.grid, 'stroke-dasharray': g === 0.5 ? '4 4' : '0' }));
-    s.appendChild(svgText(padL - 6, y + 4, String(Math.round(g * 100)), { anchor: 'end', mono: true }));
+    s.appendChild(svgText(padL - 6, y + 4, String(Math.round(g * 100)), { anchor: 'end' }));
   }
 
   const xAt = (i: number) => padL + (i / (points.length - 1)) * plotW;
@@ -59,7 +60,7 @@ export function ratingChart(points: RatingPoint[], onSelect?: (label: string) =>
     s.appendChild(svgEl('circle', { cx: xAt(i), cy: yAt(p.rating), r: 3, fill: PALETTE.accentBright }));
     const hit = svgEl('circle', { cx: xAt(i), cy: yAt(p.rating), r: hitR, fill: 'transparent', tabindex: 0 }); // K8
     hit.style.cursor = 'pointer';
-    tips.attach(hit, `${p.label} · rated ${Math.round(p.rating)} · ${p.games}g${onSelect ? ' · click to open' : ''}`);
+    tips.attach(hit, `${prettyDay(p.label)} · rated ${Math.round(p.rating)} · ${games(p.games)}${onSelect ? ' · click to open' : ''}`);
     if (onSelect) {
       hit.addEventListener('click', () => onSelect(p.label));
       hit.addEventListener('keydown', (e) => {
@@ -69,19 +70,11 @@ export function ratingChart(points: RatingPoint[], onSelect?: (label: string) =>
     s.appendChild(hit);
   });
 
-  // Year once at each boundary among the drawn ticks (C5) — a long history
-  // used to run an endless "MM-DD" strip with no year anywhere.
   const step = Math.ceil(points.length / 8);
   const last = points.length - 1;
-  let lastYear: string | null = null;
-  points.forEach((p, i) => {
-    const stepped = i % step === 0 && last - i >= step / 2;
-    if (!(stepped || i === last)) return;
-    const year = p.label.slice(0, 4);
-    const text = year !== lastYear ? p.label : p.label.slice(5);
-    lastYear = year;
-    s.appendChild(svgText(xAt(i), bot + 16, text, { size: 9 }));
-  });
+  const ticks = points.map((_, i) => i).filter((i) => i === last || (i % step === 0 && last - i >= step / 2));
+  const labels = dayTicks(ticks.map((i) => points[i].label));
+  ticks.forEach((i, n) => s.appendChild(svgText(xAt(i), bot + 16, labels[n], { size: 9 })));
   wrap.append(s, tips.tip);
   return wrap;
 }

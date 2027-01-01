@@ -36,5 +36,8 @@ describe('computeDashboard on demo data (AC26)', () => {
     expect(d.practice.weakestDays.length).toBeGreaterThan(0);
     expect(d.tiltBySleep.length).toBeGreaterThan(0);
     expect(d.reviewInbox.length).toBeGreaterThan(0);
+    // Targets and Mental read the same demo grades.
+    const self = d.targets.filter((t) => t.mode === 'self');
+    expect(self.reduce((n, t) => n + t.hits, 0)).toBe(d.practice.execution.hits);
   });
 });

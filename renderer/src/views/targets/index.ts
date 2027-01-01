@@ -1,6 +1,6 @@
 /**
  * Improvement Target — the flexible builder plus your tracked list. Rows stay
- * plain (name, status line, hit-rate, Active toggle) and click through to the
+ * plain (name, hit-rate, winrate effect, Active switch) and click through to the
  * target detail page, which carries the analytics and the Edit/Archive/Delete
  * lifecycle; the detail's Edit returns here via `editTargetId` to re-open the
  * builder pre-filled. The Target library card at the bottom lets a player
@@ -38,7 +38,7 @@ function readOnlyTargets(ctx: ViewContext): HTMLElement {
   const lapsed = !access.demo;
   const live = ctx.data.targets.filter((t) => !t.archivedAt);
   return h('div', { class: 'view view--narrow' },
-    viewHead('Targets', 'Self-rated by default, measurable if you want — pick per target'),
+    viewHead('Targets', 'What you are practising, and whether it wins you games'),
     lapsed
       ? card({ variant: 'raised' },
           h('div', null, 'Read-only — your Vantage Pro access ended. Your targets and their history are kept; renew to edit and grade them again.'),
@@ -103,7 +103,7 @@ export function targets(ctx: ViewContext): HTMLElement {
     // "Targets" (R8) — the nav item, the back-stack label and the list card
     // itself all already said this; the head alone still said "Improvement
     // Target" (singular), which nothing else on the screen agreed with.
-    viewHead('Targets', 'Self-rated by default, measurable if you want — pick per target', newTargetAction),
+    viewHead('Targets', 'What you are practising, and whether it wins you games', newTargetAction),
     noTargets
       ? [builder.el, activeSetCard(ctx), emptyStateCard]
       : [activeSetCard(ctx), libraryCard(ctx), builder.el],

@@ -16,7 +16,6 @@ import { openModal } from '../components/overlay';
 import { discardGuard } from '../components/discardGuard';
 import { enableRovingGroups } from '../components/rovingFocus';
 import { maybeConfirmPlacementRank } from '../app/placementComplete';
-import { openManageRanks } from './settings/accounts';
 import { srEntryMode } from '../../../src/core/placements';
 import { GRADES, targetGradeRow, bindTargetGradeKeys, mentalFlagChips, commsToneSwitch } from '../components/reviewControls';
 import { resultChooser, bindResultKeys, bindSaveKeys } from '../components/resultChooser';
@@ -152,10 +151,10 @@ function dayStrip(ctx: ViewContext, matches: MatchRow[], matchId: string): HTMLE
         }, RESULT_LETTER[m.result]);
       }),
     ),
-    h('div', { class: 'mono u-dim', style: { fontSize: '11px' } },
+    h('div', { class: 'num u-dim', style: { fontSize: 'var(--fs-caption)' } },
       `Game ${gameNumber} of ${chronological.length} · ${prettyDay(group.label)} · ${wl}`),
     idx >= 0
-      ? h('div', { class: 'mono u-dim', style: { fontSize: '11px', opacity: '0.7' } },
+      ? h('div', { class: 'num u-dim', style: { fontSize: 'var(--fs-caption)', opacity: '0.7' } },
           `${idx + 1} / ${matches.length}${loaded ? ' loaded' : ''}`)
       : null,
   );
@@ -247,6 +246,7 @@ function header(d: MatchDetail, ctx: ViewContext): HTMLElement {
         // slowed down the common case.
         button('Delete match', {
           variant: 'ghost',
+          class: 'detail-delete',
           title: `Remove your ${d.map} ${d.result.toLowerCase()} from your history — you can undo it from the message that follows`,
           onClick: () => {
             void deleteMatch(d, () => {}).then((deleted) => {
@@ -260,7 +260,7 @@ function header(d: MatchDetail, ctx: ViewContext): HTMLElement {
       ),
     ),
     h('div', { class: 'detail-head-side' },
-      d.finalScore ? statBox(h('span', { class: 'mono' }, d.finalScore), 'Round score') : null,
+      d.finalScore ? statBox(h('span', { class: 'num' }, d.finalScore), 'Round score') : null,
       // Duration is the match clock (round time, as the game counts it); Played
       // is the time the player could actually fight — the per-10 divisor.
       d.durationMinutes != null ? statBox(formatPlayedTime(d.durationMinutes), 'Duration') : null,
@@ -304,7 +304,7 @@ function heroPillLink(name: string, ctx: ViewContext): HTMLElement {
  * the quick-log self-report (`d.mental`) overlaid key-by-key with the saved
  * Review flags (`d.review.flags`), the same seed the match editor builds —
  * so flags graded only on the Review screen show up too. Null when nothing
- * is flagged. Rendered read-only in the Grades card.
+ * is flagged. Rendered once, in the match header.
  */
 function mentalFlags(d: MatchDetail): HTMLElement | null {
   const m: MatchMental = { ...(d.mental ?? {}), ...(d.review?.flags ?? {}) };
@@ -380,7 +380,7 @@ function heroStatBox(value: string, key: keyof UsualPer10, actual: number | unde
     h('div', { class: 'stat-box-label' }, meta.label),
     rounded == null
       ? null
-      : h('div', { class: `mono stat-box-delta ${state}` }, `vs usual ${signedFmt(rounded, meta.compact)}`),
+      : h('div', { class: `num stat-box-delta ${state}` }, `vs usual ${signedFmt(rounded, meta.compact)}`),
   );
 }
 
@@ -527,8 +527,8 @@ function competitiveSection(
         // direct path to the real thing.
         ? button('Set your rank…', {
             variant: 'soft',
-            title: 'Open Manage ranks for this account',
-            onClick: () => { ctx.navigate('settings'); openManageRanks(account, () => ctx.refresh()); },
+            title: 'Open this account’s ranks',
+            onClick: () => ctx.navigate('accountDetail', { account }),
           })
         : parts?.shield
           // Protected = a negative carry; a clamped division bar labelled "-19%"
@@ -542,13 +542,13 @@ function competitiveSection(
       // (typed or back-computed), regardless of whether a rank anchor exists.
       srDelta != null
         ? h('span', {
-            class: 'mono',
-            style: { fontSize: '12px', color: srDelta >= 0 ? 'var(--win-text)' : 'var(--loss-text)' },
+            class: 'num',
+            style: { fontSize: 'var(--fs-body)', color: srDelta >= 0 ? 'var(--win-text)' : 'var(--loss-text)' },
           }, `${signed(Math.round(srDelta))}% this match`)
         : (!isEstimate && c.delta != null)
           ? h('span', {
-              class: 'mono',
-              style: { fontSize: '12px', color: c.delta >= 0 ? 'var(--win-text)' : 'var(--loss-text)' },
+              class: 'num',
+              style: { fontSize: 'var(--fs-body)', color: c.delta >= 0 ? 'var(--win-text)' : 'var(--loss-text)' },
             }, `${signed(Math.round(c.delta))}% over the range`)
           : null,
     ),
@@ -595,7 +595,7 @@ function gradesSection(d: MatchDetail, ctx: ViewContext): HTMLElement | null {
       })
     : null;
   // A training match (issue #342) is read by how well its targets were
-  // executed — Hit 1 / Partial ½ / Miss 0 over its self-rated grades — not by
+  // executed — the share of full hits over its self-rated grades — not by
   // the result, so that score leads, above the self-rating.
   const selfIds = new Set(ctx.data.targets.filter((t) => t.mode !== 'measured').map((t) => t.id));
   const execution = d.sessionMode === 'training'
@@ -604,15 +604,13 @@ function gradesSection(d: MatchDetail, ctx: ViewContext): HTMLElement | null {
   const exec = execution != null
     ? statBar({ label: 'Execution', frac: execution, valueText: pct(execution), color: wrHsl(execution) })
     : null;
-  const flags = mentalFlags(d);
-  if (!rows.length && !perf && !flags && !exec) return null;
+  if (!rows.length && !perf && !exec) return null;
   return card(
     { title: 'Grades', sub: 'measured targets auto-graded from stats · self targets your manual read (✎ Edit match)' },
     h('div', { class: 'stack', style: { gap: '12px' } },
       rows.length ? h('div', { class: 'stack', style: { gap: '11px' } }, ...rows) : null,
       exec,
       perf,
-      flags,
     ),
   );
 }
@@ -624,8 +622,8 @@ function gradeRow(t: TargetSummary, grade: TargetGrade): HTMLElement {
   if (spec) applyStyle(gradePill, { background: spec.bg, color: spec.fg });
   return h('div', { class: 'review-target' },
     h('div', { class: 'row-main', style: { minWidth: '0' } },
-      h('div', { style: { fontSize: '13px' } }, t.name),
-      h('div', { class: 'mono u-dim', style: { fontSize: '11px', marginTop: '2px' } }, t.rule),
+      h('div', { style: { fontSize: 'var(--fs-body)' } }, t.name),
+      h('div', { class: 'num u-dim', style: { fontSize: 'var(--fs-caption)', marginTop: '2px' } }, t.rule),
     ),
     gradePill,
   );
@@ -1013,7 +1011,7 @@ function buildMatchEditor(
       );
       if (srMode === 'set-current') {
         render(srHost, toggleRow,
-          field(optionalLabel('Rank after this match', '— negative % means in rank protection'), rankEntry({
+          field(optionalLabel('Rank after this match'), rankEntry({
             account: state.account,
             role: state.role,
             timestamp: d.timestamp,
@@ -1190,7 +1188,7 @@ function buildMatchEditor(
     const root = h('div', { tabindex: '-1', style: { outline: 'none' } },
       dialogHeader({
         title: 'Edit match',
-        extra: [accountSelect, h('span', { class: 'u-muted', style: { fontSize: '12px' } }, `${d.map} · ${roleLabel(d.role)}`)],
+        extra: [accountSelect, h('span', { class: 'u-muted', style: { fontSize: 'var(--fs-body)' } }, `${d.map} · ${roleLabel(d.role)}`)],
         badge: timeBadgeHost,
         onClose: () => requestClose(),
       }),
@@ -1276,7 +1274,7 @@ function splitCell(wl: { wins: number; losses: number }, known: number): HTMLEle
     cell.title = 'The game feed never reported both teams for these games.';
     return cell;
   }
-  return h('td', { class: 'mono' }, `${wl.wins}W ${wl.losses}L`);
+  return h('td', { class: 'num' }, `${wl.wins}W ${wl.losses}L`);
 }
 
 /** "usually Widowmaker (4 of 6)" — the most actionable pre-match fact stored history can offer, now counted instead of thrown away (S7). */
@@ -1311,9 +1309,9 @@ function encounterRow(p: PlayerEncounter, ctx: ViewContext): HTMLElement {
       }),
     ),
     theirsCell(p),
-    h('td', { class: 'mono' }, String(p.encounters)),
+    h('td', { class: 'num' }, String(p.encounters)),
     splitCell(p.sameTeam, p.relationKnown),
     splitCell(p.enemyTeam, p.relationKnown),
-    h('td', { class: 'u-dim mono' }, relTime(p.lastSeen)),
+    h('td', { class: 'u-dim num' }, relTime(p.lastSeen)),
   );
 }

@@ -39,7 +39,7 @@ export function scopeBadge(t: Pick<TargetSummary, 'roleScope' | 'heroScope' | 'm
   if (!label) return null;
   return h('span', {
     class: 'scope-badge u-dim',
-    style: { display: 'inline-flex', alignItems: 'center', gap: '4px', fontSize: '11px', whiteSpace: 'nowrap' },
+    style: { display: 'inline-flex', alignItems: 'center', gap: '4px', fontSize: 'var(--fs-caption)', whiteSpace: 'nowrap' },
     title: `Scoped to ${label}`,
   },
     t.roleScope ? roleIcon(t.roleScope, { size: 12 }) : null,
@@ -59,11 +59,11 @@ export function winSplit(label: string, frac: number, decided: number, barColor:
   const fill = decided ? h('div', { class: 'track-fill', style: { width: `${Math.round(frac * 100)}%`, background: barColor } }) : null;
   const text = decided ? `${pct(frac)} · ${decided} game${decided === 1 ? '' : 's'}` : '— · no games yet';
   return h('div', { style: { display: 'flex', alignItems: 'center', gap: '10px', marginTop: '6px' } },
-    h('span', { style: { fontSize: '11px', color: 'var(--muted-2)', width: '82px', flex: '0 0 auto' } }, label),
+    h('span', { style: { fontSize: 'var(--fs-caption)', color: 'var(--muted-2)', width: '82px', flex: '0 0 auto' } }, label),
     h('div', { class: 'track track--slim' }, fill),
     h('span', {
-      class: decided ? 'mono' : 'mono u-dim',
-      style: { fontSize: '11px', color: decided ? textColor : undefined, textAlign: 'right', flex: '0 0 auto', whiteSpace: 'nowrap' },
+      class: decided ? 'num' : 'num u-dim',
+      style: { fontSize: 'var(--fs-caption)', color: decided ? textColor : undefined, textAlign: 'right', flex: '0 0 auto', whiteSpace: 'nowrap' },
     }, text),
   );
 }

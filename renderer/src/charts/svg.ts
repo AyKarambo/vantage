@@ -25,13 +25,12 @@ export function svgRoot(w: number, h: number): SVGSVGElement {
   return s;
 }
 
-/** Formatting knobs for {@link svgText}; `mono` switches to the monospace stat font. */
+/** Formatting knobs for {@link svgText}. */
 export interface TextOpts {
   anchor?: 'start' | 'middle' | 'end';
   fill?: string;
   size?: number;
   weight?: number;
-  mono?: boolean;
   /** Stylesheet class — lets a chart restyle its text (colour, tracking) from CSS tokens instead of literals. */
   class?: string;
 }
@@ -46,7 +45,6 @@ export function svgText(x: number, y: number, str: string, opts: TextOpts = {}):
     'font-size': opts.size ?? 10,
   });
   if (opts.weight) t.setAttribute('font-weight', String(opts.weight));
-  if (opts.mono) t.setAttribute('font-family', "'Geist Mono', monospace");
   if (opts.class) t.setAttribute('class', opts.class);
   t.textContent = str;
   return t;

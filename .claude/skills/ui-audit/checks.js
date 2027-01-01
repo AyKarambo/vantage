@@ -21,6 +21,7 @@
   const shown = (el) => {
     const r = el.getBoundingClientRect();
     if (r.width <= 2 || r.height <= 2) return false; // also skips .sr-only (1×1 clip)
+    if (!el.checkVisibility()) return false; // inside a closed <details>, which still reports a box
     const cs = style(el);
     return cs.visibility !== 'hidden' && cs.display !== 'none' && Number(cs.opacity) > 0.05;
   };
@@ -94,7 +95,7 @@
     // A greyed-out button must say why (UX board 10): a tooltip, or a hint
     // right next to it. "Loading…" labels explain themselves.
     if (el.matches('button') && (el.disabled || el.getAttribute('aria-disabled') === 'true') && !el.title && !el.textContent.includes('…')) {
-      const box = el.closest('.toggle-row, .field, .log-save-wrap') ?? el.parentElement;
+      const box = el.closest('.setting-row, .field, .log-save-wrap') ?? el.parentElement;
       const nearHint = box && [...box.querySelectorAll('.hint, .log-save-note, [aria-live]')].some((n) => n.textContent.trim());
       if (!nearHint) add('disabled-no-reason', el, 'greyed out with no tooltip or hint saying why');
     }

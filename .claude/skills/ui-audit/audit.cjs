@@ -9,6 +9,7 @@
 //      AUDIT_VIEWS="overview,maps" to limit screens, AUDIT_SHOTS=0 to skip PNGs,
 //      AUDIT_INTERACT=1 to also click through every safe control on every
 //      screen (see interactScreen) — slow; use one size, e.g. 1440x760@1.
+//      AUDIT_QUERY="pro=pro" opens the preview with that query.
 //
 // Output: <outDir>/report.json (all findings) + <outDir>/<size>/<state>.png
 'use strict';
@@ -87,10 +88,19 @@ async function closeOverlays(win) {
 }
 
 /** Every state to audit: each nav view, each of its head tabs, plus key overlays. */
-const NAV_SEL = '.sidebar-nav .nav-item, .sidebar-foot .nav-foot-item';
+const NAV_SEL = '.sidebar-nav .nav-item';
+const MENU_BTN = `document.querySelector('.sidebar-more').click()`;
 async function states(win) {
   const navs = await js(win, `[...document.querySelectorAll('${NAV_SEL}')].map(n => (n.querySelector('.nav-label') ?? n).textContent.trim())`);
-  return navs.map((name, i) => ({ name: name.toLowerCase(), go: `document.querySelectorAll('${NAV_SEL}')[${i}].click()` }));
+  // Settings, Help, Logs and About sit in the menu at the bottom of the sidebar.
+  await js(win, `${MENU_BTN}; true`);
+  const more = await js(win, `[...document.querySelectorAll('.more-menu-item .acct-menu-name')].map(n => n.textContent.trim())`);
+  await closeOverlays(win);
+  await js(win, `document.querySelector('.popover-backdrop')?.click(); true`);
+  return [
+    ...navs.map((name, i) => ({ name: name.toLowerCase(), go: `document.querySelectorAll('${NAV_SEL}')[${i}].click()` })),
+    ...more.map((name, i) => ({ name: name.toLowerCase(), go: `${MENU_BTN}; document.querySelectorAll('.more-menu-item')[${i}].click()` })),
+  ];
 }
 
 /** The screens behind one sidebar entry: each section tab (Improve › Focus …), or the entry itself. */
@@ -155,6 +165,12 @@ async function auditState(win, size, name) {
  *   new-<kind>           a layout fault (checks.js) that wasn't there before
  *   overlay-stuck        an opened dialog / panel / popover ignored Escape
  *   js-error             a console error during the click
+ *   click-lost           the click worked, then a background refresh undid it —
+ *                        the "I have to click everything twice" bug
+ *   not-checked          a control seen at first that could not be clicked — a gap
+ *                        in this run, not a fault in the app
+ *   click-swallowed      a refresh landing between press and release replaced
+ *                        the pressed control, so the browser drops the click
  * Destructive or outward controls (delete, reset, import, subscription …) are
  * skipped by label. Navigating away is fine and not reported.
  */
@@ -162,6 +178,55 @@ const SKIP_LABEL = /delete|remove|forget|skip|reset|cancel|clear|sign|subscri|re
 const CONTROLS = `[...document.querySelectorAll('.content .view button, .content .view [role=tab]')]
   .filter((b) => { const r = b.getBoundingClientRect(); return r.width > 2 && r.height > 2 && !b.disabled && !b.closest('.section-tabs, .settings-rail, [inert]') && getComputedStyle(b).visibility !== 'hidden'; })`;
 const OVERLAY_SEL = '.overlay, .popover-backdrop, .modal-card, .drawer-panel, .palette';
+
+/** The control with this label signature, as interactScreen picks it. */
+const findControl = (sig) => `${CONTROLS}.find((b) => (b.className + '|' + b.textContent.trim().replace(/\\s+/g, ' ')).slice(0, 120) === ${JSON.stringify(sig)})`;
+
+/** What the user has set on the screen: every control's label with its on/off state, every field's value. */
+const CHOICES = `[...document.querySelectorAll('.content .view :is(button, [role=tab], [role=switch], input, select, textarea)')]
+  .map((e) => {
+    const on = /\\bis-(on|active|open)\\b/.test(e.className) || ['aria-pressed', 'aria-checked', 'aria-selected', 'aria-expanded'].some((a) => e.getAttribute(a) === 'true');
+    const label = (e.tagName === 'BUTTON' ? e.textContent : e.getAttribute('aria-label') ?? '').trim().replace(/\\s+/g, ' ').slice(0, 60);
+    const value = e.type === 'checkbox' || e.type === 'radio' ? String(e.checked) : e.tagName === 'BUTTON' ? '' : e.value ?? '';
+    return label + (on ? ' [on]' : '') + (value ? ' = ' + value : '');
+  })`;
+
+/** What alt-tabbing back into the app does: window focus refetches the data and re-renders the screen. */
+const REFRESH = `window.dispatchEvent(new Event('focus'))`;
+
+/** Refresh and wait until the screen was really rebuilt (a new .view) — false if it wasn't within 2 s. */
+const refreshed = (win) => js(win, `(async () => {
+  const old = document.querySelector('.content .view');
+  ${REFRESH};
+  for (let i = 0; i < 40 && document.querySelector('.content .view') === old; i++) await new Promise((r) => setTimeout(r, 50));
+  return document.querySelector('.content .view') !== old;
+})()`);
+
+/** One click must be enough: a refresh right after it, or in the middle of it, may not cost the user the click. */
+async function clickSurvives(win, sig, label, add) {
+  const chosen = await js(win, CHOICES);
+  if (!(await refreshed(win))) {
+    add('click-lost', label, 'could not check: the background refresh never re-rendered the screen');
+    return false;
+  }
+  await settle(win);
+  const kept = await js(win, CHOICES);
+  const at = chosen.findIndex((c, i) => c !== kept[i]);
+  const lost = at >= 0 || kept.length !== chosen.length;
+  if (lost) add('click-lost', label, `a background refresh turned "${chosen[at] ?? '(nothing)'}" into "${kept[at] ?? '(gone)'}"`);
+  const held = await js(win, `(async () => {
+    const el = ${findControl(sig)};
+    if (!el) return true; // the click relabelled or removed it
+    el.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true }));
+    ${REFRESH};
+    await new Promise((r) => setTimeout(r, 400));
+    const connected = el.isConnected;
+    window.dispatchEvent(new PointerEvent('pointerup', { bubbles: true }));
+    return connected;
+  })()`);
+  if (!held) add('click-swallowed', label, 'a background refresh replaced the control while it was pressed');
+  return !lost && held;
+}
 
 async function interactScreen(win, size, entry, s, errors) {
   const restoreNav = async () => {
@@ -171,7 +236,7 @@ async function interactScreen(win, size, entry, s, errors) {
     if (s.go) { await js(win, `${s.go}; true`); await settle(win); }
   };
   const prefs = await js(win, `JSON.stringify(Object.entries(localStorage).filter(([k]) => k.startsWith('vantagePref.') && k !== 'vantagePref.view'))`);
-  const putPrefsBack = `(() => { for (const [k, v] of JSON.parse(${JSON.stringify(prefs)})) localStorage.setItem(k, v); return true; })()`;
+  const putPrefsBack = `(() => { for (const k of Object.keys(localStorage)) if (k.startsWith('vantagePref.') && k !== 'vantagePref.view') localStorage.removeItem(k); for (const [k, v] of JSON.parse(${JSON.stringify(prefs)})) localStorage.setItem(k, v); return true; })()`;
   const sigs = await js(win, `${CONTROLS}.map((b) => (b.className + '|' + b.textContent.trim().replace(/\\s+/g, ' ')).slice(0, 120))`);
   const unique = [...new Set(sigs)].filter((sig) => !SKIP_LABEL.test(sig.split('|')[1] ?? '')).slice(0, 40);
   const baseline = new Set((await js(win, CHECKS)).map((f) => f.kind + '|' + f.el));
@@ -180,9 +245,10 @@ async function interactScreen(win, size, entry, s, errors) {
   for (const sig of unique) {
     await js(win, putPrefsBack);
     await restoreNav();
+    await refreshed(win); // redraw from the prefs just put back
     const label = sig.split('|')[1] || sig.split('|')[0];
-    const before = await js(win, `(() => {
-      const el = ${CONTROLS}.find((b) => (b.className + '|' + b.textContent.trim().replace(/\\s+/g, ' ')).slice(0, 120) === ${JSON.stringify(sig)});
+    const locate = () => js(win, `(() => {
+      const el = ${findControl(sig)};
       if (!el) return null;
       el.scrollIntoView({ block: 'center' });
       const r = el.getBoundingClientRect();
@@ -190,7 +256,17 @@ async function interactScreen(win, size, entry, s, errors) {
       return { x: r.x + r.width / 2, y: r.y + r.height / 2, top: r.top, left: r.left, cls: el.className,
         scroll: document.querySelector('.content')?.scrollTop ?? 0, title: document.querySelector('.view-title')?.textContent ?? '' };
     })()`);
-    if (!before) continue;
+    let before = await locate();
+    if (!before) {
+      // An earlier click moved the screen to another of its tabs, and the app
+      // remembers that in memory — only a reload brings the control back.
+      await js(win, `${putPrefsBack}; location.reload(); true`);
+      await wait(300);
+      await waitReady(win);
+      await restoreNav();
+      before = await locate();
+    }
+    if (!before) { add('not-checked', label, 'the control was gone when its turn came, even after a reload'); continue; }
     errors.length = 0;
     await js(win, `window.__vt.click(); true`);
     await settle(win);
@@ -235,6 +311,7 @@ async function interactScreen(win, size, entry, s, errors) {
     }
     const fresh = (await js(win, CHECKS)).filter((f) => !baseline.has(f.kind + '|' + f.el) && !['tiny-text', 'small-target', 'icon-without-label'].includes(f.kind));
     for (const f of fresh) { add(`new-${f.kind}`, label, `${f.el} — ${f.detail}`); problems.push(1); }
+    if (!(await clickSurvives(win, sig, label, add))) problems.push(1);
     if (SHOTS && problems.length) await shot(win, size, `${s.name}--click-${slug(label).slice(0, 40)}`);
   }
   await js(win, putPrefsBack);
@@ -350,7 +427,7 @@ ${body}`);
     x: -30000, y: -30000, width: 1300, height: 840, show: false, useContentSize: true,
     focusable: false, skipTaskbar: true, backgroundColor: '#0b0b0f', webPreferences: { backgroundThrottling: false },
   });
-  await win.loadURL(`http://127.0.0.1:${PORT}/preview/preview.html`);
+  await win.loadURL(`http://127.0.0.1:${PORT}/preview/preview.html${process.env.AUDIT_QUERY ? `?${process.env.AUDIT_QUERY}` : ''}`);
   await waitReady(win);
   win.__errors = [];
   win.webContents.on('console-message', (e, level, message) => { const lv = e.level ?? level; const msg = e.message ?? message; if (lv === 'error' || lv === 3) win.__errors.push(String(msg).slice(0, 200)); });

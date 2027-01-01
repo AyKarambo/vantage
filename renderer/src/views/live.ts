@@ -1,10 +1,11 @@
 /**
  * Live — the match you are in right now.
  *
- * Three parts: the live scoreboard (the same component the stored match detail
- * uses, fed from the GEP roster as it ticks), per-team kills, damage and healing
- * summed off that roster plus a kill-feed strip, and the players on this roster
- * you have met before, split into your record WITH them and AGAINST them.
+ * Tiles the player arranges (`liveTiles.ts`): per-team kills, damage and healing
+ * summed off the GEP roster, the live scoreboard (the same component the stored
+ * match detail uses, fed as it ticks), a briefing, the players on this roster you
+ * have met before, split into your record WITH them and AGAINST them, and the
+ * kill feed.
  *
  * ## No score, and why
  *
@@ -21,18 +22,20 @@
  * reads 1–0 instead — and, flipped to kills, higher is better on every line.
  */
 import { h, render } from '../dom';
-import type { DashboardData, LiveMatchPayload, PlayerRecord, TargetSummary } from '../../../src/shared/contract';
+import type { LiveMatchPayload, PlayerRecord, TargetSummary } from '../../../src/shared/contract';
 import { dayPartAt, decided } from '../../../src/core/analytics';
 import { clockElapsedMs, liveTrueDamage, liveTeamKills } from '../../../src/core/liveMatch';
 import { bridge } from '../bridge';
 import { getLiveMatch, subscribeLiveMatch } from '../liveMatch';
 import { getGepStatus, subscribeGepStatus } from '../gepStatus';
+import { captureFocus } from '../focusMemory';
+import { LIVE_TILE_LABELS, isLiveTileFolded, liveTileOrder, setLiveTileFolded, setLiveTileOrder, type LiveTile } from '../liveTiles';
 import { scoreboard } from '../components/scoreboard';
+import { makeSortable, sortGrip } from '../components/sortable';
 import { button, card, emptyState, pill, resultPill, segmented } from '../components/primitives';
 import { inlineLink } from '../components/inlineLink';
-import { clockText, fmt, games, matchClock, net, pct, relTime, roleLabel, RELATION_LABEL } from '../format';
+import { clockText, fmt, matchClock, pct, relTime, roleLabel, RELATION_LABEL } from '../format';
 import { wrColor } from '../theme';
-import { readinessCard } from './overview';
 import { stopRuleLine } from '../components/stopRuleLine';
 import { checkInPrompt } from '../components/checkInPrompt';
 import { viewHead, type ViewContext } from './view';
@@ -93,7 +96,7 @@ export function live(ctx: ViewContext): HTMLElement {
     }).catch(() => { recordsLoading = false; });
   };
 
-  // Cached from Settings (S5) so the "Hide" link's effect and the off-state
+  // Cached from Settings (S5) so the off switch's effect and the off-state
   // hint under the tally don't need `appSettings` threaded through the whole
   // live payload for one flag. Optimistic-true until the real value loads —
   // the tally/feed cards themselves already degrade honestly from `p.totals`.
@@ -124,7 +127,10 @@ export function live(ctx: ViewContext): HTMLElement {
   function paint(): void {
     if (pressed) { pendingPaint = true; return; }
     const payload = getLiveMatch();
-    render(host, ...sections(payload, records, recordsLoading, killFeedEnabled, setKillFeed, roundPick, pickRound, ctx));
+    const focus = captureFocus(host);
+    render(host, ...sections(payload, records, recordsLoading, killFeedEnabled, setKillFeed, roundPick, pickRound, ctx, paint));
+    // A repaint a second must not take the keyboard away from the control it is on.
+    focus.restore();
   }
 
   const unsubscribe = subscribeLiveMatch((payload) => {
@@ -166,6 +172,7 @@ function sections(
   roundPick: RoundPick,
   pickRound: (pick: RoundPick) => void,
   ctx: ViewContext,
+  repaint: () => void,
 ): Node[] {
   if (!p?.live) {
     // A very-recently-ended match gets its own card with a direct link to
@@ -178,46 +185,81 @@ function sections(
       : null;
     return [
       viewHead('Live', idleSubtitle(p)),
-      justFinished ?? idleCard(p),
-      ...preQueueCards(ctx),
-    ];
+      justFinished,
+      beforeYouQueueCard(ctx),
+    ].filter((n): n is HTMLElement => n != null);
   }
   // The scoreboard and team totals follow the round picker; the briefing and
-  // known-players cards only need who is playing, so keep `p`.
+  // known-players tiles only need who is playing, so keep `p`.
   const current = p.rounds[p.rounds.length - 1];
   const round = roundPick === 'current' ? current : roundPick === 'match' ? undefined
     // A picked round from an earlier match isn't on this board: show the current one.
     : (p.rounds.find((r) => r.number === roundPick) ?? current);
   const shown = round ? { ...p, roster: round.roster, totals: round.totals } : p;
+  const suffix = round ? ` · round ${round.number}` : '';
+  const tiles: Record<LiveTile, Tile | null> = {
+    totals: totalsTile(shown, suffix, killFeedEnabled, setKillFeed),
+    scoreboard: {
+      suffix,
+      controls: segmented({
+        // The last round is "current": picking it follows the next round too.
+        options: [
+          { value: 'match', label: 'Whole match' },
+          ...p.rounds.map((r) => ({ value: r === current ? 'current' : String(r.number), label: String(r.number) })),
+        ],
+        value: !round ? 'match' : round === current ? 'current' : String(round.number),
+        onChange: (v) => pickRound(v === 'match' || v === 'current' ? v : Number(v)),
+      }),
+      body: [
+        roundPick !== 'match' && !current
+          ? h('div', { class: 'hint', style: { marginBottom: '8px' } },
+              'Per-round numbers start with the next round — showing the whole match until then.')
+          : null,
+        shown.roster.length
+          ? scoreboard(shown.roster, (name) => ctx.navigate('playerHistory', { playerName: name }))
+          : h('div', { class: 'hint' }, 'Waiting for the game to report the scoreboard…'),
+      ],
+    },
+    briefing: briefingTile(p, ctx),
+    players: { body: [knownPlayers(p, records, recordsLoading, ctx)] },
+    feed: p.feed.length ? feedTile(p, setKillFeed) : null,
+  };
+  const host = h('div', null, ...liveTileOrder().map((key) => {
+    const t = tiles[key];
+    return t ? tileCard(key, t, repaint) : null;
+  }));
+  makeSortable(host, (keys) => setLiveTileOrder(keys as LiveTile[]));
   return [
     viewHead('Live', liveSubtitle(p)),
     getGepStatus()?.state === 'stale' ? staleCard(ctx) : null,
-    briefingCard(p, ctx),
-    tallyCard(shown, killFeedEnabled, setKillFeed),
-    card({ variant: 'raised' },
-      h('div', { style: { display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '8px' } },
-        h('div', { class: 'review-section-label' }, round ? `Scoreboard · round ${round.number}` : 'Scoreboard'),
-        segmented({
-          // The last round is "current": picking it follows the next round too.
-          options: [
-            { value: 'match', label: 'Whole match' },
-            ...p.rounds.map((r) => ({ value: r === current ? 'current' : String(r.number), label: String(r.number) })),
-          ],
-          value: !round ? 'match' : round === current ? 'current' : String(round.number),
-          onChange: (v) => pickRound(v === 'match' || v === 'current' ? v : Number(v)),
-        }),
-      ),
-      roundPick !== 'match' && !current
-        ? h('div', { class: 'hint', style: { marginBottom: '8px' } },
-            'Per-round numbers start with the next round — showing the whole match until then.')
-        : null,
-      shown.roster.length
-        ? scoreboard(shown.roster, (name) => ctx.navigate('playerHistory', { playerName: name }))
-        : h('div', { class: 'hint' }, 'Waiting for the game to report the scoreboard…'),
-    ),
-    knownPlayersCard(p, records, recordsLoading, ctx),
-    p.feed.length ? feedCard(p, setKillFeed) : null,
+    host,
   ].filter((n): n is HTMLElement => n != null);
+}
+
+/** What a tile shows under its title. */
+interface Tile {
+  body: Array<Node | null>;
+  /** Added to the title, e.g. " · round 2". */
+  suffix?: string;
+  controls?: Node;
+}
+
+/** One tile: drag its header to move it, click its title to fold it. */
+function tileCard(key: LiveTile, t: Tile, repaint: () => void): HTMLElement {
+  const folded = isLiveTileFolded(key);
+  const label = LIVE_TILE_LABELS[key];
+  const el = card({ variant: 'raised', class: `live-tile${folded ? ' is-folded' : ''}` },
+    h('div', { class: 'live-tile-head' },
+      h('div', { class: 'live-tile-handle', 'data-sort-handle': '' },
+        sortGrip(label),
+        h('button', {
+          class: 'live-tile-title', 'aria-expanded': String(!folded), title: folded ? 'Click to open' : 'Click to close',
+          on: { click: () => { setLiveTileFolded(key, !folded); repaint(); } },
+        }, `${label}${t.suffix ?? ''}`, h('span', { class: 'live-tile-chev', 'aria-hidden': 'true' }, folded ? '▸' : '▾'))),
+      t.controls ?? null),
+    folded ? null : h('div', { class: 'live-tile-body' }, ...t.body));
+  el.dataset.sortKey = key;
+  return el;
 }
 
 /**
@@ -227,7 +269,7 @@ function sections(
  * shown while a match is running (the board said who you've met, not how
  * you personally do here).
  */
-function briefingCard(p: LiveMatchPayload, ctx: ViewContext): HTMLElement | null {
+function briefingTile(p: LiveMatchPayload, ctx: ViewContext): Tile | null {
   if (!p.map) return null;
   const d = ctx.data;
   const record = d.byMap.find((m) => m.key === p.map);
@@ -240,8 +282,7 @@ function briefingCard(p: LiveMatchPayload, ctx: ViewContext): HTMLElement | null
       : t.roleScope ? t.roleScope === local?.role : false));
   const active = scoped.length ? scoped : gradable;
 
-  return card({ variant: 'raised' },
-    h('div', { class: 'review-section-label' }, 'Briefing'),
+  return { body: [
     record
       ? h('div', {
           class: 'row', style: { padding: '2px 0', cursor: 'pointer' },
@@ -254,18 +295,18 @@ function briefingCard(p: LiveMatchPayload, ctx: ViewContext): HTMLElement | null
             // all-time record when it's actually narrower.
             h('div', { class: 'row-meta' }, filterScopeCaption(ctx)),
           ),
-          h('span', { class: 'mono', style: { color: wrColor(record.winrate) } },
+          h('span', { class: 'num', style: { color: wrColor(record.winrate) } },
             `${record.wins}W ${record.losses}L · ${pct(record.winrate)}`),
-          h('span', { class: 'u-dim', style: { fontSize: '11px' } }, 'Open map →'),
+          h('span', { class: 'u-dim', style: { fontSize: 'var(--fs-caption)' } }, 'Open map →'),
         )
       : h('div', { class: 'hint' }, `First time on ${p.map} in range.`),
     active.length
       ? h('div', { class: 'stack', style: { gap: '6px', marginTop: '10px' } },
-          h('div', { class: 'u-muted', style: { fontSize: '11px' } }, 'Active targets'),
+          h('div', { class: 'u-muted', style: { fontSize: 'var(--fs-caption)' } }, 'Active targets'),
           ...active.slice(0, 4).map((t) => targetRow(t, ctx)),
         )
       : null,
-  );
+  ] };
 }
 
 /** "Damage · last 30 days · all accounts" — same scope-text convention Heroes' drawer uses (H7), so a filtered read never passes as an all-time one. */
@@ -307,7 +348,8 @@ export function liveClockText(p: LiveMatchPayload, now = Date.now()): string {
 }
 
 function idleSubtitle(p: LiveMatchPayload | null): string {
-  return p?.endedAt ? `Last match ended ${relTime(p.endedAt)}` : 'Nothing in progress';
+  const last = p?.endedAt ? `last match ended ${relTime(p.endedAt)}` : 'the scoreboard appears when one starts';
+  return `No match running — ${last}`;
 }
 
 /** Prepended to the live-match branch while the feed has gone quiet (S6) —
@@ -317,19 +359,10 @@ function idleSubtitle(p: LiveMatchPayload | null): string {
 function staleCard(ctx: ViewContext): HTMLElement {
   return card({ variant: 'raised' },
     h('div', { class: 'hint', style: { lineHeight: '1.5' } },
-      'No data from the game for a while — the scoreboard below may be behind. ',
+      'No data from the game for a while — the numbers below may be behind. ',
       inlineLink('Open Logs →', { onClick: () => ctx.navigate('logs') }),
     ),
   );
-}
-
-function idleCard(p: LiveMatchPayload | null): HTMLElement {
-  return card({ variant: 'raised' }, emptyState(
-    p?.endedAt
-      ? 'That match is over — it’s in Matches now. This screen fills in again the moment the next one starts.'
-      : 'No match in progress. Queue up and this fills in live — the scoreboard, and who on it you’ve played with before.',
-    true,
-  ));
 }
 
 /** How long after a match ends {@link justFinishedCard} replaces the plain idle copy (S2). */
@@ -358,7 +391,7 @@ function justFinishedCard(p: LiveMatchPayload, ctx: ViewContext): HTMLElement {
           h('div', { class: 'row-meta' }, found.heroes.join(', ') || '—'),
         ),
         found.eliminations !== undefined
-          ? h('span', { class: 'mono u-dim', style: { fontSize: '11px' }, title: 'Eliminations / Assists / Deaths' },
+          ? h('span', { class: 'num u-dim', style: { fontSize: 'var(--fs-caption)' }, title: 'Eliminations / Assists / Deaths' },
               `${found.eliminations}/${found.assists}/${found.deaths}`)
           : null,
       ),
@@ -399,65 +432,47 @@ function justFinishedCard(p: LiveMatchPayload, ctx: ViewContext): HTMLElement {
 }
 
 /**
- * The idle screen's "before you queue" briefing (S1): everything a player
- * would otherwise gather from four different screens before their next
- * game, assembled from data the dashboard snapshot already carries — no new
- * IPC. Live is filterless (`FILTERLESS_VIEWS`), so these read the unscoped
- * shape of each field rather than pretending the hidden filter bar applies.
+ * The idle screen (S1): everything worth knowing before the next game on ONE
+ * card — how the day stands, whether to play at all, when to stop, what to work
+ * on. Live is filterless (`FILTERLESS_VIEWS`), so these read the unscoped shape
+ * of each field rather than pretending the hidden filter bar applies.
  */
-function preQueueCards(ctx: ViewContext): HTMLElement[] {
+function beforeYouQueueCard(ctx: ViewContext): HTMLElement {
   const d = ctx.data;
-  const cards: HTMLElement[] = [];
-
-  const sensor = getGepStatus()?.sensor;
-  if (d.isSample || sensor !== 'gep') {
-    cards.push(card({ variant: 'raised' },
-      h('div', { class: 'hint', style: { lineHeight: '1.5' } },
-        d.isSample
-          ? 'You’re on demo data — this screen only fills in from Overwatch’s own game feed, so sample data never produces a live match. '
-          : 'Live tracking needs Overwolf’s Game Events feed and Dev Mode approval. ',
-        inlineLink('What live tracking needs →', { onClick: () => ctx.navigate('faq') }),
-      ),
-    ));
-  }
-
-  cards.push(beforeYouQueueCard(d, ctx));
-  const rc = readinessCard(ctx);
-  if (rc) cards.push(rc);
-  const priority = d.focusMaps.filter((f) => f.net > 0).slice(0, 3);
-  if (priority.length) cards.push(priorityCard(priority, ctx));
-
-  return cards;
-}
-
-/** This sitting, the time-of-day read, and the targets worth executing tonight. */
-function beforeYouQueueCard(d: DashboardData, ctx: ViewContext): HTMLElement {
   const s = d.session;
   const active = gradableTargets(d);
   const dayPart = dayPartAt(new Date().getHours());
   const window = d.timeOfDay.find((g) => g.key === dayPart);
+  const maps = d.focusMaps.filter((f) => f.net > 0).slice(0, 3);
+  // Readiness is Vantage Pro (#337): no teaser without access.
+  const ready = d.pro.full && d.readinessSettings.enabled ? d.readiness.recommendationText || d.readiness.headline : null;
+  const line = (label: string, body: Node | string): HTMLElement =>
+    h('div', { class: 'queue-line' }, h('span', { class: 'u-dim' }, label), h('span', null, body));
 
   return card({ variant: 'raised', title: 'Before you queue' },
-    s
-      ? h('div', { class: 'row', style: { padding: '2px 0', cursor: 'pointer' }, on: { click: () => ctx.navigate('matches', { day: s.date }) } },
-          h('div', { class: 'row-main' },
-            h('div', { class: 'row-name' }, `${s.wins}W ${s.losses}L this sitting`),
-            h('div', { class: 'row-meta' }, `${net(s.wins - s.losses)} · ${s.topMaps[0]?.key ?? 'no repeats yet'}`),
-          ),
-          h('span', { class: 'u-dim', style: { fontSize: '11px' } }, 'Open today’s matches →'),
-        )
-      : h('div', { class: 'hint' }, 'No games yet today — this fills in once you’ve logged your first.'),
-    h('div', { class: 'hint', style: { marginTop: '10px', lineHeight: '1.5' } },
+    h('div', { class: 'stack', style: { gap: '8px' } },
+      s ? line('Today', inlineLink(`${s.wins} won, ${s.losses} lost`, { onClick: () => ctx.navigate('matches', { day: s.date }) })) : null,
+      ready ? line('Readiness', inlineLink(ready, { onClick: () => ctx.navigate('readiness') })) : null,
       window && decided(window) >= 5
-        ? `It’s ${dayPart.toLowerCase()} — you’re ${pct(window.winrate)} over ${decided(window)} decided ${dayPart.toLowerCase()} games.`
-        : `It’s ${dayPart.toLowerCase()} — not enough ${dayPart.toLowerCase()} games yet to say how you do then.`),
-    h('div', { style: { marginTop: '10px' } }, checkInPrompt(ctx)),
+        ? line(dayPart, `You win ${pct(window.winrate)} of your ${dayPart.toLowerCase()} games (${decided(window)} so far)`)
+        : null,
+      maps.length
+        ? line('Weak maps', h('span', null, ...maps.flatMap((m, i) => [
+            i ? ', ' : '', inlineLink(m.key, { onClick: () => ctx.navigate('matches', { map: m.key }) }), ` ${pct(m.winrate)}`])))
+        : null,
+    ),
     stopRuleLine(ctx),
+    h('div', { style: { marginTop: '10px' } }, checkInPrompt(ctx)),
     active.length
-      ? h('div', { class: 'stack', style: { gap: '6px', marginTop: '10px' } },
-          h('div', { class: 'u-muted', style: { fontSize: '11px' } }, 'Focus this game'),
+      ? h('div', { class: 'stack', style: { gap: '6px', marginTop: '14px' } },
+          h('div', { class: 'field-label' }, 'Focus this game'),
           ...active.slice(0, 3).map((t) => targetRow(t, ctx)),
         )
+      : null,
+    d.isSample || getGepStatus()?.sensor !== 'gep'
+      ? h('div', { class: 'hint', style: { marginTop: '14px' } },
+          d.isSample ? 'Demo data never produces a live match. ' : 'Live tracking needs Overwolf’s game events. ',
+          inlineLink('What live tracking needs →', { onClick: () => ctx.navigate('faq') }))
       : null,
   );
 }
@@ -468,27 +483,8 @@ function targetRow(t: TargetSummary, ctx: ViewContext): HTMLElement {
     style: { padding: '2px 0', cursor: 'pointer' },
     on: { click: () => ctx.navigate('targetDetail', { targetId: t.id }) },
   },
-    h('div', { class: 'row-main', style: { fontSize: '12.5px' } }, t.name),
-    h('span', { class: 'mono', style: { fontSize: '12px' } }, t.attempts ? pct(t.hitRate) : 'New'),
-  );
-}
-
-/** The season's net-losing maps — the same read as Overview's scatter callout,
- *  compacted to a plain card since Live has no scatter chart to sit beside. */
-function priorityCard(items: DashboardData['focusMaps'], ctx: ViewContext): HTMLElement {
-  return card({ variant: 'raised', title: 'Top priority' },
-    h('div', { class: 'stack', style: { gap: '8px' } },
-      ...items.map((m) => h('div', {
-        class: 'row', style: { cursor: 'pointer' },
-        on: { click: () => ctx.navigate('matches', { map: m.key }) },
-      },
-        h('div', { class: 'row-main' },
-          h('div', { class: 'row-name' }, m.key),
-          h('div', { class: 'row-meta' }, `${games(m.games)} · ${net(m.wins - m.losses)}`),
-        ),
-        h('span', { class: 'mono', style: { fontSize: '13px', color: wrColor(m.winrate) } }, pct(m.winrate)),
-      )),
-    ),
+    h('div', { class: 'row-main', style: { fontSize: 'var(--fs-body)' } }, t.name),
+    h('span', { class: 'num', style: { fontSize: 'var(--fs-body)' } }, t.attempts ? pct(t.hitRate) : 'New'),
   );
 }
 
@@ -503,7 +499,7 @@ interface TallyRow { label: string; yours: number; theirs: number; compact: bool
  * deaths nothing is shown for them: a 0–0 would read as "nobody has been killed
  * yet", which is a different (and wrong) claim.
  */
-function tallyCard(p: LiveMatchPayload, killFeedEnabled: boolean, setKillFeed: (enabled: boolean) => void): HTMLElement | null {
+function totalsTile(p: LiveMatchPayload, suffix: string, killFeedEnabled: boolean, setKillFeed: (enabled: boolean) => void): Tile | null {
   // None of these rows depend on the kill feed, so with it switched off they all
   // stay: they are TAB-screen numbers the game is showing, not anything derived
   // from kill events.
@@ -535,7 +531,7 @@ function tallyCard(p: LiveMatchPayload, killFeedEnabled: boolean, setKillFeed: (
     : null;
   if (!rows.length && !offHint) return null;
 
-  return card({ variant: 'raised' },
+  return { suffix, body: [
     rows.length
       ? h('div', {
           class: 'live-tally',
@@ -548,7 +544,7 @@ function tallyCard(p: LiveMatchPayload, killFeedEnabled: boolean, setKillFeed: (
         )
       : null,
     offHint,
-  );
+  ] };
 }
 
 /**
@@ -561,7 +557,7 @@ function tallyRow(r: TallyRow): Node[] {
   const text = (n: number): string => (r.compact ? fmt(n) : String(n));
   const value = (n: number, tone: string, leads: boolean): HTMLElement =>
     h('div', {
-      class: 'mono live-tally-value',
+      class: 'num live-tally-value',
       style: { color: tone, opacity: leads ? '1' : '0.5', fontWeight: leads ? '600' : '500' },
     }, text(n));
   const yoursLeads = r.yours >= r.theirs;
@@ -581,51 +577,45 @@ function tallyRow(r: TallyRow): Node[] {
  * actually shared. Both halves are shown when history has both, because "3–1
  * with them, 0–4 against them" is the interesting shape.
  */
-function knownPlayersCard(
+function knownPlayers(
   p: LiveMatchPayload,
   records: PlayerRecord[],
   loading: boolean,
   ctx: ViewContext,
-): HTMLElement {
-  const body = (): Node => {
-    if (!p.teamsKnown && !records.length) {
-      return h('div', { class: 'hint' },
-        'The game feed hasn’t reported teams for this match, so Vantage can’t tell who’s with you and who’s against you.');
-    }
-    if (loading && !records.length) return h('div', { class: 'hint' }, 'Checking your history…');
-    if (!records.length) {
-      return h('div', { class: 'hint' }, 'Nobody here you’ve played with before — or the feed hasn’t named them yet.');
-    }
-    const sideOf = new Map(p.roster.map((r) => [r.name, r.team]));
-    const heroOf = new Map(p.roster.map((r) => [r.name, r.hero]));
-    const mine = p.roster.find((r) => r.isLocal)?.team;
-    const withRelation = records.map((r) => {
-      const team = sideOf.get(r.name);
-      // The relation is about THIS match; absent when the feed didn't say.
-      const withYou = mine !== undefined && team !== undefined ? team === mine : undefined;
-      return { r, withYou };
-    });
-    // Sorted by side (S7) — your team first, then the enemy, then anyone
-    // whose side this match isn't known — instead of interleaved by encounter
-    // count, which used to bury a teammate under a more-often-seen opponent.
-    const mineRows = withRelation.filter((x) => x.withYou === true);
-    const enemyRows = withRelation.filter((x) => x.withYou === false);
-    const unknownRows = withRelation.filter((x) => x.withYou === undefined);
-    const section = (title: string, rows: typeof withRelation): Node[] => rows.length
-      ? [
-          h('div', { class: 'review-section-label', style: { fontSize: '11px', marginTop: '10px', marginBottom: '6px' } }, title),
-          ...rows.map(({ r, withYou }) => playerRow(r, withYou, heroOf.get(r.name), ctx)),
-        ]
-      : [];
-    return h('div', { class: 'stack', style: { gap: '4px' } },
-      ...section('On your team', mineRows),
-      ...section('Against you', enemyRows),
-      ...section('Side unknown', unknownRows),
-    );
-  };
-  return card({ variant: 'raised' },
-    h('div', { class: 'review-section-label' }, 'Players you’ve met'),
-    body(),
+): Node {
+  if (!p.teamsKnown && !records.length) {
+    return h('div', { class: 'hint' },
+      'The game feed hasn’t reported teams for this match, so Vantage can’t tell who’s with you and who’s against you.');
+  }
+  if (loading && !records.length) return h('div', { class: 'hint' }, 'Checking your history…');
+  if (!records.length) {
+    return h('div', { class: 'hint' }, 'Nobody here you’ve played with before — or the feed hasn’t named them yet.');
+  }
+  const sideOf = new Map(p.roster.map((r) => [r.name, r.team]));
+  const heroOf = new Map(p.roster.map((r) => [r.name, r.hero]));
+  const mine = p.roster.find((r) => r.isLocal)?.team;
+  const withRelation = records.map((r) => {
+    const team = sideOf.get(r.name);
+    // The relation is about THIS match; absent when the feed didn't say.
+    const withYou = mine !== undefined && team !== undefined ? team === mine : undefined;
+    return { r, withYou };
+  });
+  // Sorted by side (S7) — your team first, then the enemy, then anyone
+  // whose side this match isn't known — instead of interleaved by encounter
+  // count, which used to bury a teammate under a more-often-seen opponent.
+  const mineRows = withRelation.filter((x) => x.withYou === true);
+  const enemyRows = withRelation.filter((x) => x.withYou === false);
+  const unknownRows = withRelation.filter((x) => x.withYou === undefined);
+  const section = (title: string, rows: typeof withRelation): Node[] => rows.length
+    ? [
+        h('div', { class: 'review-section-label', style: { fontSize: 'var(--fs-caption)', marginTop: '10px', marginBottom: '6px' } }, title),
+        ...rows.map(({ r, withYou }) => playerRow(r, withYou, heroOf.get(r.name), ctx)),
+      ]
+    : [];
+  return h('div', { class: 'stack', style: { gap: '4px' } },
+    ...section('On your team', mineRows),
+    ...section('Against you', enemyRows),
+    ...section('Side unknown', unknownRows),
   );
 }
 
@@ -640,7 +630,7 @@ function playerRow(r: PlayerRecord, withYou: boolean | undefined, currentHero: s
   }
   if (!stats.length) {
     // Met, but never in a game with a decided result and a known team relation.
-    stats.push(h('span', { class: 'u-dim', style: { fontSize: '11.5px' } }, 'no decided games together'));
+    stats.push(h('span', { class: 'u-dim', style: { fontSize: 'var(--fs-caption)' } }, 'no decided games together'));
   }
   // A player you generally LOSE against as the enemy is worth flagging (S7) —
   // "watch out for this one", not a winrate-scheme colour (this is a warning,
@@ -665,30 +655,24 @@ function playerRow(r: PlayerRecord, withYou: boolean | undefined, currentHero: s
     }, withYou === undefined ? '—' : withYou ? RELATION_LABEL.with.short : RELATION_LABEL.against.short),
     h('div', { class: 'row-main', style: { minWidth: '0' } },
       inlineLink(r.name, {
-        style: { fontSize: '13px' },
+        style: { fontSize: 'var(--fs-body)' },
         onClick: () => ctx.navigate('playerHistory', { playerName: r.name }),
       }),
-      h('div', { class: 'u-dim', style: { fontSize: '11px', marginTop: '2px' } }, metaBits.join(' · ')),
-      usualLine ? h('div', { class: 'u-dim', style: { fontSize: '11px', marginTop: '1px' } }, usualLine) : null,
+      h('div', { class: 'u-dim', style: { fontSize: 'var(--fs-caption)', marginTop: '2px' } }, metaBits.join(' · ')),
+      usualLine ? h('div', { class: 'u-dim', style: { fontSize: 'var(--fs-caption)', marginTop: '1px' } }, usualLine) : null,
     ),
     h('div', { style: { display: 'flex', gap: '6px', alignItems: 'center', flexWrap: 'wrap' } }, ...stats),
   );
 }
 
-/** The recent kill feed — renamed from the unlabelled "Recent" (S5), with its own Hide link since the section itself is what the setting controls. */
-function feedCard(p: LiveMatchPayload, setKillFeed: (enabled: boolean) => void): HTMLElement {
-  return card({ variant: 'raised' },
-    h('div', { style: { display: 'flex', justifyContent: 'space-between', alignItems: 'baseline' } },
-      h('div', { class: 'review-section-label' }, 'Kill feed'),
-      h('button', {
-        class: 'btn btn--ghost', style: { padding: '2px 8px', fontSize: '11px' },
-        on: { click: () => setKillFeed(false) },
-      }, 'Hide'),
-    ),
-    h('div', { class: 'stack', style: { gap: '4px', marginTop: '4px' } },
+/** The recent kill feed — renamed from the unlabelled "Recent" (S5), with its own off switch since the section itself is what the setting controls. */
+function feedTile(p: LiveMatchPayload, setKillFeed: (enabled: boolean) => void): Tile {
+  return {
+    controls: button('Turn off', { variant: 'ghost', class: 'btn--xs', title: 'Stop showing the kill feed. You can turn it back on under Team totals or in Settings.', onClick: () => setKillFeed(false) }),
+    body: [h('div', { class: 'stack', style: { gap: '4px' } },
       ...p.feed.map((k) => h('div', {
         class: 'u-dim',
-        style: { fontSize: '11.5px', display: 'flex', gap: '6px', alignItems: 'baseline' },
+        style: { fontSize: 'var(--fs-caption)', display: 'flex', gap: '6px', alignItems: 'baseline' },
       },
         h('span', {
           style: {
@@ -700,8 +684,8 @@ function feedCard(p: LiveMatchPayload, setKillFeed: (enabled: boolean) => void):
         }, k.revive ? '✚' : k.deployable ? '⨯' : '▸'),
         h('span', null, killLine(k)),
       )),
-    ),
-  );
+    )],
+  };
 }
 
 function killLine(k: LiveMatchPayload['feed'][number]): string {

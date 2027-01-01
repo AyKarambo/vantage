@@ -28,7 +28,7 @@ function lastCheckedLine(lastCheckedAt: number | undefined | null): HTMLElement 
   return h('div', { class: 'hint', style: { display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' } },
     h('span', null,
       `${lastCheckedAt != null ? `Last checked ${relTime(lastCheckedAt)}` : 'Never checked'} · OverFast API · nothing about you is sent`),
-    stale ? h('span', { class: 'pill is-accent', style: { fontSize: '11px' } }, 'A new hero or map may be missing — check now') : null,
+    stale ? h('span', { class: 'pill is-accent', style: { fontSize: 'var(--fs-caption)' } }, 'A new hero or map may be missing — check now') : null,
   );
 }
 
@@ -96,7 +96,7 @@ export function masterDataTab(ctx: ViewContext): HTMLElement {
   paint();
   return card(
     {
-      title: 'Master data',
+      title: 'Heroes, maps, seasons',
       info: 'Heroes, maps and seasons. Edit them here, or pull new heroes and maps from the online source — '
         + 'the OverFast API, a community mirror of Blizzard data. Only the request for the list leaves your machine.',
       actions: updateBtn,

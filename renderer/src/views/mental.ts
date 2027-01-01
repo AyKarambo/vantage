@@ -12,7 +12,7 @@ import type { CheckInMood, MatchFlagKey, RatedSide, TiltBucket, WinrateSide } fr
 import { CHECK_IN_ENERGY_LABELS, CHECK_IN_LABELS, CHECK_IN_SLEEP_LABELS } from '../../../src/shared/contract';
 import { COST_MIN_SAMPLE, tiltTrendDirection, type TiltTrendDirection } from '../../../src/core/mentalAnalytics';
 import { confidenceTier } from '../../../src/core/confidence';
-import { pct } from '../format';
+import { pct, games, prettyDay, points, shortDate, signed } from '../format';
 import { PALETTE } from '../theme';
 import { lineChart, type WrPoint } from '../charts/plots';
 import { badge, card, statBar, statBox, unlockHint } from '../components/primitives';
@@ -23,7 +23,7 @@ import { breakReminderEditor } from '../components/breakReminderEditor';
 import { performanceCard } from '../components/performanceCard';
 import { button } from '../components/primitives';
 import { prefs } from '../prefs';
-import { activeTargetsCard, executionCard, factorCard, sessionQualityCard, weakestDaysCard } from './mental/practice';
+import { executionCard, factorCostsCard, sessionQualityCard, weakestDaysCard } from './mental/practice';
 import { viewHead, type ViewContext } from './view';
 
 /** Human labels matching the drill-down chip on Matches. */
@@ -43,31 +43,24 @@ export function mental(ctx: ViewContext): HTMLElement {
 function practiceLayout(ctx: ViewContext): HTMLElement {
   const mode = ctx.data.coachingSettings.practiceFocus;
   const more = (title: string, hint: string, ...body: HTMLElement[]): HTMLElement =>
-    h('details', { class: 'mental-more' },
+    h('details', { class: 'fold' },
       h('summary', null, title, ' ', h('span', { class: 'hint' }, hint)),
       h('div', { class: 'stack', style: { gap: '14px' } }, ...body));
   return h('div', { class: 'view' },
-    viewHead('Mental', 'How well you practised — and what gets in the way · ◎ = rated by you',
+    viewHead('Mental', 'Did you do what you set out to do — and what gets in the way?',
       button(`Practice focus · ${mode === 'auto' ? 'Auto' : 'On'}`, {
         variant: 'ghost',
         title: 'Practice focus leads Mental and Review with your targets — change it in Settings › Coaching',
         onClick: () => ctx.navigate('settings', { section: 'coaching' }),
       })),
-    h('div', { class: 'grid-2', style: { alignItems: 'start' } },
-      executionCard(ctx),
-      sessionQualityCard(ctx),
-    ),
-    activeTargetsCard(ctx),
-    factorCard(ctx),
-    h('div', { class: 'grid-2', style: { alignItems: 'start' } },
-      weakestDaysCard(ctx),
-      stateCard(ctx),
-    ),
-    performanceCard(ctx, ctx.data.performance, 'How you played over time'),
+    executionCard(ctx),
+    factorCostsCard(ctx),
     card({},
-      more('Tilt & triggers', 'tilt by game #, time of day, after a loss, by map, check-in', trendsCard(ctx), sessionCard(ctx)),
-      more('What it costs you', 'tilt tax, comms tax, toxic mates, leaver swing — in winrate points', costsCard(ctx)),
-      more('Flags this range', 'how often each came up', flagsCard(ctx)),
+      more('Practice per session', 'how often you hit your target, session by session', sessionQualityCard(ctx), weakestDaysCard(ctx)),
+      more('Your own rating', '0–100, over time', performanceCard(ctx, ctx.data.performance, 'How you played over time')),
+      more('Calm and tilt', 'how you felt, and when you tilt', stateCard(ctx), trendsCard(ctx), sessionCard(ctx)),
+      more('What tilt and comms cost you', 'in winrate points', costsCard(ctx)),
+      more('Flags', 'tilt, toxic mates, leavers and comms, counted', flagsCard(ctx)),
     ),
   );
 }
@@ -82,7 +75,7 @@ function statsLayout(ctx: ViewContext): HTMLElement {
     // (align-items: start) — so no card is stretched to a row's height and left
     // half-empty.
     h('div', { class: 'grid-2', style: { alignItems: 'start' } },
-      stateCard(ctx),
+      stateCard(ctx, breakReminderEditor(ctx)),
       trendsCard(ctx),
       costsCard(ctx),
       sessionCard(ctx),
@@ -122,8 +115,8 @@ function practiceBanner(ctx: ViewContext): HTMLElement | null {
   return el;
 }
 
-/** Calm / Tilted composites plus the break-reminder editor — shared by both layouts. */
-function stateCard(ctx: ViewContext): HTMLElement {
+/** Calm / Tilted composites — shared by both layouts; stats mode adds the break-reminder editor. */
+function stateCard(ctx: ViewContext, extra: HTMLElement | null = null): HTMLElement {
   const m = ctx.data.mental;
   return card({ title: 'State', sub: 'two independent 0–100 reads, not a split', actions: badge('◎ rated by you', 'manual') },
     h('div', { class: 'stack', style: { gap: '11px', marginTop: '4px' } },
@@ -139,7 +132,7 @@ function stateCard(ctx: ViewContext): HTMLElement {
         }),
       }),
     ),
-    breakReminderEditor(ctx),
+    extra,
   );
 }
 
@@ -186,18 +179,17 @@ function costsCard(ctx: ViewContext): HTMLElement {
 function costRow(label: string, verdict: Node | string, detail: Node | string, title?: string): HTMLElement {
   return h('div', { title },
     h('div', { style: { display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', gap: '8px' } },
-      h('span', { style: { fontSize: '12.5px' } }, label),
-      h('span', { class: 'mono', style: { fontSize: '12px' } }, verdict),
+      h('span', { style: { fontSize: 'var(--fs-body)' } }, label),
+      h('span', { class: 'num', style: { fontSize: 'var(--fs-body)' } }, verdict),
     ),
     h('div', { class: 'hint', style: { marginTop: '2px' } }, detail),
   );
 }
 
-/** The signed cost verdict: winning `cost` points less reads as a red −N pts. */
-function costVerdict(cost: number, unit = ' pts'): Node | string {
-  if (cost > 0) return h('span', { class: 'is-loss' }, `−${cost}${unit}`);
-  if (cost < 0) return h('span', { class: 'is-win' }, `+${-cost}${unit}`);
-  return 'even';
+/** The signed cost verdict: winning `cost` points less reads as a red −N points. */
+function costVerdict(cost: number, say = points): Node | string {
+  if (!cost) return 'even';
+  return h('span', { class: cost > 0 ? 'is-loss' : 'is-win' }, say(-cost));
 }
 
 /** A two-sided winrate split row (good side vs bad side), gated on both
@@ -211,7 +203,7 @@ function taxRow(
 ): HTMLElement {
   if (good.decided < COST_MIN_SAMPLE || bad.decided < COST_MIN_SAMPLE) {
     return h('div', null,
-      h('div', { style: { fontSize: '12.5px', marginBottom: '2px' } }, label),
+      h('div', { style: { fontSize: 'var(--fs-body)', marginBottom: '2px' } }, label),
       // F1: each side clamps to a check mark the instant IT meets the floor,
       // instead of the old raw "12/5" once only one side had cleared it.
       unlockHint(`Needs ${COST_MIN_SAMPLE} decided games on each side`, [
@@ -235,10 +227,10 @@ function taxRow(
  * be positive — a my-team cost must never hide behind it).
  */
 function leaverRow(ctx: ViewContext, l: { none: WinrateSide; myTeam: WinrateSide; enemy: WinrateSide }): HTMLElement {
-  const side = (s: WinrateSide): string => (s.decided >= COST_MIN_SAMPLE ? pct(s.winrate) : `— (${s.decided}g)`);
+  const side = (s: WinrateSide): string => (s.decided >= COST_MIN_SAMPLE ? pct(s.winrate) : `— (${games(s.decided)})`);
   if (l.myTeam.decided < COST_MIN_SAMPLE || l.none.decided < COST_MIN_SAMPLE) {
     return h('div', null,
-      h('div', { style: { fontSize: '12.5px', marginBottom: '2px' } }, 'Leaver swing'),
+      h('div', { style: { fontSize: 'var(--fs-body)', marginBottom: '2px' } }, 'Leaver swing'),
       unlockHint(`Needs ${COST_MIN_SAMPLE} decided games on each side`, [
         { have: l.myTeam.decided, need: COST_MIN_SAMPLE, label: 'my team' },
         { have: l.none.decided, need: COST_MIN_SAMPLE, label: 'none' },
@@ -257,7 +249,7 @@ function leaverRow(ctx: ViewContext, l: { none: WinrateSide; myTeam: WinrateSide
 function perfRow(p: { calm: RatedSide; tilted: RatedSide }): HTMLElement {
   if (p.calm.rated < COST_MIN_SAMPLE || p.tilted.rated < COST_MIN_SAMPLE || p.calm.avg === null || p.tilted.avg === null) {
     return h('div', null,
-      h('div', { style: { fontSize: '12.5px', marginBottom: '2px' } }, 'Performance when tilted'),
+      h('div', { style: { fontSize: 'var(--fs-body)', marginBottom: '2px' } }, 'Performance when tilted'),
       unlockHint(`Needs ${COST_MIN_SAMPLE} rated games on each side`, [
         { have: p.calm.rated, need: COST_MIN_SAMPLE, label: 'calm' },
         { have: p.tilted.rated, need: COST_MIN_SAMPLE, label: 'tilted' },
@@ -265,7 +257,7 @@ function perfRow(p: { calm: RatedSide; tilted: RatedSide }): HTMLElement {
     );
   }
   const drop = Math.round(p.calm.avg - p.tilted.avg);
-  return costRow('Performance when tilted', h('span', null, costVerdict(drop, ''), ' / 100 self-rating'),
+  return costRow('Performance when tilted', h('span', null, costVerdict(drop, signed), ' / 100 self-rating'),
     `${p.calm.avg} calm · ${p.tilted.avg} tilted`,
     `mean self-rating ${p.calm.avg} calm vs ${p.tilted.avg} tilted`);
 }
@@ -309,7 +301,7 @@ function trendsCard(ctx: ViewContext): HTMLElement {
     title: 'Tilt trend',
     sub: 'share of games flagged tilted, per day',
     columns: [
-      { key: 'label', label: 'Day' },
+      { key: 'label', label: 'Day', render: (v) => shortDate(v as string) },
       { key: 'rate', label: 'Tilted', render: (v) => pct(v as number) },
       { key: 'games', label: 'Games' },
     ],
@@ -319,7 +311,7 @@ function trendsCard(ctx: ViewContext): HTMLElement {
   h('div', null,
     lineChart(wrPoints, undefined, [], (p) => {
       const src = byDate.get(p.label);
-      return src ? `${src.date} · ${src.tilted} of ${src.games} games tilted` : `${p.label} · ${pct(p.winrate)}`;
+      return src ? `${prettyDay(src.date)} · ${src.tilted} of ${src.games} games tilted` : `${p.label} · ${pct(p.winrate)}`;
     }),
     h('div', { class: 'hint', style: { marginTop: '10px', lineHeight: '1.5' } },
       read
@@ -350,10 +342,10 @@ function tiltRow(label: string, b: TiltBucket): HTMLElement {
     valueText: h('span', { style: { display: 'inline-flex', alignItems: 'baseline', gap: '5px', ...(thin ? { opacity: '0.6' } : {}) } },
       h('span', { style: { minWidth: '30px', textAlign: 'right' } }, pct(b.rate)),
       h('span', null, '·'),
-      h('span', { style: { minWidth: '20px', textAlign: 'right' } }, `${b.games}g`),
+      h('span', { style: { minWidth: '52px', textAlign: 'right' } }, games(b.games)),
     ),
     slim: true,
-    valueWidth: 66,
+    valueWidth: 104,
     title: thin ? `Under ${COST_MIN_SAMPLE} games — not read` : undefined,
   });
 }
@@ -365,7 +357,7 @@ function timeOfDayTrigger(buckets: TiltBucket[]): HTMLElement | null {
   const worst = [...sampled].sort((a, b) => b.rate - a.rate)[0];
   const best = [...sampled].sort((a, b) => a.rate - b.rate)[0];
   return h('div', null,
-    h('div', { class: 'u-muted', style: { fontSize: '11px', marginBottom: '5px' } }, 'Time of day'),
+    h('div', { class: 'u-muted', style: { fontSize: 'var(--fs-caption)', marginBottom: '5px' } }, 'Time of day'),
     h('div', { class: 'stack', style: { gap: '5px' } }, ...buckets.map((b) => tiltRow(b.key, b))),
     worst && best && worst.key !== best.key
       ? h('div', { class: 'hint', style: { marginTop: '6px', lineHeight: '1.5' } },
@@ -388,7 +380,7 @@ function afterResultTrigger(split: { afterWin: TiltBucket; afterLoss: TiltBucket
         : `You tilt ${Math.round((afterLoss.rate / afterWin.rate) * 10) / 10}× as often right after a loss — `
           + "that's the break the reminder is for.";
   return h('div', null,
-    h('div', { class: 'u-muted', style: { fontSize: '11px', marginBottom: '5px' } }, 'After your last game'),
+    h('div', { class: 'u-muted', style: { fontSize: 'var(--fs-caption)', marginBottom: '5px' } }, 'After your last game'),
     h('div', { class: 'stack', style: { gap: '5px' } },
       tiltRow('After a win', afterWin),
       tiltRow('After a loss', afterLoss),
@@ -401,7 +393,7 @@ function afterResultTrigger(split: { afterWin: TiltBucket; afterLoss: TiltBucket
 function byMapTrigger(buckets: TiltBucket[]): HTMLElement | null {
   if (!buckets.length) return null;
   return h('div', null,
-    h('div', { class: 'u-muted', style: { fontSize: '11px', marginBottom: '5px' } }, 'By map'),
+    h('div', { class: 'u-muted', style: { fontSize: 'var(--fs-caption)', marginBottom: '5px' } }, 'By map'),
     h('div', { class: 'stack', style: { gap: '5px' } }, ...buckets.map((b) => tiltRow(b.key, b))),
     h('div', { class: 'hint', style: { marginTop: '6px', lineHeight: '1.5' } }, 'Top 3 by tilt rate, 3+ games.'),
   );
@@ -427,7 +419,7 @@ function checkInTrigger(buckets: TiltBucket[]): HTMLElement | null {
         ? 'You’ve tilted game 1 after checking in tilted, but never after checking in calm.'
         : `Checking in tilted before queuing tilts game 1 ${Math.round((tilted!.rate / calm!.rate) * 10) / 10}× as often as checking in calm.`;
   return h('div', null,
-    h('div', { class: 'u-muted', style: { fontSize: '11px', marginBottom: '5px' } }, 'Pre-session check-in'),
+    h('div', { class: 'u-muted', style: { fontSize: 'var(--fs-caption)', marginBottom: '5px' } }, 'Pre-session check-in'),
     h('div', { class: 'stack', style: { gap: '5px' } }, ...buckets.map((b) => tiltRow(rowLabel(b.key), b))),
     h('div', { class: 'hint', style: { marginTop: '6px', lineHeight: '1.5' } }, coach),
   );
@@ -441,7 +433,7 @@ function checkInTrigger(buckets: TiltBucket[]): HTMLElement | null {
 function checkInFieldTrigger(title: string, buckets: TiltBucket[], labels: Record<string, string>): HTMLElement | null {
   if (!buckets.length) return null;
   return h('div', null,
-    h('div', { class: 'u-muted', style: { fontSize: '11px', marginBottom: '5px' } }, title),
+    h('div', { class: 'u-muted', style: { fontSize: 'var(--fs-caption)', marginBottom: '5px' } }, title),
     h('div', { class: 'stack', style: { gap: '5px' } }, ...buckets.map((b) => tiltRow(labels[b.key] ?? b.key, b))),
   );
 }
@@ -483,7 +475,7 @@ function sessionCard(ctx: ViewContext): HTMLElement {
     // costs you"'s sub already takes.
     sub: `tilt rate by game # in a sitting, time of day, after a loss, and by map · ≥${COST_MIN_SAMPLE} games per position`,
   },
-    h('div', { class: 'u-muted', style: { fontSize: '11px', marginBottom: '5px' } }, 'Game # in sitting'),
+    h('div', { class: 'u-muted', style: { fontSize: 'var(--fs-caption)', marginBottom: '5px' } }, 'Game # in sitting'),
     h('div', { class: 'stack', style: { gap: '9px', marginTop: '4px' } },
       ...buckets.map((b) => tiltRow(`Game ${b.key}`, b)),
     ),

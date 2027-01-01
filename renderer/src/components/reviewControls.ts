@@ -48,10 +48,10 @@ export function targetGradeRow(
   const el = h('div', { class: 'review-target' },
     h('div', { class: 'row-main', style: { minWidth: '0' } },
       h('div', { style: { display: 'flex', alignItems: 'center', gap: '7px' } },
-        h('span', { style: { fontSize: '13px' } }, t.name),
+        h('span', { style: { fontSize: 'var(--fs-body)' } }, t.name),
         scopeBadge ?? null,
       ),
-      h('div', { class: 'mono u-dim', style: { fontSize: '11px', marginTop: '2px' } }, t.rule),
+      h('div', { class: 'num u-dim', style: { fontSize: 'var(--fs-caption)', marginTop: '2px' } }, t.rule),
     ),
     control.el,
   );

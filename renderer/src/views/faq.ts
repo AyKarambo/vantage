@@ -227,7 +227,7 @@ export function faq(ctx: ViewContext): HTMLElement {
       changelogCard(showAllHistory, () => { showAllHistory = true; paint(); }),
       card({ title: 'Still stuck?' },
         h('div', { class: 'stack', style: { gap: '10px', marginTop: '4px' } },
-          h('div', { class: 'u-muted', style: { fontSize: '12.5px' } }, `Email ${supportEmail} and we’ll help you out.`),
+          h('div', { class: 'u-muted', style: { fontSize: 'var(--fs-body)' } }, `Email ${supportEmail} and we’ll help you out.`),
           button('Email support', { variant: 'soft', onClick: emailSupport }),
         ),
       ),
@@ -264,8 +264,8 @@ function topicCard(section: FaqTopic, ctx: ViewContext): HTMLElement {
 
 function faqItem(entry: FaqEntry, ctx: ViewContext): HTMLElement {
   return h('div', null,
-    h('div', { style: { fontSize: '13px', fontWeight: '600' } }, entry.q),
-    h('div', { class: 'u-muted', style: { fontSize: '12.5px', marginTop: '3px', lineHeight: '1.5' } }, entry.a),
+    h('div', { style: { fontSize: 'var(--fs-body)', fontWeight: '600' } }, entry.q),
+    h('div', { class: 'u-muted', style: { fontSize: 'var(--fs-body)', marginTop: '3px', lineHeight: '1.5' } }, entry.a),
     entry.link ? h('div', { style: { marginTop: '5px' } }, inlineLink(entry.link.label, { onClick: () => entry.link!.go(ctx) })) : null,
   );
 }
@@ -297,11 +297,11 @@ function changelogCard(showAll: boolean, onShowAll: () => void): HTMLElement {
 function changelogEntryItem(entry: ChangelogEntry): HTMLElement {
   return h('div', null,
     h('div', { style: { display: 'flex', alignItems: 'baseline', gap: '8px' } },
-      h('span', { style: { fontSize: '13px', fontWeight: '600' } }, `v${entry.version}`),
-      entry.date ? h('span', { class: 'u-dim', style: { fontSize: '11.5px' } }, entry.date) : null,
+      h('span', { style: { fontSize: 'var(--fs-body)', fontWeight: '600' } }, `v${entry.version}`),
+      entry.date ? h('span', { class: 'u-dim', style: { fontSize: 'var(--fs-caption)' } }, entry.date) : null,
     ),
     h('ul', { style: { margin: '6px 0 0', paddingLeft: '18px', display: 'flex', flexDirection: 'column', gap: '4px' } },
-      ...entry.notes.map((note) => h('li', { class: 'u-muted', style: { fontSize: '12.5px', lineHeight: '1.5' } }, note)),
+      ...entry.notes.map((note) => h('li', { class: 'u-muted', style: { fontSize: 'var(--fs-body)', lineHeight: '1.5' } }, note)),
     ),
   );
 }

@@ -36,6 +36,7 @@ import { breakChip } from '../components/breakChip';
 import { sittingRecapCard } from '../components/sittingRecap';
 import { partyPicker, loadPartyContext } from '../components/partyPicker';
 import { toast } from '../components/toast';
+import { menuButton } from '../components/menuButton';
 import { openPopover } from '../components/popover';
 import { inlineLink } from '../components/inlineLink';
 import { store } from '../store';
@@ -57,7 +58,7 @@ import { gradableTargets, practiceOn } from '../proData';
  * next pending game (R2), T/X toggle the Tilt / Toxic mates flags. The hook
  * is set by the mounted card; the `when` gates keep stale hooks inert.
  */
-let kbHook: {
+interface KbHook {
   el: HTMLElement;
   grade: (g: TargetGrade) => void;
   save: () => void;
@@ -67,7 +68,8 @@ let kbHook: {
   toggleFocus?: (index: number) => void;
   /** Enter: the next step of the card, or save on the last one (board 04). */
   next: () => void;
-} | null = null;
+}
+let kbHook: KbHook | null = null;
 const kbActive = (): boolean =>
   store.get().view === 'review' && kbHook !== null && kbHook.el.isConnected;
 
@@ -172,10 +174,27 @@ export function review(ctx: ViewContext): HTMLElement {
   // got graded elsewhere first) falls back to the ordinary default instead
   // of opening nothing at all.
   const validForceOpen = forceOpenMatchId != null && pending.some((m) => m.matchId === forceOpenMatchId);
-  const items = pending.map((m, i) => {
-    const startOpen = validForceOpen ? m.matchId === forceOpenMatchId : i === 0;
-    return item(ctx, m, active, startOpen, d.placements, validForceOpen && m.matchId === forceOpenMatchId);
+  // An entry the player already touched is carried over as it stands, so a
+  // refresh can't undo a click they just made (see {@link liveItems}).
+  const focusedHook = kbHook;
+  const carried = pending.map((m) => {
+    const live = liveItems.get(m.matchId);
+    return live?.touched() && live.host.isConnected && live.inputs === itemInputs(ctx, m, active)
+      && !(validForceOpen && m.matchId === forceOpenMatchId)
+      ? live : null;
   });
+  const anyOpen = validForceOpen || carried.some((it) => it?.isOpen());
+  const items = pending.map((m, i) => {
+    const forced = validForceOpen && m.matchId === forceOpenMatchId;
+    return carried[i] ?? item(ctx, m, active, forced || (!anyOpen && i === 0), d.placements, forced);
+  });
+  if (!anyOpen) carried[0]?.open();
+  liveItems.clear();
+  for (const it of items) liveItems.set(it.matchId, it);
+  // Building fresh cards moved the keyboard to the last one built; give it back
+  // to the card that had it, or to one that is actually open.
+  const hooks = items.flatMap((it) => it.hook() ?? []);
+  kbHook = hooks.find((k) => k === focusedHook) ?? hooks[hooks.length - 1] ?? null;
   for (let i = 0; i < items.length; i++) items[i].next = items[i + 1] ?? null;
   const itemByMatchId = new Map(pending.map((m, i) => [m.matchId, items[i]]));
 
@@ -249,7 +268,7 @@ function subtitle(recentCount: number, gradeCount: number, needsResultCount: num
 function demoNoticeCard(): HTMLElement {
   return card({ variant: 'raised', class: 'review-demo-notice' },
     h('div', { style: { display: 'flex', alignItems: 'center', gap: '10px' } },
-      h('span', { class: 'u-muted', style: { fontSize: '18px' } }, '◌'),
+      h('span', { class: 'u-muted', style: { fontSize: 'var(--fs-display)' } }, '◌'),
       h('div', null,
         h('div', { style: { fontWeight: '600' } }, "These are demo games — grading here is practice only"),
         h('div', { class: 'hint' }, "Nothing you grade or edit here is saved. Log or track a real game to start your own inbox."),
@@ -351,8 +370,8 @@ function needsResultRow(m: PendingMatch): HTMLElement {
   return h('div', { class: 'review-row' },
     h('span', { class: 'review-auto', title: 'auto-detected — GEP didn’t confirm a result' }, '⚡'),
     h('div', { class: 'row-main', style: { minWidth: '0' } },
-      h('div', { style: { fontSize: '13px' } }, m.map),
-      h('div', { class: 'u-dim', style: { fontSize: '11px', marginTop: '2px' } },
+      h('div', { style: { fontSize: 'var(--fs-body)' } }, m.map),
+      h('div', { class: 'u-dim', style: { fontSize: 'var(--fs-caption)', marginTop: '2px' } },
         `${m.heroes[0] ?? '—'} · ${roleLabel(m.role)} · ${relTime(m.timestamp)}`),
       queuePick
         ? h('div', {
@@ -417,7 +436,7 @@ function openNoReadPopover(anchor: HTMLElement, ctx: ViewContext): void {
     const body = h('div', { class: 'stack', style: { gap: '10px', minWidth: '220px' } });
     const paint = (): void => {
       render(body,
-        h('div', { class: 'u-muted', style: { fontSize: '11px' } }, 'Skip reviewing older games'),
+        h('div', { class: 'u-muted', style: { fontSize: 'var(--fs-caption)' } }, 'Skip reviewing older games'),
         h('div', { class: 'stack', style: { gap: '4px' } },
           ...NO_READ_AGES.map((a) => chip(a.label, a.minAgeDays === minAgeDays, () => {
             minAgeDays = a.minAgeDays;
@@ -473,14 +492,14 @@ async function applyNoRead(ctx: ViewContext, minAgeDays: number): Promise<void> 
 /** Where the targets come from — a reminder that they're set on the Targets page. */
 function activeStrip(active: TargetSummary[]): HTMLElement {
   return h('div', { class: 'review-active' },
-    h('span', { class: 'u-muted', style: { fontSize: '11.5px' } }, 'Active targets'),
+    h('span', { class: 'u-muted', style: { fontSize: 'var(--fs-caption)' } }, 'Active targets'),
     ...(active.length
       // Measured (⚡) targets grade themselves from stats — this strip is the
       // one place a player sees every active target at a glance, so it should
       // say the same thing the cards below it do (R4): a self-rated target is
       // something YOU do, a measured one is something the app already knows.
       ? active.map((t) => badge(t.name, t.mode === 'measured' ? 'auto' : 'manual'))
-      : [h('span', { class: 'u-dim', style: { fontSize: '11.5px' } }, 'none yet — add some on the Targets page')]),
+      : [h('span', { class: 'u-dim', style: { fontSize: 'var(--fs-caption)' } }, 'none yet — add some on the Targets page')]),
   );
 }
 
@@ -493,21 +512,18 @@ function daySection(g: DayGroup<MatchRow>, itemByMatchId: Map<string, ReviewItem
   ];
 }
 
-/** A day header (R3): record + game count, a click anywhere to expand/collapse, and a "Skip day" action for that day alone. */
+/** A day header (R3): record + game count, a click anywhere to expand/collapse, and "Skip this day" in its menu. */
 function reviewDayHeader(g: DayGroup<MatchRow>, open: boolean): HTMLElement {
-  const noRead = button('Skip day', {
-    variant: 'ghost',
+  const noRead = menuButton('Day actions', [{
+    label: 'Skip this day',
     title: `Clear all ${g.items.length} of ${prettyDay(g.label)}'s games from the inbox without grading them`,
-  });
-  noRead.addEventListener('click', (e) => {
-    e.stopPropagation();
-    void markDayNoRead(g);
-  });
+    run: () => void markDayNoRead(g),
+  }]);
   const header = h('div', { class: 'day-header review-day-header' },
     h('span', { class: 'review-day-chevron' }, open ? '▾' : '▸'),
     h('span', { class: 'day-header-label' }, prettyDay(g.label)),
-    h('span', { class: 'mono u-muted', style: { fontSize: '11px' } }, `${g.items.length} game${g.items.length === 1 ? '' : 's'}`),
-    h('span', { class: 'mono u-dim', style: { fontSize: '11px' } }, `${g.wins}-${g.losses}`),
+    h('span', { class: 'num u-muted', style: { fontSize: 'var(--fs-caption)' } }, `${g.items.length} game${g.items.length === 1 ? '' : 's'}`),
+    h('span', { class: 'num u-dim', style: { fontSize: 'var(--fs-caption)' } }, `${g.wins}-${g.losses}`),
     h('span', { style: { marginLeft: 'auto' } }, noRead),
   );
   header.addEventListener('click', () => {
@@ -550,8 +566,38 @@ interface ReviewItem {
   host: HTMLElement;
   next: ReviewItem | null;
   open: () => void;
+  isOpen: () => boolean;
+  /** The player clicked, typed or graded something in here — a re-render must keep it. */
+  touched: () => boolean;
+  /** The keyboard hook of its card while open. */
+  hook: () => KbHook | null;
+  /** The {@link itemInputs} it was built from. */
+  inputs: string;
   matchId: string;
   dayKey: string;
+}
+
+/**
+ * The entries on screen. Every new snapshot re-renders this view — on window
+ * focus, and right after each save — and rebuilding a half-filled card threw
+ * its picks away: the "have to click a target twice" bug. So `review()` puts a
+ * touched entry's own nodes back instead. Leaving the screen still discards it
+ * (its host is no longer connected).
+ */
+const liveItems = new Map<string, ReviewItem>();
+
+/**
+ * What an entry's controls are built from; if it changes, the entry is rebuilt
+ * even when touched. Leaves out what moves by itself while grading: the targets'
+ * running stats and the suggested focus.
+ */
+function itemInputs(ctx: ViewContext, m: MatchRow, active: TargetSummary[]): string {
+  const { suggestedFocus: _focus, suggestedNothing: _nothing, ...facts } = m;
+  const run = ctx.data.placements.find((p) => p.account === m.account && p.role === m.role && !p.completed);
+  return JSON.stringify([
+    facts, practiceOn(ctx.data), ctx.data.pro.full, srEntryMode(run, m.matchId),
+    active.map((t) => [t.id, t.name, t.rule, t.mode, t.roleScope, t.heroScope, t.mapScope]),
+  ]);
 }
 
 /**
@@ -604,11 +650,20 @@ function item(
 ): ReviewItem {
   const host = h('div');
   let open = startOpen;
+  let touched = false;
+  let hook: KbHook | null = null;
+  const touch = (): void => { touched = true; };
+  // Capture: some chips stop their click from bubbling.
+  for (const type of ['click', 'input']) host.addEventListener(type, touch, true);
+  // The SR fields step on the wheel; a wheel that only scrolls the page is no edit.
+  host.addEventListener('wheel', (e) => { if (e.defaultPrevented) touch(); }, { passive: true });
   const controller: ReviewItem = {
-    host, next: null, open: () => { open = true; draw(); },
+    host, next: null, open: () => { touch(); open = true; draw(); },
+    isOpen: () => open, touched: () => touched, hook: () => hook, inputs: itemInputs(ctx, m, active),
     matchId: m.matchId, dayKey: dayKey(m.timestamp),
   };
   const skipToNext = (): void => {
+    touch();
     open = false;
     draw();
     // Open the next pending sibling and bring it into view — Skip used to
@@ -635,11 +690,12 @@ function item(
   // The full card's own "saved" refresh — reused by the collapsed row's
   // quick-grade path too, since a quick-graded game must leave the inbox the
   // same way a fully-graded one does, not just sit there re-collapsed.
-  const onSaved = (): void => { store.rerender(); void store.refresh(); };
+  const onSaved = (): void => { liveItems.delete(m.matchId); store.rerender(); void store.refresh(); };
   const draw = (): void => {
     render(host, open
-      ? expanded(ctx, m, active, onSaved, skipToNext, placements)
+      ? expanded(ctx, m, active, onSaved, skipToNext, placements, touch)
       : collapsed(ctx, m, active, () => { open = true; draw(); }, onSaved));
+    hook = open ? kbHook : null;
   };
   draw();
   // Deferred: `host` isn't attached to the document yet at this point —
@@ -685,8 +741,8 @@ function collapsed(ctx: ViewContext, m: MatchRow, active: TargetSummary[], onOpe
     h('span', { class: 'review-auto', title: 'auto-detected' }, '⚡'),
     resultPill(m.result),
     h('div', { class: 'row-main', style: { minWidth: '0' } },
-      h('div', { style: { fontSize: '13px' } }, m.map),
-      h('div', { class: 'u-dim', style: { fontSize: '11px', marginTop: '2px' } },
+      h('div', { style: { fontSize: 'var(--fs-body)' } }, m.map),
+      h('div', { class: 'u-dim', style: { fontSize: 'var(--fs-caption)', marginTop: '2px' } },
         `${m.heroes[0] ?? '—'} · ${roleLabel(m.role)} · ${relTime(m.timestamp)} · ${m.account}`),
     ),
     grid,
@@ -713,6 +769,7 @@ function expanded(
   onSaved: () => void,
   onSkip: () => void,
   placements: PlacementRunSummary[],
+  onKeyEdit: () => void,
 ): HTMLElement {
   const grades: Record<string, TargetGrade> = {};
   const flags: MatchMental = {};
@@ -1020,14 +1077,14 @@ function expanded(
     h('div', { class: 'review-card-head' },
       h('span', { class: 'badge badge--auto' }, '⚡ tracked'),
       resultPill(m.result),
-      h('span', { style: { fontSize: '13.5px', fontWeight: '600' } }, m.map),
-      h('span', { class: 'u-dim', style: { fontSize: '12px' } },
+      h('span', { style: { fontSize: 'var(--fs-body)', fontWeight: '600' } }, m.map),
+      h('span', { class: 'u-dim', style: { fontSize: 'var(--fs-body)' } },
         `· ${m.heroes[0] ?? '—'} · ${roleLabel(m.role)} · ${relTime(m.timestamp)} · ${m.account}${metaExtra ? ` · ${metaExtra}` : ''}`),
       // Not a navigate-the-whole-row click (unlike a Matches row) — the card
       // is full of its own controls, so only this explicit link leaves it.
       inlineLink('Open match ›', {
         class: 'review-open-match',
-        style: { marginLeft: 'auto', fontSize: '12px' },
+        style: { marginLeft: 'auto', fontSize: 'var(--fs-body)' },
         title: 'Open this match’s full detail page — scoreboard, per-hero stats, player history',
         onClick: () => ctx.navigate('matchDetail', { matchId: m.matchId }),
       }),
@@ -1046,17 +1103,17 @@ function expanded(
       // destroys a recorded game. Same words on one screen for two very
       // different blast radii would teach the wrong reflex.
       // Undo instead of confirm (UX board 10) — the delete toast's Undo restores it.
-      button('Delete match', {
-        variant: 'ghost',
+      menuButton('More actions', [{
+        label: 'Delete match',
         title: `Delete your ${m.map} ${m.result.toLowerCase()} from your history — you can undo it`,
-        onClick: () => {
+        run: () => {
           // Only drop the keyboard hook if it still points at THIS card. It is
           // module-level and last-writer-wins, so a second expanded card would
           // otherwise lose H/P/M/S when this one is deleted.
           if (kbHook?.el === el) kbHook = null;
           void deleteMatch(m, () => {});
         },
-      }),
+      }]),
     ),
   );
 
@@ -1066,15 +1123,16 @@ function expanded(
       const list = gradeRows();
       const row = list[focusIdx];
       if (!row) return;
+      onKeyEdit();
       row.set(g);
       if (focusIdx < list.length - 1) focusIdx++;
       markFocus();
     },
     save: doSave,
     skip: onSkip,
-    next: advance,
-    toggleFlag: flagsRow.toggleFlag,
-    ...(chooser ? { toggleFocus: (i: number) => chooser.toggle(i) } : {}),
+    next: () => { onKeyEdit(); advance(); },
+    toggleFlag: (key) => { onKeyEdit(); flagsRow.toggleFlag(key); },
+    ...(chooser ? { toggleFocus: (i: number) => { onKeyEdit(); chooser.toggle(i); } } : {}),
   };
   return el;
 }
@@ -1098,10 +1156,10 @@ function measuredResultRow(
     : '⚡ no stat this match';
   return h('div', { class: 'review-target' },
     h('div', { class: 'row-main', style: { minWidth: '0' } },
-      h('div', { style: { fontSize: '13px' } }, t.name),
-      h('div', { class: 'mono u-dim', style: { fontSize: '11px', marginTop: '2px' } }, t.rule),
+      h('div', { style: { fontSize: 'var(--fs-body)' } }, t.name),
+      h('div', { class: 'num u-dim', style: { fontSize: 'var(--fs-caption)', marginTop: '2px' } }, t.rule),
     ),
-    h('div', { class: 'u-muted', style: { fontSize: '12px', whiteSpace: 'nowrap' } }, body),
+    h('div', { class: 'u-muted', style: { fontSize: 'var(--fs-body)', whiteSpace: 'nowrap' } }, body),
   );
 }
 

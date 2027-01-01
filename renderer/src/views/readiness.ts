@@ -68,7 +68,7 @@ export function readiness(ctx: ViewContext): HTMLElement {
   return h('div', { class: 'view' },
     viewHead('Readiness', 'Training load & recovery — a wellness heuristic, not a diagnosis', globalHelp(ctx)),
     scoreCard(ctx),
-    r.unlock ? unlockingCard(ctx, r.unlock) : loadCard(ctx),
+    r.unlock ? unlockingCard(r.unlock) : loadCard(ctx),
     scoredPoints >= 2 ? chartCard(ctx) : null,
     card({ title: 'Settings' }, readinessSettingsEditor(ctx)),
   );
@@ -82,8 +82,8 @@ export function readiness(ctx: ViewContext): HTMLElement {
  * computed yet" it actually was. Both dimensions are an AND, not an either:
  * the gate needs the game count AND the day span together.
  */
-function unlockingCard(ctx: ViewContext, unlock: NonNullable<ReadinessSummary['unlock']>): HTMLElement {
-  return card({ title: 'Unlocking readiness', sub: 'across all your accounts', actions: wikiButton(ctx, 'training-load') },
+function unlockingCard(unlock: NonNullable<ReadinessSummary['unlock']>): HTMLElement {
+  return card({ title: 'Unlocking readiness', sub: 'across all your accounts' },
     unlockHint(`Readiness needs ${unlock.minGames} games over ${unlock.minSpanDays} days of history`, [
       { have: unlock.games, need: unlock.minGames, label: 'games' },
       { have: unlock.days, need: unlock.minSpanDays, label: 'days' },
@@ -98,7 +98,7 @@ function globalHelp(ctx: ViewContext): HTMLElement {
   return button('Help', { variant: 'ghost', onClick: () => openReadinessWiki(ctx) });
 }
 
-/** Deep-links a card straight to its own wiki article (C8) — every card gets one, not just Verdict. */
+/** Deep-links a card of the "Why …?" panel to its own wiki article (C8); the screen itself has the one Help button. */
 function wikiButton(ctx: ViewContext, id: WikiArticleId): HTMLElement {
   return button('?', {
     variant: 'ghost',
@@ -136,9 +136,9 @@ function subscoreTile(label: string, sub: ReadinessSubscore, bounds: { min: numb
       h('div', { style: { position: 'absolute', left: `${zeroPct}%`, top: '0', bottom: '0', width: '1px', background: 'var(--border)' } }),
       h('div', { class: 'track-fill', style: { position: 'absolute', left: `${left}%`, width: `${width}%`, top: '0', bottom: '0', background: color } }),
     ),
-    h('div', { class: 'hint', style: { marginTop: '4px', fontSize: '11px' } },
+    h('div', { class: 'hint', style: { marginTop: '4px', fontSize: 'var(--fs-caption)' } },
       !sub.available ? (note ?? 'no usable data yet') : note ?? ''),
-    h('div', { class: 'u-dim', style: { fontSize: '11px', marginTop: '2px' } }, `${fmtBound(min)} … ${fmtBound(max)}`),
+    h('div', { class: 'u-dim', style: { fontSize: 'var(--fs-caption)', marginTop: '2px' } }, `${fmtBound(min)} … ${fmtBound(max)}`),
   );
 }
 
@@ -235,7 +235,7 @@ function scoreRing(score: number | null, meta: { label: string; color: string })
   if (filled > 0) svg.append(circle(meta.color, `${filled * C} ${C}`));
   return h('div', { class: 'readiness-ring', role: 'img', 'aria-label': score === null ? meta.label : `Readiness ${score} — ${meta.label}` },
     svg,
-    h('span', { class: 'readiness-ring-value mono', style: { color: score === null ? 'var(--muted)' : meta.color } }, score === null ? '–' : String(score)),
+    h('span', { class: 'readiness-ring-value num', style: { color: score === null ? 'var(--muted)' : meta.color } }, score === null ? '–' : String(score)),
   );
 }
 
@@ -244,7 +244,7 @@ function openWhyPanel(ctx: ViewContext): void {
   const r = ctx.data.readiness;
   const regime = REGIME_META[r.regime];
   openDrawer(() => h('div', { class: 'stack', style: { gap: '14px' } },
-    h('div', { class: 'card-title', style: { fontSize: '16px' } }, r.score !== null && r.confidence !== 'low' ? `Why ${r.score}?` : 'Why this read?'),
+    h('div', { class: 'card-title', style: { fontSize: 'var(--fs-heading)' } }, r.score !== null && r.confidence !== 'low' ? `Why ${r.score}?` : 'Why this read?'),
     showRegime(r.band) ? h('div', null, badge(regime.label, regime.kind)) : null,
     whyCard(ctx, r),
     subscoresCard(ctx),
@@ -280,7 +280,7 @@ function whyCard(ctx: ViewContext, r: ReadinessSummary): HTMLElement {
       ? h('div', { class: 'stack', style: { gap: '8px', marginTop: '4px' } },
           ...r.signals.map((s) => h('div', { style: { display: 'flex', alignItems: 'center', gap: '8px' } },
             h('span', { style: { width: '8px', height: '8px', borderRadius: '50%', background: sevColor(s.severity, r.band), flex: '0 0 auto' } }),
-            h('span', { style: { fontSize: '12.5px' } }, s.label),
+            h('span', { style: { fontSize: 'var(--fs-body)' } }, s.label),
           )))
       : h('div', { class: 'hint', style: { marginTop: '4px' } },
           r.band === 'insufficient-data'
@@ -289,25 +289,36 @@ function whyCard(ctx: ViewContext, r: ReadinessSummary): HTMLElement {
   );
 }
 
+/** Recent games per playing day against the usual, in words. */
+function loadSentence(l: ReadinessSummary['load']): string {
+  const change = Math.round((l.ratio - 1) * 100);
+  const versus = Math.abs(change) < 10 ? 'about as much as usual' : `${Math.abs(change)}% ${change > 0 ? 'more' : 'less'} than usual`;
+  const days = l.consecutiveDays > 1 ? `, ${l.consecutiveDays} days in a row` : '';
+  return `You play about ${Math.round(l.acutePerDay)} games a day lately — ${versus}${days}.`;
+}
+
 function loadCard(ctx: ViewContext): HTMLElement {
   const l = ctx.data.readiness.load;
-  return card({ title: 'Training load', sub: 'across all your accounts', actions: wikiButton(ctx, 'training-load') },
-    h('div', { style: { display: 'grid', gridTemplateColumns: 'repeat(5, 1fr)', gap: '10px', marginTop: '4px' } },
-      statBox(String(l.acutePerDay), 'games/day (recent)', 'Mean games/day over your last 3 active days.'),
-      statBox(`${l.ratio.toFixed(2)}×`, 'vs baseline', 'Recent games/day divided by your smoothed 21-day baseline — 1.00× is right on habit.'),
-      statBox(String(l.consecutiveDays), 'days in a row', 'Active days in a row ending today, with no rest day between.'),
-      statBox(String(Math.round(l.activeDaysPerWeek)), 'active days/week', 'How many days a week you play, averaged over your last 21 days.'),
-      statBox(l.restDays === 0 ? 'today' : `${l.restDays}d ago`, 'last played', 'How long since your last tracked game.'),
-    ),
-    l.lastSessionGames
-      ? h('div', { class: 'hint', style: { marginTop: '10px' } },
-          `Last session: ${l.lastSessionGames} game${l.lastSessionGames === 1 ? '' : 's'}${l.lastSessionMinutes != null ? ` · ~${l.lastSessionMinutes} min` : ''}.`)
-      : null,
+  return card({ title: 'Training load', sub: 'across all your accounts' },
+    h('div', null, loadSentence(l)),
+    h('details', { class: 'fold' },
+      h('summary', null, 'The numbers'),
+      h('div', { class: 'load-numbers' },
+        statBox(l.acutePerDay.toFixed(1), 'games a day, recently', 'Average over your last 3 playing days.'),
+        statBox(`${l.ratio.toFixed(2)}×`, 'against your usual', 'Recent games a day divided by your 21-day average — 1.00× is right on habit.'),
+        statBox(String(l.consecutiveDays), 'days in a row', 'Playing days in a row ending today, with no rest day between.'),
+        statBox(String(Math.round(l.activeDaysPerWeek)), 'playing days a week', 'Averaged over your last 21 days.'),
+        statBox(l.restDays === 0 ? 'today' : `${l.restDays} day${l.restDays === 1 ? '' : 's'} ago`, 'last played', 'How long since your last tracked game.'),
+      ),
+      l.lastSessionGames
+        ? h('div', { class: 'hint', style: { marginTop: '10px' } },
+            `Last session: ${l.lastSessionGames} game${l.lastSessionGames === 1 ? '' : 's'}${l.lastSessionMinutes != null ? `, about ${l.lastSessionMinutes} minutes` : ''}.`)
+        : null),
   );
 }
 
 function chartCard(ctx: ViewContext): HTMLElement {
-  return card({ title: 'Readiness trend', sub: 'last 3 weeks · higher = fresher', actions: wikiButton(ctx, 'readiness-trend') },
+  return card({ title: 'Readiness trend', sub: 'last 3 weeks · higher = fresher' },
     readinessChart(ctx.data.readiness.trend),
   );
 }

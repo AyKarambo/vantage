@@ -7,6 +7,7 @@
 import { h } from '../dom';
 import type { StalenessSettings } from '../../../src/shared/contract';
 import { bridge } from '../bridge';
+import { settingRow } from './primitives';
 import type { ViewContext } from '../views/view';
 
 export function stalenessEditor(ctx: ViewContext): HTMLElement {
@@ -14,20 +15,19 @@ export function stalenessEditor(ctx: ViewContext): HTMLElement {
   const set = (patch: Partial<StalenessSettings>): void => {
     void bridge.setStaleness({ ...s, ...patch }).then(() => ctx.refresh());
   };
-  return h('div', { class: 'stack', style: { gap: '8px', marginTop: '12px' } },
-    h('div', { style: { display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' } },
-      h('span', { class: 'hint' }, 'Flag an active target stale after'),
+  return h('div', { class: 'stack' },
+    settingRow('Suggest a new target after', h('div', { class: 'setting-row-control' },
       numberField(s.staleAfterDays, (n) => set({ staleAfterDays: n })),
       h('span', { class: 'hint' }, 'days or'),
       numberField(s.staleAfterMatches, (n) => set({ staleAfterMatches: n })),
-      h('span', { class: 'hint' }, 'matches'),
-    ),
+      h('span', { class: 'hint' }, 'games')),
+    'Whichever comes first.'),
   );
 }
 
 function numberField(value: number, onCommit: (n: number) => void): HTMLInputElement {
   const input = h('input', {
-    class: 'vt-input mono', type: 'number', min: '1', step: '1', value: String(value),
+    class: 'vt-input num', type: 'number', min: '1', step: '1', value: String(value),
     style: { width: '64px' },
   }) as HTMLInputElement;
   input.addEventListener('change', () => {
